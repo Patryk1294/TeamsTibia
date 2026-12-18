@@ -92,7 +92,7 @@ tfoot td{font-weight:700;border-top:2px solid var(--frame);border-bottom:0;backg
     <h2>Dodaj swoją drużynę</h2>
     <p class="note" id="addInfo"></p>
     <label>Nazwa drużyny<input id="tName" maxlength="30" autocomplete="off"></label>
-    <label>Nicki graczy (po jednym w linii, maks. 10)<textarea id="tNicks" rows="5" autocomplete="off"></textarea></label>
+    <label>Nicki graczy (dokładnie 4, po jednym w linii)<textarea id="tNicks" rows="5" autocomplete="off"></textarea></label>
     <p class="note" id="tMsg"></p>
     <button id="tSend" disabled>Wyślij zgłoszenie</button>
   </section>
@@ -228,7 +228,7 @@ function drawLine(a,b){
   charts.line=new Chart($("cLine"),{type:"line",data:{labels:pts.map(s=>fmtTime(s.date)),datasets:ds},options:baseOpts(themeColors())});
 }
 
-const MAX_PLAYERS = 10;
+const TEAM_SIZE = 4;
 const normS = x => x.replace(/\s+/g," ").trim();
 function initForm(){
   const taken = new Set(Object.values(cfg.groups).flat().map(n=>normS(n).toLowerCase()));
@@ -241,15 +241,14 @@ function initForm(){
     if(team || nicks.length){
       if(team.length<3 || team.length>30) errs.push("Nazwa drużyny: 3–30 znaków.");
       else if(teams.has(team.toLowerCase())) errs.push("Drużyna o takiej nazwie już istnieje.");
-      if(!nicks.length) errs.push("Wpisz co najmniej jeden nick.");
-      if(nicks.length>MAX_PLAYERS) errs.push(`Maksymalnie ${MAX_PLAYERS} graczy.`);
+      if(nicks.length!==TEAM_SIZE) errs.push(`Drużyna musi mieć dokładnie ${TEAM_SIZE} graczy (wpisano: ${nicks.length}).`);
       const seen=new Set(), dup=[], used=[];
       nicks.forEach(n=>{ const k=n.toLowerCase(); if(seen.has(k)) dup.push(n); seen.add(k); if(taken.has(k)) used.push(n); });
       if(dup.length) errs.push("Powtórzone na liście: "+dup.join(", ")+".");
       if(used.length) errs.push("Już w bazie: "+used.join(", ")+".");
     }
     $("tMsg").textContent = errs.join(" ");
-    $("tSend").disabled = errs.length>0 || !team || !nicks.length;
+    $("tSend").disabled = errs.length>0 || !team || nicks.length!==TEAM_SIZE;
   };
   $("tName").oninput = $("tNicks").oninput = check;
   $("tSend").onclick = () => {

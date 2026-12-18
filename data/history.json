@@ -64,5 +64,37 @@
    "exp": 17456377626,
    "exact": true
   }
+ },
+ "2026-12-18T15:59:43Z": {
+  "Grasik": {
+   "level": 1052,
+   "exp": 19309479683,
+   "exact": true
+  },
+  "Patela Legend": {
+   "level": 916,
+   "exp": 12751772251,
+   "exact": true
+  },
+  "Pro Matku": {
+   "level": 954,
+   "exp": 14392868534,
+   "exact": true
+  },
+  "Pszepoteszny Grzes": {
+   "level": 987,
+   "exp": 15959466492,
+   "exact": true
+  },
+  "Raksiq": {
+   "level": 1106,
+   "exp": 22453103309,
+   "exact": true
+  },
+  "Szuja Moh": {
+   "level": 1061,
+   "exp": 19809211687,
+   "exact": true
+  }
  }
 }

@@ -1,7 +1,24 @@
 {
   "world": "Refugia",
   "groups": {
-    "Pszepoteszny Tim": ["Raksiq", "Grasik","Pro Matku","Pszepoteszny Grzes"],
-    "Team jakiś tam": ["Patela Legend", "Szuja Moh"]
+    "Pszepoteszny Tim": [
+      "Raksiq",
+      "Grasik",
+      "Pro Matku",
+      "Pszepoteszny Grzes"
+    ],
+    "Team jakiś tam": [
+      "Patela Legend",
+      "Szuja Moh"
+    ],
+    "Ziemniak i spółka": {
+      "world": "Kalanta",
+      "players": [
+        "Ethela",
+        "Serene Potato",
+        "Persona Redux",
+        "Iscarloot"
+      ]
+    }
   }
 }

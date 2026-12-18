@@ -56,6 +56,11 @@ tfoot td{font-weight:700;border-top:2px solid var(--frame);border-bottom:0;backg
 .chartbox{position:relative;height:300px}
 .note{color:var(--muted);font-size:12px;margin-top:8px}
 #err{display:none;background:var(--panel);border:2px solid var(--neg);color:var(--neg);padding:12px;border-radius:2px;margin-bottom:16px}
+.form label{display:block;font-size:12px;color:var(--gold);font-weight:700;margin:0 0 12px}
+.form input,.form textarea{display:block;width:100%;max-width:460px;margin-top:5px;padding:8px 10px;font:inherit;color:var(--ink);background:#0a1020;border:2px solid var(--frame);border-radius:2px;box-shadow:inset 0 0 0 1px #000}
+.form textarea{resize:vertical}
+.form button:disabled{opacity:.45;cursor:not-allowed}
+#tMsg{color:var(--neg);min-height:1.4em}
 </style>
 </head>
 <body>
@@ -82,6 +87,14 @@ tfoot td{font-weight:700;border-top:2px solid var(--frame);border-bottom:0;backg
   <section class="card">
     <h2>Exp Gain graczy w wybranym okresie</h2>
     <div class="chartbox"><canvas id="cLine"></canvas></div>
+  </section>
+  <section class="card form" id="addTeam">
+    <h2>Dodaj swoją drużynę</h2>
+    <p class="note" id="addInfo"></p>
+    <label>Nazwa drużyny<input id="tName" maxlength="30" autocomplete="off"></label>
+    <label>Nicki graczy (po jednym w linii, maks. 10)<textarea id="tNicks" rows="5" autocomplete="off"></textarea></label>
+    <p class="note" id="tMsg"></p>
+    <button id="tSend" disabled>Wyślij zgłoszenie</button>
   </section>
 </main>
 
@@ -128,6 +141,7 @@ async function load(){
   snaps.forEach((s,i)=>{ if(!(s.day in firstIdx)){ firstIdx[s.day]=i; days.push(s.day); } });
   document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{ cur=b.dataset.p; render(); });
   render();
+  initForm();
 }
 
 function range(){
@@ -148,7 +162,7 @@ function render(){
   Object.entries(cfg.groups).forEach(([g,list],gi)=>{
     let tot=0, rows="", lvlSum=0, lvlCnt=0;
     const items = list.map(n=>{
-      const x=A.data[n], y=B.data[n];
+      const have=snaps.slice(a,b+1).filter(z=>z.data[n]); const x=have.length?have[0].data[n]:null, y=have.length?have[have.length-1].data[n]:null;
       return {n, x, y, gain: x&&y ? y.exp-x.exp : null};
     }).sort((p,q)=>(q.gain??-Infinity)-(p.gain??-Infinity));
     items.forEach(it=>{
@@ -196,7 +210,7 @@ function drawDaily(){
     if(s===e) return;
     labels.push(d + (i===days.length-1 ? " (w toku)" : ""));
     Object.entries(cfg.groups).forEach(([g,list],gi)=>{
-      let t=0; list.forEach(n=>{ const x=snaps[s].data[n], y=snaps[e].data[n]; if(x&&y) t+=y.exp-x.exp; });
+      let t=0; list.forEach(n=>{ const have=snaps.slice(s,e+1).filter(z=>z.data[n]); if(have.length>1) t+=have[have.length-1].data[n].exp-have[0].data[n].exp; });
       ds[gi].data.push(t);
     });
   });
@@ -207,10 +221,44 @@ function drawDaily(){
 function drawLine(a,b){
   const base=snaps[a], pts=snaps.slice(a,b+1);
   const names=[...new Set(Object.values(cfg.groups).flat())];
-  const ds=names.map((n,i)=>({label:n,borderColor:COLORS[i%COLORS.length],backgroundColor:"transparent",tension:.2,pointRadius:3,
-    data:pts.map(s=> s.data[n]&&base.data[n] ? s.data[n].exp-base.data[n].exp : null)}));
+  const ds=names.map((n,i)=>{ const f=pts.find(z=>z.data[n]);
+    return {label:n,borderColor:COLORS[i%COLORS.length],backgroundColor:"transparent",tension:.2,pointRadius:3,
+    data:pts.map(z=> z.data[n]&&f ? z.data[n].exp-f.data[n].exp : null)}; });
   if(charts.line) charts.line.destroy();
   charts.line=new Chart($("cLine"),{type:"line",data:{labels:pts.map(s=>fmtTime(s.date)),datasets:ds},options:baseOpts(themeColors())});
+}
+
+const MAX_PLAYERS = 10;
+const normS = x => x.replace(/\s+/g," ").trim();
+function initForm(){
+  const taken = new Set(Object.values(cfg.groups).flat().map(n=>normS(n).toLowerCase()));
+  const teams = new Set(Object.keys(cfg.groups).map(n=>n.toLowerCase()));
+  $("addInfo").textContent = `Postacie muszą grać na świecie ${cfg.world} i nie mogą być już w bazie. Po kliknięciu otworzy się GitHub (potrzebne konto): kliknij tam „Submit new issue”, a drużyna zostanie sprawdzona i dodana automatycznie. Zgłoszenie i nicki są publicznie widoczne.`;
+  const check = () => {
+    const team = normS($("tName").value);
+    const nicks = $("tNicks").value.split(/\n|,/).map(normS).filter(Boolean);
+    const errs = [];
+    if(team || nicks.length){
+      if(team.length<3 || team.length>30) errs.push("Nazwa drużyny: 3–30 znaków.");
+      else if(teams.has(team.toLowerCase())) errs.push("Drużyna o takiej nazwie już istnieje.");
+      if(!nicks.length) errs.push("Wpisz co najmniej jeden nick.");
+      if(nicks.length>MAX_PLAYERS) errs.push(`Maksymalnie ${MAX_PLAYERS} graczy.`);
+      const seen=new Set(), dup=[], used=[];
+      nicks.forEach(n=>{ const k=n.toLowerCase(); if(seen.has(k)) dup.push(n); seen.add(k); if(taken.has(k)) used.push(n); });
+      if(dup.length) errs.push("Powtórzone na liście: "+dup.join(", ")+".");
+      if(used.length) errs.push("Już w bazie: "+used.join(", ")+".");
+    }
+    $("tMsg").textContent = errs.join(" ");
+    $("tSend").disabled = errs.length>0 || !team || !nicks.length;
+  };
+  $("tName").oninput = $("tNicks").oninput = check;
+  $("tSend").onclick = () => {
+    const team = normS($("tName").value);
+    const players = $("tNicks").value.split(/\n|,/).map(normS).filter(Boolean);
+    const body = "Zgłoszenie drużyny. Nie zmieniaj treści, kliknij „Submit new issue”.\n\n```json\n"+JSON.stringify({team,players})+"\n```";
+    const url = `https://github.com/${REPO}/issues/new?title=${encodeURIComponent("[TEAM] "+team)}&body=${encodeURIComponent(body)}`;
+    window.open(url,"_blank","noopener");
+  };
 }
 
 load().catch(e=>{ const el=$("err"); el.style.display="block";

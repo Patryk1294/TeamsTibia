@@ -25,15 +25,12 @@ body{background:var(--bg);color:var(--ink);font:15px/1.5 "Bricolage Grotesque",s
 main{max-width:1100px;margin:0 auto}
 h1{font-size:clamp(28px,5vw,44px);line-height:1.05;margin:0 0 4px;font-weight:800;letter-spacing:-.02em}
 h2{font-size:18px;margin:0 0 12px;font-weight:600}
-.sub{color:var(--muted);margin:0 0 24px}
-.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:20px;padding:14px;background:var(--panel);border:1px solid var(--line);border-radius:6px}
-.bar label{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:4px}
-select,button{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:7px 10px}
-button{cursor:pointer}
+.sub{color:var(--muted);margin:0 0 20px}
+.presets{display:flex;gap:8px;margin-bottom:20px}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px 18px;cursor:pointer}
 button:hover{border-color:var(--accent)}
 button.on{background:var(--accent);color:var(--bg);border-color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.presets{display:flex;gap:6px;flex-wrap:wrap}
 .rank{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:24px}
 .team{flex:1 1 220px;padding:14px 16px;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:6px}
 .team .n{font-size:13px;color:var(--muted)}
@@ -59,44 +56,34 @@ tfoot td{font-weight:800;border-top:2px solid var(--line);border-bottom:0}
   <p class="sub" id="meta">Ładowanie danych…</p>
   <div id="err"></div>
 
-  <div class="bar">
-    <label>Początek przedziału <select id="from"></select></label>
-    <label>Koniec przedziału <select id="to"></select></label>
-    <div class="presets" role="group" aria-label="Szybki wybór">
-      <button data-p="today">Dziś</button>
-      <button data-p="yesterday">Wczoraj</button>
-      <button data-p="7d">7 dni</button>
-      <button data-p="all">Całość</button>
-    </div>
-    <label>Początek doby
-      <select id="mode">
-        <option value="ss">Server save (10:00)</option>
-        <option value="mid">Północ</option>
-      </select>
-    </label>
+  <div class="presets" role="group" aria-label="Okres">
+    <button data-p="today">Dziś</button>
+    <button data-p="7d">7 dni</button>
+    <button data-p="30d">30 dni</button>
   </div>
 
   <div class="rank" id="rank"></div>
   <div id="groups"></div>
 
   <section class="card">
-    <h2>Przyrost dzienny drużyn</h2>
+    <h2>Exp Gain dobowy drużyn (server save → server save)</h2>
     <div class="chartbox"><canvas id="cDaily"></canvas></div>
-    <p class="note" id="dailyNote"></p>
+    <p class="note">Ostatni słupek to bieżąca doba, jeszcze niezakończona. Pokazuje maksymalnie 30 ostatnich dób.</p>
   </section>
 
   <section class="card">
-    <h2>Exp zdobyty od początku zbierania danych</h2>
+    <h2>Exp Gain graczy w wybranym okresie</h2>
     <div class="chartbox"><canvas id="cLine"></canvas></div>
   </section>
 </main>
 
 <script>
 // ====== USTAWIENIA ======
-const REPO = "Patryk1294/TeamsTibia";   // wlasciciel/repo
+const REPO = "Patryk1294/TeamsTibia";
 const BRANCH = "main";
 const RAW = `https://raw.githubusercontent.com/${REPO}/${BRANCH}/`;
 const TZ = "Europe/Warsaw";
+const SS_HOUR = 10;   // server save
 const COLORS = ["#1f6f5c","#b7791f","#4a6fa5","#b4423a","#7a5195","#2f8f9d","#8a8a3a","#c0577e"];
 // ========================
 
@@ -106,12 +93,12 @@ const cls = n => n>0?"pos":n<0?"neg":"";
 const $ = id => document.getElementById(id);
 const tf = new Intl.DateTimeFormat("sv-SE",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
 const fmtTime = d => tf.format(d).replace(",","");
-const dayOf = (d,mode) => {
-  const t = mode==="ss" ? new Date(d.getTime()-10*3600e3) : d;
-  return new Intl.DateTimeFormat("sv-SE",{timeZone:TZ}).format(t);
-};
+const dayFmt = new Intl.DateTimeFormat("sv-SE",{timeZone:TZ});
+// doba tibijska: od server save (10:00) do nastepnego server save
+const dayOf = d => dayFmt.format(new Date(d.getTime() - SS_HOUR*3600e3));
+const shiftDay = (day,n) => { const t=new Date(day+"T00:00:00Z"); t.setUTCDate(t.getUTCDate()+n); return t.toISOString().slice(0,10); };
 
-let cfg, snaps = [], charts = {};
+let cfg, snaps = [], days = [], firstIdx = {}, charts = {}, cur = "today";
 
 async function load(){
   const t = Date.now();
@@ -121,64 +108,48 @@ async function load(){
   };
   cfg = await get("config.json");
   const hist = await get("data/history.json");
-  // wpisy bez godziny (stary format) pomijamy
   snaps = Object.keys(hist).filter(k=>k.includes("T")).sort()
-    .map(k=>({key:k, date:new Date(k), data:hist[k]}));
+    .map(k=>{ const date=new Date(k); return {key:k, date, day:dayOf(date), data:hist[k]}; });
   if(snaps.length<1) throw new Error("Brak snapshotów z godziną w history.json.");
-  init();
-}
-
-function init(){
-  const opts = snaps.map((s,i)=>`<option value="${i}">${fmtTime(s.date)}</option>`).join("");
-  $("from").innerHTML = opts; $("to").innerHTML = opts;
-  $("from").value = 0; $("to").value = snaps.length-1;
-  $("from").onchange = $("to").onchange = $("mode").onchange = render;
-  document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>preset(b.dataset.p));
+  snaps.forEach((s,i)=>{ if(!(s.day in firstIdx)){ firstIdx[s.day]=i; days.push(s.day); } });
+  document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{ cur=b.dataset.p; render(); });
   render();
 }
 
-function preset(p){
-  const mode = $("mode").value, last = snaps.length-1;
-  const lastDay = dayOf(snaps[last].date, mode);
-  const days = [...new Set(snaps.map(s=>dayOf(s.date,mode)))];
-  const firstIdxOf = d => snaps.findIndex(s=>dayOf(s.date,mode)===d);
-  const lastIdxOf = d => { let r=-1; snaps.forEach((s,i)=>{if(dayOf(s.date,mode)===d) r=i;}); return r; };
-  let a=0,b=last;
-  if(p==="today"){ const i=days.indexOf(lastDay); const prev=i>0?lastIdxOf(days[i-1]):firstIdxOf(lastDay); a=prev; b=last; }
-  if(p==="yesterday"){ const i=days.indexOf(lastDay)-1; if(i<0){a=0;b=last;} else { a=i>0?lastIdxOf(days[i-1]):firstIdxOf(days[i]); b=lastIdxOf(days[i]); } }
-  if(p==="7d"){ const cut=snaps[last].date.getTime()-7*86400e3; a=Math.max(0,snaps.findIndex(s=>s.date.getTime()>=cut)); }
-  $("from").value=a; $("to").value=b; render();
+function range(){
+  const n = cur==="today"?1:cur==="7d"?7:30;
+  const target = shiftDay(snaps[snaps.length-1].day, -(n-1));
+  let a = snaps.findIndex(s=>s.day>=target);
+  return [Math.max(a,0), snaps.length-1];
 }
 
-function members(){ return Object.entries(cfg.groups); }
-
 function render(){
-  let a=+$("from").value, b=+$("to").value;
-  if(a>b){ [a,b]=[b,a]; $("from").value=a; $("to").value=b; }
-  const A=snaps[a], B=snaps[b], mode=$("mode").value;
-  $("meta").textContent = `Przedział: ${fmtTime(A.date)} → ${fmtTime(B.date)} (czas polski). Snapshotów: ${snaps.length}. Świat: ${cfg.world}.`;
-  if(snaps.length<2) $("meta").textContent += " Potrzebne są co najmniej dwa snapshoty, żeby zobaczyć przyrost.";
+  document.querySelectorAll("[data-p]").forEach(b=>b.classList.toggle("on", b.dataset.p===cur));
+  const [a,b] = range(), A=snaps[a], B=snaps[b];
+  $("meta").textContent = a===b
+    ? `Na razie jeden snapshot w tym okresie (${fmtTime(A.date)}). Przyrost pojawi się po kolejnym zbiórce.`
+    : `Okres: ${fmtTime(A.date)} → ${fmtTime(B.date)}. Doba liczona od server save (${SS_HOUR}:00).`;
 
-  // tabele grup
   let html="", rank=[];
-  members().forEach(([g,list],gi)=>{
+  Object.entries(cfg.groups).forEach(([g,list],gi)=>{
     let tot=0, rows="";
     const items = list.map(n=>{
       const x=A.data[n], y=B.data[n];
       return {n, x, y, gain: x&&y ? y.exp-x.exp : null};
     }).sort((p,q)=>(q.gain??-Infinity)-(p.gain??-Infinity));
     items.forEach(it=>{
-      if(it.gain===null){ rows+=`<tr><td>${it.n}</td><td colspan="4" class="approx">brak danych w tym przedziale</td></tr>`; return; }
+      if(it.gain===null){ rows+=`<tr><td>${it.n}</td><td colspan="2" class="approx">brak danych w tym okresie</td></tr>`; return; }
       tot+=it.gain;
       const approx = !(it.x.exact&&it.y.exact);
+      const dl = it.y.level-it.x.level;
       rows+=`<tr><td>${it.n}${approx?' <span class="approx">przybliżone</span>':''}</td>
-        <td>${it.y.level}${it.y.level!==it.x.level?` <span class="${cls(it.y.level-it.x.level)}">(${it.y.level-it.x.level>0?"+":""}${it.y.level-it.x.level})</span>`:""}</td>
-        <td>${fmtAbs(it.y.exp)}</td><td class="${cls(it.gain)}">${fmt(it.gain)}</td></tr>`;
+        <td>${it.y.level}${dl?` <span class="${cls(dl)}">(${dl>0?"+":""}${dl})</span>`:""}</td>
+        <td class="${cls(it.gain)}">${fmt(it.gain)}</td></tr>`;
     });
     rank.push({g,tot,gi,count:list.length});
     html+=`<section class="card"><h2 style="border-left:5px solid ${COLORS[gi%COLORS.length]};padding-left:10px">${g}</h2>
-      <div class="scroll"><table><thead><tr><th>Gracz</th><th>Level</th><th>Exp teraz</th><th>Przyrost</th></tr></thead>
-      <tbody>${rows}</tbody><tfoot><tr><td>Razem</td><td></td><td></td><td class="${cls(tot)}">${fmt(tot)}</td></tr></tfoot></table></div></section>`;
+      <div class="scroll"><table><thead><tr><th>Gracz</th><th>Level</th><th>Exp Gain</th></tr></thead>
+      <tbody>${rows}</tbody><tfoot><tr><td>Razem</td><td></td><td class="${cls(tot)}">${fmt(tot)}</td></tr></tfoot></table></div></section>`;
   });
   $("groups").innerHTML=html;
   rank.sort((p,q)=>q.tot-p.tot);
@@ -186,8 +157,8 @@ function render(){
     <div class="n">${i+1}. miejsce · ${r.count} graczy</div><div class="v">${r.g}</div>
     <div class="p ${cls(r.tot)}">${fmt(r.tot)} exp</div></div>`).join("");
 
-  drawDaily(mode);
-  drawLine();
+  drawDaily();
+  drawLine(a,b);
 }
 
 function themeColors(){
@@ -201,36 +172,31 @@ function baseOpts(c){
             y:{ticks:{color:c.muted,callback:v=>v.toLocaleString("pl-PL")},grid:{color:c.line}}}};
 }
 
-function drawDaily(mode){
-  // ostatni snapshot kazdej doby
-  const byDay={};
-  snaps.forEach(s=>{ const d=dayOf(s.date,mode); (byDay[d]=byDay[d]||[]).push(s); });
-  const days=Object.keys(byDay).sort();
-  const lastOf=d=>byDay[d][byDay[d].length-1], firstOf=d=>byDay[d][0];
-  const labels=[], partial=[];
-  const ds = members().map(([g,list],gi)=>({label:g,backgroundColor:COLORS[gi%COLORS.length],data:[]}));
-  days.forEach((d,i)=>{
-    const end=lastOf(d), start= i>0 ? lastOf(days[i-1]) : firstOf(d);
-    if(i===0 && byDay[d].length<2) return;           // nic do porownania
-    labels.push(d); if(i===0) partial.push(d);
-    members().forEach(([g,list],gi)=>{
-      let t=0; list.forEach(n=>{ if(start.data[n]&&end.data[n]) t+=end.data[n].exp-start.data[n].exp; });
+function drawDaily(){
+  const shown = days.slice(-30);
+  const labels=[], ds = Object.keys(cfg.groups).map((g,gi)=>({label:g,backgroundColor:COLORS[gi%COLORS.length],data:[]}));
+  shown.forEach(d=>{
+    const i = days.indexOf(d);
+    const s = firstIdx[d];
+    const e = i<days.length-1 ? firstIdx[days[i+1]] : snaps.length-1;
+    if(s===e) return;
+    labels.push(d + (i===days.length-1 ? " (w toku)" : ""));
+    Object.entries(cfg.groups).forEach(([g,list],gi)=>{
+      let t=0; list.forEach(n=>{ const x=snaps[s].data[n], y=snaps[e].data[n]; if(x&&y) t+=y.exp-x.exp; });
       ds[gi].data.push(t);
     });
   });
-  $("dailyNote").textContent = partial.length ? `Pierwsza doba (${partial[0]}) jest niepełna – liczona od pierwszego snapshotu.` : "";
   if(charts.daily) charts.daily.destroy();
   charts.daily=new Chart($("cDaily"),{type:"bar",data:{labels,datasets:ds},options:baseOpts(themeColors())});
 }
 
-function drawLine(){
-  const first=snaps[0]; const labels=snaps.map(s=>fmtTime(s.date));
-  const all=[]; members().forEach(([g,list],gi)=>list.forEach(n=>all.push({n,gi})));
-  const ds=all.map((p,i)=>({label:p.n,borderColor:COLORS[(p.gi+Math.floor(i/members().length))%COLORS.length],
-    backgroundColor:"transparent",tension:.2,pointRadius:3,
-    data:snaps.map(s=> s.data[p.n]&&first.data[p.n] ? s.data[p.n].exp-first.data[p.n].exp : null)}));
+function drawLine(a,b){
+  const base=snaps[a], pts=snaps.slice(a,b+1);
+  const names=[...new Set(Object.values(cfg.groups).flat())];
+  const ds=names.map((n,i)=>({label:n,borderColor:COLORS[i%COLORS.length],backgroundColor:"transparent",tension:.2,pointRadius:3,
+    data:pts.map(s=> s.data[n]&&base.data[n] ? s.data[n].exp-base.data[n].exp : null)}));
   if(charts.line) charts.line.destroy();
-  charts.line=new Chart($("cLine"),{type:"line",data:{labels,datasets:ds},options:baseOpts(themeColors())});
+  charts.line=new Chart($("cLine"),{type:"line",data:{labels:pts.map(s=>fmtTime(s.date)),datasets:ds},options:baseOpts(themeColors())});
 }
 
 load().catch(e=>{ const el=$("err"); el.style.display="block";

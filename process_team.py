@@ -43,7 +43,7 @@ HEADERS = {"User-Agent": "TeamsTibia-bot (https://github.com/Patryk1294/TeamsTib
 def check_character(name):
     """Zwraca (nazwa_kanoniczna, świat, None) albo (None, None, powód)."""
     last = "brak odpowiedzi"
-    for attempt in range(3):
+    for attempt in range(4):
         try:
             r = requests.get(f"{API}/character/{requests.utils.quote(name)}", headers=HEADERS, timeout=30)
             if r.status_code == 200:
@@ -54,13 +54,38 @@ def check_character(name):
         except Exception as ex:
             last = type(ex).__name__
             print(name, "error:", repr(ex))
-        time.sleep(2 * (attempt + 1))
+        time.sleep(3 * (attempt + 1))
     else:
         return None, None, f"{name}: nie udało się sprawdzić postaci ({last}); spróbuj ponownie później"
     real = c.get("name") or ""
     if not real:
         return None, None, f"{name}: nie znaleziono takiej postaci w Tibii"
     return real, (c.get("world") or ""), None
+
+
+_hs_cache = {}
+
+
+def lookup_highscores(name, world):
+    """Awaryjnie: szuka postaci w top 1000 highscores świata. Zwraca (nazwa, świat) albo None."""
+    key = world.lower()
+    if key not in _hs_cache:
+        found = {}
+        for page in range(1, 21):
+            try:
+                r = requests.get(f"{API}/highscores/{requests.utils.quote(world)}/experience/all/{page}", headers=HEADERS, timeout=30)
+                if r.status_code != 200:
+                    print("highscores", world, page, "HTTP", r.status_code)
+                    break
+                for e in r.json()["highscores"]["highscore_list"]:
+                    found[e["name"].lower()] = e["name"]
+            except Exception as ex:
+                print("highscores", world, page, "error:", repr(ex))
+                break
+            time.sleep(0.5)
+        _hs_cache[key] = found
+    real = _hs_cache[key].get(name.lower())
+    return (real, world.capitalize()) if real else None
 
 
 def main():
@@ -111,6 +136,12 @@ def main():
     if not errors:
         for p in players:
             real, cworld, why = check_character(p)
+            if why and "HTTP 5" in why:
+                hit = lookup_highscores(p, world_req)
+                if hit:
+                    real, cworld, why = hit[0], hit[1], None
+                else:
+                    why = f"{p}: API Tibii jest chwilowo niedostępne ({why.split('(')[-1].split(')')[0]}), a postaci nie ma w top 1000 serwera {world_req}. Spróbuj ponownie później."
             if why:
                 errors.append(why)
             elif cworld.lower() != world_req.lower():

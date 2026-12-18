@@ -1,5 +1,5 @@
 import json, time, requests
-from datetime import date
+from datetime import datetime, timezone
 from pathlib import Path
 
 API = "https://api.tibiadata.com/v4"
@@ -39,6 +39,7 @@ for name in players:
         time.sleep(0.5)
     today[name] = {"level": level, "exp": exp, "exact": exact}
 
-history[date.today().isoformat()] = today
+stamp = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+history[stamp] = today
 hist_path.write_text(json.dumps(history, ensure_ascii=False, indent=1), encoding="utf-8")
-print("saved", len(today), "players")
+print("saved", len(today), "players at", stamp)

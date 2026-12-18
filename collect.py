@@ -3,6 +3,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 API = "https://api.tibiadata.com/v4"
+PAGES = 10   # ile stron highscores pobierać (1 strona = 50 graczy)
+
 cfg = json.loads(Path("config.json").read_text(encoding="utf-8"))
 hist_path = Path("data/history.json")
 hist_path.parent.mkdir(exist_ok=True)
@@ -13,7 +15,7 @@ def exp_for_level(l):
 
 # highscores świata (dokładny exp dla topki)
 hs = {}
-for page in range(1, 21):
+for page in range(1, PAGES + 1):
     try:
         r = requests.get(f"{API}/highscores/{cfg['world']}/experience/all/{page}", timeout=30).json()
         for e in r["highscores"]["highscore_list"]:

@@ -37,14 +37,26 @@ def finish(num, text, ok):
         gh("issue", "close", num, "--reason", "not planned")
 
 
+HEADERS = {"User-Agent": "TeamsTibia-bot (https://github.com/Patryk1294/TeamsTibia)"}
+
+
 def check_character(name):
     """Zwraca (nazwa_kanoniczna, świat, None) albo (None, None, powód)."""
-    try:
-        r = requests.get(f"{API}/character/{requests.utils.quote(name)}", timeout=30)
-        r.raise_for_status()
-        c = r.json()["character"]["character"]
-    except Exception:
-        return None, None, f"{name}: nie udało się sprawdzić postaci (spróbuj ponownie później)"
+    last = "brak odpowiedzi"
+    for attempt in range(3):
+        try:
+            r = requests.get(f"{API}/character/{requests.utils.quote(name)}", headers=HEADERS, timeout=30)
+            if r.status_code == 200:
+                c = r.json()["character"]["character"]
+                break
+            last = f"HTTP {r.status_code}"
+            print(name, last, r.text[:300])
+        except Exception as ex:
+            last = type(ex).__name__
+            print(name, "error:", repr(ex))
+        time.sleep(2 * (attempt + 1))
+    else:
+        return None, None, f"{name}: nie udało się sprawdzić postaci ({last}); spróbuj ponownie później"
     real = c.get("name") or ""
     if not real:
         return None, None, f"{name}: nie znaleziono takiej postaci w Tibii"

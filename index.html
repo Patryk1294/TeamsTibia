@@ -86,6 +86,7 @@ tr.pick{cursor:pointer} tr.pick:hover td{background:rgba(227,199,122,.08)}
   <div id="err"></div>
 
   <div class="filters">
+    <div id="wfWrap" style="display:none"><span class="lab">Serwer</span><select id="wf" aria-label="Serwer"></select></div>
     <div><span class="lab">Moja drużyna</span><select id="myTeam" aria-label="Moja drużyna"></select></div>
     <div id="cmpWrap"><span class="lab">Porównaj z</span><div class="chips" id="cmpList"></div></div>
   </div>
@@ -121,6 +122,7 @@ tr.pick{cursor:pointer} tr.pick:hover td{background:rgba(227,199,122,.08)}
   <section class="card form" id="addTeam">
     <h2>Dodaj swoją drużynę</h2>
     <p class="note" id="addInfo"></p>
+    <label>Serwer (świat)<input id="tWorld" list="worldList" maxlength="20" autocomplete="off"><datalist id="worldList"></datalist></label>
     <label>Nazwa drużyny<input id="tName" maxlength="30" autocomplete="off"></label>
     <label>Nicki graczy (dokładnie 4, po jednym w linii)<textarea id="tNicks" rows="5" autocomplete="off"></textarea></label>
     <p class="note" id="tMsg"></p>
@@ -156,7 +158,22 @@ const dayOf = d => dayFmt.format(new Date(d.getTime() - SS_HOUR*3600e3));
 const shiftDay = (day,n) => { const t=new Date(day+"T00:00:00Z"); t.setUTCDate(t.getUTCDate()+n); return t.toISOString().slice(0,10); };
 
 let cfg, snaps = [], days = [], firstIdx = {}, charts = {}, cur = "today";
-let my = "", cmp = new Set();
+let my = "", cmp = new Set(), wf = "";
+let allWorlds = [];
+async function fetchWorlds(){
+  try{
+    const ctl = new AbortController(), t = setTimeout(()=>ctl.abort(), 6000);
+    const r = await fetch("https://api.tibiadata.com/v4/worlds",{signal:ctl.signal}); clearTimeout(t);
+    const j = (await r.json()).worlds || {};
+    const arr = Array.isArray(j.regular_worlds) ? j.regular_worlds : Object.values(j).filter(Array.isArray).flat();
+    const names = arr.map(w=>w&&w.name).filter(Boolean);
+    if(names.length){ store.set("worlds", JSON.stringify(names)); return names; }
+  }catch(e){}
+  try{ return JSON.parse(store.get("worlds")||"[]"); }catch(e){ return []; }
+}
+const worldList = () => [...new Set([...allWorlds, ...Object.values(cfg.worldOf)])].sort((a,b)=>a.localeCompare(b));
+const worldsUsed = () => [...new Set(Object.values(cfg.worldOf))].sort();
+const inWorld = g => !wf || cfg.worldOf[g]===wf;
 const store = {get:k=>{try{return localStorage.getItem(k)}catch(e){return null}}, set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const vocCache = {};
 function voc(n){
@@ -165,23 +182,38 @@ function voc(n){
   return "–";
 }
 function visibleEntries(){
-  const all = Object.entries(cfg.groups).map(([g,list],gi)=>({g,list,gi}));
-  if(!my || !cfg.groups[my]) return all;
+  const all = Object.entries(cfg.groups).map(([g,list],gi)=>({g,list,gi})).filter(t=>inWorld(t.g));
+  if(!my || !all.some(t=>t.g===my)) return all;
   return all.filter(t=>t.g===my||cmp.has(t.g)).sort((x,y)=>(y.g===my)-(x.g===my));
 }
 function buildChips(){
-  const others = Object.keys(cfg.groups).filter(g=>g!==my);
+  const others = Object.keys(cfg.groups).filter(g=>g!==my && inWorld(g));
   $("cmpWrap").style.display = my ? "" : "none";
   $("cmpList").innerHTML = others.map(g=>`<label class="chip"><input type="checkbox" value="${g}" ${cmp.has(g)?"checked":""}><span>${g}</span></label>`).join("");
   $("cmpList").querySelectorAll("input").forEach(i=>i.onchange=()=>{ i.checked?cmp.add(i.value):cmp.delete(i.value); render(); });
 }
+function buildMy(){
+  const names = Object.keys(cfg.groups).filter(inWorld);
+  if(!names.includes(my)) my = "";
+  $("myTeam").innerHTML = '<option value="">Wszystkie drużyny</option>' + names.map(g=>`<option>${g}</option>`).join("");
+  $("myTeam").value = my;
+}
 function initFilters(){
-  const names = Object.keys(cfg.groups), saved = store.get("myTeam");
-  my = names.includes(saved) ? saved : "";
-  const sel = $("myTeam");
-  sel.innerHTML = '<option value="">Wszystkie drużyny</option>' + names.map(g=>`<option>${g}</option>`).join("");
-  sel.value = my;
-  sel.onchange = () => { my = sel.value; store.set("myTeam", my); cmp.delete(my); buildChips(); render(); };
+  const worlds = worldList();
+  const w = store.get("world"); wf = worlds.includes(w) ? w : "";
+  $("wfWrap").style.display = "";
+  const count = x => Object.values(cfg.worldOf).filter(v=>v===x).length;
+  $("wf").innerHTML = '<option value="">Wszystkie serwery</option>' + worlds.map(x=>`<option value="${x}">${x} (${count(x)})</option>`).join("");
+  $("wf").value = wf;
+  $("wf").onchange = () => {
+    wf = $("wf").value; store.set("world", wf);
+    cmp = new Set([...cmp].filter(inWorld)); buildMy(); buildChips(); render();
+    if(wf && $("tWorld")){ $("tWorld").value = wf; $("tWorld").dispatchEvent(new Event("input")); }
+  };
+  const saved = store.get("myTeam");
+  my = Object.keys(cfg.groups).includes(saved) ? saved : "";
+  buildMy();
+  $("myTeam").onchange = () => { my = $("myTeam").value; store.set("myTeam", my); cmp.delete(my); buildChips(); render(); };
   buildChips();
 }
 
@@ -192,11 +224,17 @@ async function load(){
     const r = await fetch(p+"?t="+t); if(!r.ok) throw new Error(p+" – "+r.status); return r.json();
   };
   cfg = await get("config.json");
+  cfg.worldOf = {};
+  for(const [g,v] of Object.entries(cfg.groups)){
+    if(Array.isArray(v)) cfg.worldOf[g] = cfg.world;
+    else { cfg.worldOf[g] = v.world || cfg.world; cfg.groups[g] = v.players || []; }
+  }
   const hist = await get("data/history.json");
   snaps = Object.keys(hist).filter(k=>k.includes("T")).sort()
     .map(k=>{ const date=new Date(k); return {key:k, date, day:dayOf(date), data:hist[k]}; });
   if(snaps.length<1) throw new Error("Brak snapshotów z godziną w history.json.");
   snaps.forEach((s,i)=>{ if(!(s.day in firstIdx)){ firstIdx[s.day]=i; days.push(s.day); } });
+  allWorlds = await fetchWorlds();
   document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{ cur=b.dataset.p; render(); });
   initFilters();
   render();
@@ -235,11 +273,11 @@ function render(){
         <td class="${cls(it.gain)}">${fmt(it.gain)}</td></tr>`;
     });
     rank.push({g,tot,gi,count:list.length});
-    html+=`<section class="card${g===my?" mine":""}"><h2>${icon(g)}${g}</h2>
+    html+=`<section class="card${g===my?" mine":""}"><h2>${icon(g)}${g}${worldsUsed().length>1?` <span class="approx">${cfg.worldOf[g]}</span>`:""}</h2>
       <div class="scroll"><table><thead><tr><th>Gracz</th><th>Profesja</th><th>Level</th><th>Exp Gain</th></tr></thead>
       <tbody>${rows}</tbody><tfoot><tr><td>Razem</td><td></td><td>${lvlCnt?Math.round(lvlSum/lvlCnt):""}</td><td class="${cls(tot)}">${fmt(tot)}</td></tr></tfoot></table></div></section>`;
   });
-  $("groups").innerHTML=html;
+  $("groups").innerHTML = html || '<section class="card"><h2>Brak drużyn</h2><p class="note">Na tym serwerze nie ma jeszcze żadnej drużyny. Dodaj pierwszą w formularzu na dole strony.</p></section>';
   rank.sort((p,q)=>q.tot-p.tot);
   $("rank").innerHTML = rank.map((r,i)=>`<div class="team${r.g===my?" mine":""}">${icon(r.g)}<div>
     <div class="n">${i+1}. miejsce · ${r.count} graczy${r.g===my?" · Twoja":""}</div><div class="v">${r.g}</div>
@@ -298,7 +336,7 @@ function gainOf(n,a,b){
 }
 function drawVocations(a,b){
   const rows = [];
-  Object.entries(cfg.groups).forEach(([g,list],gi)=>list.forEach(n=>{
+  Object.entries(cfg.groups).forEach(([g,list],gi)=>inWorld(g)&&list.forEach(n=>{
     const r = gainOf(n,a,b); if(r) rows.push({n,g,gi,v:voc(n),r});
   }));
   const vocs = [...new Set(rows.map(p=>p.v))].sort();
@@ -343,12 +381,16 @@ const normS = x => x.replace(/\s+/g," ").trim();
 function initForm(){
   const taken = new Set(Object.values(cfg.groups).flat().map(n=>normS(n).toLowerCase()));
   const teams = new Set(Object.keys(cfg.groups).map(n=>n.toLowerCase()));
-  $("addInfo").textContent = `Postacie muszą grać na świecie ${cfg.world} i nie mogą być już w bazie. Po kliknięciu otworzy się GitHub (potrzebne konto): kliknij tam „Submit new issue”, a drużyna zostanie sprawdzona i dodana automatycznie. Zgłoszenie i nicki są publicznie widoczne.`;
+  $("addInfo").textContent = `Wszystkie postacie muszą grać na tym samym serwerze (podaj jego nazwę, np. Antica) i nie mogą być już w bazie. Po kliknięciu otworzy się GitHub (potrzebne konto): kliknij tam „Submit new issue”, a drużyna zostanie sprawdzona i dodana automatycznie. Zgłoszenie i nicki są publicznie widoczne.`;
+  $("worldList").innerHTML = worldList().map(x=>`<option value="${x}">`).join("");
+  $("tWorld").value = wf || (worldsUsed().length===1 ? worldsUsed()[0] : "");
   const check = () => {
+    const world = normS($("tWorld").value);
     const team = normS($("tName").value);
     const nicks = $("tNicks").value.split(/\n|,/).map(normS).filter(Boolean);
     const errs = [];
     if(team || nicks.length){
+      if(!/^[A-Za-z]{3,20}$/.test(world)) errs.push("Podaj nazwę serwera (same litery, np. Antica).");
       if(team.length<3 || team.length>30) errs.push("Nazwa drużyny: 3–30 znaków.");
       else if(teams.has(team.toLowerCase())) errs.push("Drużyna o takiej nazwie już istnieje.");
       if(nicks.length!==TEAM_SIZE) errs.push(`Drużyna musi mieć dokładnie ${TEAM_SIZE} graczy (wpisano: ${nicks.length}).`);
@@ -358,13 +400,14 @@ function initForm(){
       if(used.length) errs.push("Już w bazie: "+used.join(", ")+".");
     }
     $("tMsg").textContent = errs.join(" ");
-    $("tSend").disabled = errs.length>0 || !team || nicks.length!==TEAM_SIZE;
+    $("tSend").disabled = errs.length>0 || !team || !world || nicks.length!==TEAM_SIZE;
   };
-  $("tName").oninput = $("tNicks").oninput = check;
+  $("tWorld").oninput = $("tName").oninput = $("tNicks").oninput = check;
   $("tSend").onclick = () => {
+    const world = normS($("tWorld").value);
     const team = normS($("tName").value);
     const players = $("tNicks").value.split(/\n|,/).map(normS).filter(Boolean);
-    const body = "Zgłoszenie drużyny. Nie zmieniaj treści, kliknij „Submit new issue”.\n\n```json\n"+JSON.stringify({team,players})+"\n```";
+    const body = "Zgłoszenie drużyny. Nie zmieniaj treści, kliknij „Submit new issue”.\n\n```json\n"+JSON.stringify({team,world,players})+"\n```";
     const url = `https://github.com/${REPO}/issues/new?title=${encodeURIComponent("[TEAM] "+team)}&body=${encodeURIComponent(body)}`;
     window.open(url,"_blank","noopener");
   };

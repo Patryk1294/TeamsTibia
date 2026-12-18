@@ -5,7 +5,7 @@ from pathlib import Path
 import requests
 
 API = "https://api.tibiadata.com/v4"
-MAX_PLAYERS_PER_TEAM = 10
+TEAM_SIZE = 4
 MAX_TOTAL_PLAYERS = 100
 LETTERS = "A-Za-zÀ-ÖØ-öø-ÿ"
 NICK_RE = re.compile(rf"^[{LETTERS}][{LETTERS}' -]{{1,28}}$")
@@ -65,10 +65,8 @@ def main():
     elif team.lower() in {g.lower() for g in cfg["groups"]}:
         errors.append(f"Drużyna „{team}” już istnieje.")
 
-    if not players:
-        errors.append("Brak graczy na liście.")
-    if len(players) > MAX_PLAYERS_PER_TEAM:
-        errors.append(f"Maksymalnie {MAX_PLAYERS_PER_TEAM} graczy w drużynie.")
+    if len(players) != TEAM_SIZE:
+        errors.append(f"Drużyna musi mieć dokładnie {TEAM_SIZE} graczy (w zgłoszeniu: {len(players)}).")
 
     existing = {n.lower() for lst in cfg["groups"].values() for n in lst}
     if len(existing) + len(players) > MAX_TOTAL_PLAYERS:

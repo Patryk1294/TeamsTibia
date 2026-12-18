@@ -21,3 +21,4 @@ jobs:
           git add data/history.json
           git commit -m "snapshot" || echo "no changes"
           git push
+           

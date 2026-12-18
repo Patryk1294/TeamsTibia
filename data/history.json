@@ -134,5 +134,43 @@
    "exact": true,
    "vocation": "Elite Knight"
   }
+ },
+ "2026-12-18T20:23:01Z": {
+  "Grasik": {
+   "level": 1052,
+   "exp": 19309479683,
+   "exact": true,
+   "vocation": "Exalted Monk"
+  },
+  "Patela Legend": {
+   "level": 916,
+   "exp": 12751773121,
+   "exact": true,
+   "vocation": "Elder Druid"
+  },
+  "Pro Matku": {
+   "level": 954,
+   "exp": 14392868534,
+   "exact": true,
+   "vocation": "Elder Druid"
+  },
+  "Pszepoteszny Grzes": {
+   "level": 987,
+   "exp": 15959466492,
+   "exact": true,
+   "vocation": "Elite Knight"
+  },
+  "Raksiq": {
+   "level": 1106,
+   "exp": 22453103309,
+   "exact": true,
+   "vocation": "Master Sorcerer"
+  },
+  "Szuja Moh": {
+   "level": 1061,
+   "exp": 19818389347,
+   "exact": true,
+   "vocation": "Elite Knight"
+  }
  }
 }

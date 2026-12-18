@@ -172,5 +172,77 @@
    "exact": true,
    "vocation": "Elite Knight"
   }
+ },
+ "2026-12-18T20:43:53Z": {
+  "Ethela": {
+   "level": 892,
+   "exp": 11783034528,
+   "exact": true,
+   "vocation": "Elder Druid",
+   "world": "Kalanta"
+  },
+  "Grasik": {
+   "level": 1052,
+   "exp": 19309479683,
+   "exact": true,
+   "vocation": "Exalted Monk",
+   "world": "Refugia"
+  },
+  "Iscarloot": {
+   "level": 936,
+   "exp": 13586022401,
+   "exact": true,
+   "vocation": "Master Sorcerer",
+   "world": "Kalanta"
+  },
+  "Patela Legend": {
+   "level": 916,
+   "exp": 12751773121,
+   "exact": true,
+   "vocation": "Elder Druid",
+   "world": "Refugia"
+  },
+  "Persona Redux": {
+   "level": 1021,
+   "exp": 17682727385,
+   "exact": true,
+   "vocation": "Elite Knight",
+   "world": "Kalanta"
+  },
+  "Pro Matku": {
+   "level": 954,
+   "exp": 14392868534,
+   "exact": true,
+   "vocation": "Elder Druid",
+   "world": "Refugia"
+  },
+  "Pszepoteszny Grzes": {
+   "level": 987,
+   "exp": 15959466492,
+   "exact": true,
+   "vocation": "Elite Knight",
+   "world": "Refugia"
+  },
+  "Raksiq": {
+   "level": 1106,
+   "exp": 22453103309,
+   "exact": true,
+   "vocation": "Master Sorcerer",
+   "world": "Refugia"
+  },
+  "Serene Potato": {
+   "level": 886,
+   "exp": 11543445044,
+   "exact": true,
+   "vocation": "Exalted Monk",
+   "world": "Kalanta"
+  },
+  "Szuja Moh": {
+   "level": 1061,
+   "exp": 19818389347,
+   "exact": true,
+   "vocation": "Elite Knight",
+   "world": "Refugia"
+  }
  }
 }

@@ -96,7 +96,7 @@ const COLORS = ["#e3c77a","#5b9bd5","#79d17a","#e8705f","#b48ad8","#4fc3c3","#d6
 // Obrazek przy nazwie grupy (klucz = nazwa grupy z config.json).
 // Najlepiej wgraj plik do repo (np. images/team-a.gif) i wpisz tu "images/team-a.gif".
 const ICONS = {
-  "Team A": "https://tibiopedia.pl/images/static/monsters/plunder_patriarch.gif"
+  "Pszepoteszny Tim": "https://tibiopedia.pl/images/static/monsters/plunder_patriarch.gif"
 };
 const icon = g => ICONS[g] ? `<img class="ico" src="${ICONS[g]}" alt="" onerror="this.remove()">` : "";
 // ========================
@@ -146,14 +146,14 @@ function render(){
 
   let html="", rank=[];
   Object.entries(cfg.groups).forEach(([g,list],gi)=>{
-    let tot=0, rows="";
+    let tot=0, rows="", lvlSum=0, lvlCnt=0;
     const items = list.map(n=>{
       const x=A.data[n], y=B.data[n];
       return {n, x, y, gain: x&&y ? y.exp-x.exp : null};
     }).sort((p,q)=>(q.gain??-Infinity)-(p.gain??-Infinity));
     items.forEach(it=>{
       if(it.gain===null){ rows+=`<tr><td>${it.n}</td><td colspan="2" class="approx">brak danych w tym okresie</td></tr>`; return; }
-      tot+=it.gain;
+      tot+=it.gain; lvlSum+=it.y.level; lvlCnt++;
       const approx = !(it.x.exact&&it.y.exact);
       const dl = it.y.level-it.x.level;
       rows+=`<tr><td>${it.n}${approx?' <span class="approx">przybliżone</span>':''}</td>
@@ -163,7 +163,7 @@ function render(){
     rank.push({g,tot,gi,count:list.length});
     html+=`<section class="card"><h2>${icon(g)}${g}</h2>
       <div class="scroll"><table><thead><tr><th>Gracz</th><th>Level</th><th>Exp Gain</th></tr></thead>
-      <tbody>${rows}</tbody><tfoot><tr><td>Razem</td><td></td><td class="${cls(tot)}">${fmt(tot)}</td></tr></tfoot></table></div></section>`;
+      <tbody>${rows}</tbody><tfoot><tr><td>Razem</td><td>${lvlCnt?Math.round(lvlSum/lvlCnt):""}</td><td class="${cls(tot)}">${fmt(tot)}</td></tr></tfoot></table></div></section>`;
   });
   $("groups").innerHTML=html;
   rank.sort((p,q)=>q.tot-p.tot);

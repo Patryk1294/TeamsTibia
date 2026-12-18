@@ -7,6 +7,15 @@ import requests
 API = "https://api.tibiadata.com/v4"
 TEAM_SIZE = 4
 MAX_TOTAL_PLAYERS = 100
+WORLD_RE = re.compile(r"^[A-Za-z]{3,20}$")
+
+
+def players_of(v):
+    return v if isinstance(v, list) else v.get("players", [])
+
+
+def world_of(v, cfg):
+    return cfg.get("world") if isinstance(v, list) else (v.get("world") or cfg.get("world"))
 LETTERS = "A-Za-zÀ-ÖØ-öø-ÿ"
 NICK_RE = re.compile(rf"^[{LETTERS}][{LETTERS}' -]{{1,28}}$")
 TEAM_RE = re.compile(r"^\w[\w '’.-]{2,29}$")
@@ -28,20 +37,18 @@ def finish(num, text, ok):
         gh("issue", "close", num, "--reason", "not planned")
 
 
-def check_character(name, world):
-    """Zwraca (nazwa_kanoniczna, None) albo (None, powód)."""
+def check_character(name):
+    """Zwraca (nazwa_kanoniczna, świat, None) albo (None, None, powód)."""
     try:
         r = requests.get(f"{API}/character/{requests.utils.quote(name)}", timeout=30)
         r.raise_for_status()
         c = r.json()["character"]["character"]
     except Exception:
-        return None, f"{name}: nie udało się sprawdzić postaci (spróbuj ponownie później)"
+        return None, None, f"{name}: nie udało się sprawdzić postaci (spróbuj ponownie później)"
     real = c.get("name") or ""
     if not real:
-        return None, f"{name}: nie znaleziono takiej postaci w Tibii"
-    if (c.get("world") or "").lower() != world.lower():
-        return None, f"{real}: postać gra na świecie {c.get('world')}, a potrzebny jest {world}"
-    return real, None
+        return None, None, f"{name}: nie znaleziono takiej postaci w Tibii"
+    return real, (c.get("world") or ""), None
 
 
 def main():
@@ -54,11 +61,15 @@ def main():
     try:
         req = json.loads(m.group(1))
         team = norm(req["team"])
+        world_req = norm(req.get("world", ""))
         players = [norm(p) for p in req["players"]]
         assert isinstance(req["players"], list)
     except Exception:
         finish(num, "Nie udało się odczytać zgłoszenia. Użyj formularza na stronie i nie zmieniaj treści zgłoszenia.", False)
         return
+
+    if not WORLD_RE.match(world_req):
+        errors.append("Niepoprawna nazwa serwera (same litery, np. Antica).")
 
     if not TEAM_RE.match(team):
         errors.append("Nazwa drużyny: 3–30 znaków (litery, cyfry, spacje, - ' .).")
@@ -68,7 +79,7 @@ def main():
     if len(players) != TEAM_SIZE:
         errors.append(f"Drużyna musi mieć dokładnie {TEAM_SIZE} graczy (w zgłoszeniu: {len(players)}).")
 
-    existing = {n.lower() for lst in cfg["groups"].values() for n in lst}
+    existing = {n.lower() for v in cfg["groups"].values() for n in players_of(v)}
     if len(existing) + len(players) > MAX_TOTAL_PLAYERS:
         errors.append("Osiągnięto limit graczy w bazie. Skontaktuj się z administratorem.")
 
@@ -84,22 +95,26 @@ def main():
         seen.add(k)
 
     final = []
+    team_world = None
     if not errors:
         for p in players:
-            real, why = check_character(p, cfg["world"])
+            real, cworld, why = check_character(p)
             if why:
                 errors.append(why)
+            elif cworld.lower() != world_req.lower():
+                errors.append(f"{real}: gra na serwerze {cworld}, a drużyna ma być z serwera {world_req}.")
             elif real.lower() in existing or real.lower() in {f.lower() for f in final}:
                 errors.append(f"{real}: jest już w bazie.")
             else:
                 final.append(real)
+                team_world = cworld
             time.sleep(0.5)
 
     if errors:
         finish(num, "Zgłoszenie odrzucone:\n\n" + "\n".join(f"- {e}" for e in errors), False)
         return
 
-    cfg["groups"][team] = final
+    cfg["groups"][team] = {"world": team_world, "players": final}
     Path("config.json").write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     subprocess.run(["git", "config", "user.name", "bot"], check=True)
     subprocess.run(["git", "config", "user.email", "bot@users.noreply.github.com"], check=True)
@@ -107,7 +122,7 @@ def main():
     subprocess.run(["git", "commit", "-m", f"add team (issue #{num})"], check=True)
     subprocess.run(["git", "pull", "--rebase"], check=True)
     subprocess.run(["git", "push"], check=True)
-    finish(num, f"Dodano drużynę „{team}” ({len(final)} graczy). Dane pojawią się na stronie po następnym snapshocie (właśnie go uruchamiam).", True)
+    finish(num, f"Dodano drużynę „{team}” ({len(final)} graczy, serwer {team_world}). Dane pojawią się na stronie po następnym snapshocie (właśnie go uruchamiam).", True)
     subprocess.run(["gh", "workflow", "run", "collect.yml"])  # odświeżenie danych; brak błędu, jeśli się nie uda
 
 

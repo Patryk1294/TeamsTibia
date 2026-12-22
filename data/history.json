@@ -1580,5 +1580,105 @@
    "vocation": "Exalted Monk",
    "world": "Karmeya"
   }
+ },
+ "2026-12-22T19:39:29Z": {
+  "Borkha": {
+   "level": 1006,
+   "exp": 16905433735,
+   "exact": true,
+   "vocation": "Master Sorcerer",
+   "world": "Karmeya"
+  },
+  "Ethela": {
+   "level": 906,
+   "exp": 12340995933,
+   "exact": true,
+   "vocation": "Elder Druid",
+   "world": "Kalanta"
+  },
+  "Fakhe": {
+   "level": 893,
+   "exp": 11813053926,
+   "exact": true,
+   "vocation": "Elite Knight",
+   "world": "Karmeya"
+  },
+  "Grasik": {
+   "level": 1060,
+   "exp": 19754646942,
+   "exact": true,
+   "vocation": "Exalted Monk",
+   "world": "Refugia"
+  },
+  "Iscarloot": {
+   "level": 947,
+   "exp": 14093850527,
+   "exact": true,
+   "vocation": "Master Sorcerer",
+   "world": "Kalanta"
+  },
+  "Jujuba Curandeiro": {
+   "level": 993,
+   "exp": 16240587934,
+   "exact": true,
+   "vocation": "Elder Druid",
+   "world": "Karmeya"
+  },
+  "Patela Legend": {
+   "level": 922,
+   "exp": 13018724398,
+   "exact": true,
+   "vocation": "Elder Druid",
+   "world": "Refugia"
+  },
+  "Persona Redux": {
+   "level": 1031,
+   "exp": 18182610761,
+   "exact": true,
+   "vocation": "Elite Knight",
+   "world": "Kalanta"
+  },
+  "Pro Matku": {
+   "level": 960,
+   "exp": 14675857000,
+   "exact": true,
+   "vocation": "Elder Druid",
+   "world": "Refugia"
+  },
+  "Pszepoteszny Grzes": {
+   "level": 992,
+   "exp": 16199627059,
+   "exact": true,
+   "vocation": "Elite Knight",
+   "world": "Refugia"
+  },
+  "Raksiq": {
+   "level": 1109,
+   "exp": 22611606832,
+   "exact": true,
+   "vocation": "Master Sorcerer",
+   "world": "Refugia"
+  },
+  "Serene Potato": {
+   "level": 900,
+   "exp": 12074912963,
+   "exact": true,
+   "vocation": "Exalted Monk",
+   "world": "Kalanta"
+  },
+  "Szuja Moh": {
+   "level": 1066,
+   "exp": 20094665553,
+   "exact": true,
+   "vocation": "Elite Knight",
+   "world": "Refugia"
+  },
+  "Zorqu": {
+   "level": 934,
+   "exp": 13495316993,
+   "exact": true,
+   "vocation": "Exalted Monk",
+   "world": "Karmeya"
+  }
  }
 }

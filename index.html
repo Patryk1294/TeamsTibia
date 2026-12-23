@@ -125,7 +125,7 @@ nav.tabs button.on{color:#fff4d6;background:linear-gradient(#9a8346,#6a5a2c 50%,
     </div>
     <div id="groups"></div>
     <section class="card">
-      <h2>Exp Gain graczy w wybranym okresie</h2>
+      <h2>Exp Gain drużyn w wybranym okresie</h2>
       <div class="chartbox"><canvas id="cLine"></canvas></div>
     </section>
   </div>
@@ -351,11 +351,19 @@ function drawDaily(){
 }
 
 function drawLine(a,b){
-  const base=snaps[a], pts=snaps.slice(a,b+1);
-  const names=[...new Set(visibleEntries().flatMap(t=>t.list))];
-  const ds=names.map((n,i)=>{ const f=pts.find(z=>z.data[n]);
-    return {label:n,borderColor:COLORS[i%COLORS.length],backgroundColor:"transparent",tension:.2,pointRadius:3,
-    data:pts.map(z=> z.data[n]&&f ? z.data[n].exp-f.data[n].exp : null)}; });
+  const pts = snaps.slice(a,b+1);
+  // Exp Gain drużyny narastająco: suma przyrostów jej graczy od ich pierwszego snapshotu w okresie.
+  // Gdy gracza brakuje w snapshocie, zostaje jego ostatnia znana wartość (bez sztucznych spadków).
+  const ds = visibleEntries(true).map(({g,list,gi})=>{
+    const first = {}, last = {};
+    list.forEach(n=>{ last[n]=0; const f=pts.find(z=>z.data[n]); if(f) first[n]=f.data[n].exp; });
+    const data = pts.map(z=>{
+      let sum=0;
+      list.forEach(n=>{ if(z.data[n] && n in first) last[n]=z.data[n].exp-first[n]; sum+=last[n]; });
+      return sum;
+    });
+    return {label:g, borderColor:COLORS[gi%COLORS.length], backgroundColor:"transparent", tension:.2, pointRadius:3, borderWidth:3, data};
+  });
   if(charts.line) charts.line.destroy();
   charts.line=new Chart($("cLine"),{type:"line",data:{labels:pts.map(s=>fmtTime(s.date)),datasets:ds},options:baseOpts(themeColors())});
 }

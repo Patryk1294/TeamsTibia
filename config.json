@@ -1,7 +1,7 @@
 {
   "world": "Refugia",
   "groups": {
-    "Pszepoteszny Tim": [
+    "Pszepoteszny Team": [
       "Raksiq",
       "Grasik",
       "Pro Matku",
@@ -9,7 +9,9 @@
     ],
     "Team jakiś tam": [
       "Patela Legend",
-      "Szuja Moh"
+      "Szuja Moh",
+      "Sledzior Moh",
+      "Lowkeyy"
     ],
     "Ziemniak i spółka": {
       "world": "Kalanta",
@@ -20,7 +22,7 @@
         "Iscarloot"
       ]
     },
-    "Sentino Tim": {
+    "Sentino Team": {
       "world": "Karmeya",
       "players": [
         "Jujuba Curandeiro",

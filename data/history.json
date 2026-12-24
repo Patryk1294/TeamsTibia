@@ -2066,5 +2066,119 @@
    "vocation": "Exalted Monk",
    "world": "Karmeya"
   }
+ },
+ "2026-12-24T01:56:14Z": {
+  "Adoleek": {
+   "level": 785,
+   "exp": 8019556458,
+   "exact": true,
+   "vocation": "Elite Knight",
+   "world": "Kalanta"
+  },
+  "Borkha": {
+   "level": 1012,
+   "exp": 17198477481,
+   "exact": true,
+   "vocation": "Master Sorcerer",
+   "world": "Karmeya"
+  },
+  "Esay": {
+   "level": 805,
+   "exp": 8647602450,
+   "exact": true,
+   "vocation": "Royal Paladin",
+   "world": "Kalanta"
+  },
+  "Ethela": {
+   "level": 915,
+   "exp": 12685908021,
+   "exact": true,
+   "vocation": "Elder Druid",
+   "world": "Kalanta"
+  },
+  "Fakhe": {
+   "level": 897,
+   "exp": 11952555522,
+   "exact": true,
+   "vocation": "Elite Knight",
+   "world": "Karmeya"
+  },
+  "Grasik": {
+   "level": 1065,
+   "exp": 20066929234,
+   "exact": true,
+   "vocation": "Exalted Monk",
+   "world": "Refugia"
+  },
+  "Iqor": {
+   "level": 789,
+   "exp": 8127082948,
+   "exact": true,
+   "vocation": "Elder Druid",
+   "world": "Kalanta"
+  },
+  "Iscarloot": {
+   "level": 954,
+   "exp": 14420145094,
+   "exact": true,
+   "vocation": "Master Sorcerer",
+   "world": "Kalanta"
+  },
+  "Jujuba Curandeiro": {
+   "level": 995,
+   "exp": 16345239551,
+   "exact": true,
+   "vocation": "Elder Druid",
+   "world": "Karmeya"
+  },
+  "Persona Redux": {
+   "level": 1037,
+   "exp": 18497166868,
+   "exact": true,
+   "vocation": "Elite Knight",
+   "world": "Kalanta"
+  },
+  "Pro Matku": {
+   "level": 968,
+   "exp": 15024128913,
+   "exact": true,
+   "vocation": "Elder Druid",
+   "world": "Refugia"
+  },
+  "Pszepoteszny Grzes": {
+   "level": 999,
+   "exp": 16528343971,
+   "exact": true,
+   "vocation": "Elite Knight",
+   "world": "Refugia"
+  },
+  "Raksiq": {
+   "level": 1114,
+   "exp": 22944521997,
+   "exact": true,
+   "vocation": "Master Sorcerer",
+   "world": "Refugia"
+  },
+  "Serene Potato": {
+   "level": 903,
+   "exp": 12223284769,
+   "exact": true,
+   "vocation": "Exalted Monk",
+   "world": "Kalanta"
+  },
+  "Xareex": {
+   "level": 743,
+   "exp": 6781339551,
+   "exact": true,
+   "vocation": "Master Sorcerer",
+   "world": "Kalanta"
+  },
+  "Zorqu": {
+   "level": 940,
+   "exp": 13761683108,
+   "exact": true,
+   "vocation": "Exalted Monk",
+   "world": "Karmeya"
+  }
  }
 }

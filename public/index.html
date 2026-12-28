@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@900&family=MedievalSharp&display=swap" rel="stylesheet">
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 :root{
@@ -105,6 +106,13 @@ footer.foot a{color:var(--gold)}
 .dpgrid button:disabled{opacity:.28;cursor:not-allowed}
 .dpapply{width:100%;min-width:0}
 .dpapply:disabled{opacity:.45;cursor:not-allowed}
+.codebox{display:inline-block;margin:6px 0 10px;padding:10px 18px;font:700 22px/1.2 Verdana,Geneva,sans-serif;letter-spacing:2px;color:#ffe14d;background:#0a1020;border:2px solid var(--gold);border-radius:2px;user-select:all}
+.steps{margin:0 0 14px;padding-left:20px;color:var(--ink);font-size:13px}
+.steps li{margin-bottom:4px}
+#apiMsg{min-height:1.4em;font-size:13px}
+#apiMsg.ok{color:var(--pos)} #apiMsg.err{color:var(--neg)}
+#tsBox{margin:6px 0 12px;min-height:65px}
+.form .row{display:flex;flex-wrap:wrap;gap:12px}
 </style>
 </head>
 <body>
@@ -175,11 +183,31 @@ footer.foot a{color:var(--gold)}
     <section class="card form" id="addTeam">
       <h2>Dodaj swoją drużynę</h2>
       <p class="note" id="addInfo"></p>
-      <label>Serwer (świat)<input id="tWorld" list="worldList" maxlength="20" autocomplete="off"><datalist id="worldList"></datalist></label>
-      <label>Nazwa drużyny<input id="tName" maxlength="30" autocomplete="off"></label>
-      <label>Nicki graczy (dokładnie 4, po jednym w linii)<textarea id="tNicks" rows="5" autocomplete="off"></textarea></label>
-      <p class="note" id="tMsg"></p>
-      <button id="tSend" disabled>Wyślij zgłoszenie</button>
+      <div id="stepForm">
+        <label>Serwer (świat)<input id="tWorld" list="worldList" maxlength="20" autocomplete="off"><datalist id="worldList"></datalist></label>
+        <label>Nazwa drużyny<input id="tName" maxlength="30" autocomplete="off"></label>
+        <label>Nicki graczy (dokładnie 4, po jednym w linii)<textarea id="tNicks" rows="5" autocomplete="off"></textarea></label>
+        <p class="note" id="tMsg" style="color:var(--neg);min-height:1.4em"></p>
+      </div>
+      <div id="stepCode" hidden>
+        <p style="margin:0">Drużyna <strong id="pTeam"></strong> (serwer <span id="pWorld"></span>): <span id="pPlayers"></span></p>
+        <p class="note" style="margin-bottom:0">Twój kod weryfikacyjny (ważny 24 godziny):</p>
+        <div class="codebox" id="codeVal"></div>
+        <ol class="steps">
+          <li>Zaloguj się na tibia.com.</li>
+          <li>Otwórz ustawienia <strong>dowolnej</strong> z tych czterech postaci i znajdź pole komentarza (Comment).</li>
+          <li>Wklej tam kod i zapisz zmiany.</li>
+          <li>Wróć tutaj i kliknij „Zweryfikuj i dodaj drużynę”. Dane mogą się odświeżyć dopiero po kilku minutach, więc przy błędzie odczekaj chwilę i spróbuj ponownie.</li>
+          <li>Po dodaniu drużyny możesz usunąć kod z komentarza.</li>
+        </ol>
+      </div>
+      <div id="tsBox"></div>
+      <p id="apiMsg" role="status"></p>
+      <div class="row">
+        <button id="tSend" disabled>Generuj kod</button>
+        <button id="tVerify" hidden disabled>Zweryfikuj i dodaj drużynę</button>
+        <button id="tReset" hidden>Zacznij od nowa</button>
+      </div>
     </section>
   </div>
 </main>
@@ -197,6 +225,7 @@ const BRANCH = "main";
 const RAW = `https://raw.githubusercontent.com/${REPO}/${BRANCH}/`;
 const TZ = "Europe/Warsaw";
 const SS_HOUR = 10;   // server save
+const TURNSTILE_SITEKEY = "WKLEJ_SITEKEY";   // publiczny klucz z Cloudflare → Turnstile
 const COLORS = ["#e3c77a","#5b9bd5","#79d17a","#e8705f","#b48ad8","#4fc3c3","#d68a3c","#e07aa8"];
 // Obrazek przy nazwie grupy (klucz = nazwa grupy z config.json).
 // Najlepiej wgraj plik do repo (np. images/team-a.gif) i wpisz tu "images/team-a.gif".
@@ -512,16 +541,50 @@ function drawVocations(a,b){
 
 const TEAM_SIZE = 4;
 const normS = x => x.replace(/\s+/g," ").trim();
+let tsId = null, tsToken = null, pending = null, busy = false, formOk = false;
+
+function readForm(){
+  return { world: normS($("tWorld").value), team: normS($("tName").value),
+           players: $("tNicks").value.split(/\n|,/).map(normS).filter(Boolean) };
+}
+function setMsg(text, kind){ $("apiMsg").textContent = text || ""; $("apiMsg").className = kind || ""; }
+function refreshButtons(){
+  $("tSend").disabled = busy || !formOk || !tsToken;
+  $("tVerify").disabled = busy || !tsToken;
+}
+function tsReset(){
+  tsToken = null; refreshButtons();
+  try{ if(window.turnstile && tsId!==null) turnstile.reset(tsId); }catch(e){}
+}
+async function postApi(path, body){
+  busy = true; refreshButtons(); setMsg("Sprawdzam…");
+  try{
+    const r = await fetch(path, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({...body, turnstileToken: tsToken})});
+    let d = {}; try{ d = await r.json(); }catch(e){}
+    return {ok:r.ok, data:d};
+  }catch(e){
+    return {ok:false, data:{errors:["Brak połączenia z serwerem. Spróbuj ponownie."]}};
+  }finally{ busy = false; tsReset(); }
+}
+function showStage(){
+  const p = pending;
+  $("stepForm").hidden = !!p; $("stepCode").hidden = !p;
+  $("tSend").hidden = !!p; $("tVerify").hidden = !p; $("tReset").hidden = !p;
+  if(p){
+    $("pTeam").textContent = p.team; $("pWorld").textContent = p.world;
+    $("pPlayers").textContent = p.players.join(", "); $("codeVal").textContent = p.code;
+  }
+  refreshButtons();
+}
 function initForm(){
   const taken = new Set(Object.values(cfg.groups).flat().map(n=>normS(n).toLowerCase()));
   const teams = new Set(Object.keys(cfg.groups).map(n=>n.toLowerCase()));
-  $("addInfo").textContent = `Wszystkie postacie muszą grać na tym samym serwerze (podaj jego nazwę, np. Antica) i nie mogą być już w bazie. Po kliknięciu otworzy się GitHub (potrzebne konto): kliknij tam „Submit new issue”, a drużyna zostanie sprawdzona i dodana automatycznie. Zgłoszenie i nicki są publicznie widoczne.`;
+  $("addInfo").textContent = `Konto nie jest potrzebne. Wszystkie postacie muszą grać na tym samym serwerze i nie mogą być już w bazie. Żeby potwierdzić, że masz związek z drużyną, wpiszesz wygenerowany kod w komentarzu jednej z postaci na tibia.com. Nicki są publicznie widoczne.`;
   $("worldList").innerHTML = worldList().map(x=>`<option value="${x}">`).join("");
   $("tWorld").value = wf || (worldsUsed().length===1 ? worldsUsed()[0] : "");
+
   const check = () => {
-    const world = normS($("tWorld").value);
-    const team = normS($("tName").value);
-    const nicks = $("tNicks").value.split(/\n|,/).map(normS).filter(Boolean);
+    const {world, team, players:nicks} = readForm();
     const errs = [];
     if(team || nicks.length){
       if(!/^[A-Za-z]{3,20}$/.test(world)) errs.push("Podaj nazwę serwera (same litery, np. Antica).");
@@ -534,17 +597,50 @@ function initForm(){
       if(used.length) errs.push("Już w bazie: "+used.join(", ")+".");
     }
     $("tMsg").textContent = errs.join(" ");
-    $("tSend").disabled = errs.length>0 || !team || !world || nicks.length!==TEAM_SIZE;
+    formOk = errs.length===0 && !!team && !!world && nicks.length===TEAM_SIZE;
+    refreshButtons();
   };
   $("tWorld").oninput = $("tName").oninput = $("tNicks").oninput = check;
-  $("tSend").onclick = () => {
-    const world = normS($("tWorld").value);
-    const team = normS($("tName").value);
-    const players = $("tNicks").value.split(/\n|,/).map(normS).filter(Boolean);
-    const body = "Zgłoszenie drużyny. Nie zmieniaj treści, kliknij „Submit new issue”.\n\n```json\n"+JSON.stringify({team,world,players})+"\n```";
-    const url = `https://github.com/${REPO}/issues/new?title=${encodeURIComponent("[TEAM] "+team)}&body=${encodeURIComponent(body)}`;
-    window.open(url,"_blank","noopener");
+
+  // Turnstile (ochrona przed botami)
+  if(TURNSTILE_SITEKEY.startsWith("WKLEJ")){
+    setMsg("Formularz nie jest jeszcze skonfigurowany (brak klucza Turnstile).", "err");
+  } else {
+    let tries = 0;
+    const mount = () => {
+      if(window.turnstile){
+        tsId = turnstile.render("#tsBox", {sitekey:TURNSTILE_SITEKEY, theme:"dark",
+          callback:t=>{ tsToken=t; refreshButtons(); },
+          "expired-callback":()=>{ tsToken=null; refreshButtons(); },
+          "error-callback":()=>{ tsToken=null; refreshButtons(); }});
+      } else if(tries++ < 50) setTimeout(mount, 200);
+      else setMsg("Nie udało się załadować weryfikacji antybotowej. Odśwież stronę.", "err");
+    };
+    mount();
+  }
+
+  $("tSend").onclick = async () => {
+    const f = readForm();
+    const {ok,data} = await postApi("/api/challenge", f);
+    if(!ok){ setMsg((data.errors||["Wystąpił błąd. Spróbuj ponownie."]).join(" "), "err"); return; }
+    pending = {team:f.team, world:data.world, players:data.players, code:data.code, t:data.t};
+    store.set("pendingTeam", JSON.stringify(pending));
+    setMsg(""); showStage();
   };
+  $("tVerify").onclick = async () => {
+    const {ok,data} = await postApi("/api/verify", {team:pending.team, world:pending.world, players:pending.players, t:pending.t});
+    if(!ok){ setMsg((data.errors||["Wystąpił błąd. Spróbuj ponownie."]).join(" "), "err"); return; }
+    store.set("pendingTeam", ""); const name = pending.team; pending = null;
+    ["tName","tNicks"].forEach(i=>$(i).value=""); check(); showStage();
+    setMsg(`Drużyna „${name}” została przyjęta. Pojawi się na stronie w ciągu kilku minut. Możesz już usunąć kod z komentarza postaci.`, "ok");
+  };
+  $("tReset").onclick = () => { pending = null; store.set("pendingTeam",""); setMsg(""); showStage(); };
+
+  try{
+    const saved = JSON.parse(store.get("pendingTeam")||"null");
+    if(saved && saved.t && Date.now()-saved.t < 24*3600e3) pending = saved;
+  }catch(e){}
+  check(); showStage();
 }
 
 const TABS = ["przeglad","druzyny","profesje","dodaj"];

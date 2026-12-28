@@ -2,7 +2,7 @@
 // Wdrażane razem ze stroną (Cloudflare Worker + assets). Endpointy:
 //   POST /api/challenge  – sprawdza dane i wydaje kod do wpisania w komentarzu postaci na tibia.com
 //   POST /api/verify     – sprawdza kod w komentarzu i zakłada zgłoszenie [TEAM] w repo
-// Wymagane sekrety: GITHUB_TOKEN, CODE_SECRET, TURNSTILE_SECRET
+// Wymagane sekrety: GITHUB_TOKEN, CODE_SECRET, TURNSTILE_SECRET, ACTIONS_TOKEN (tylko dla harmonogramu)
 
 const REPO = "Patryk1294/TeamsTibia";
 const BRANCH = "main";
@@ -15,6 +15,43 @@ const LETTERS = "A-Za-zÀ-ÖØ-öø-ÿ";
 const NICK_RE = new RegExp(`^[${LETTERS}][${LETTERS}' -]{1,28}$`);
 const TEAM_RE = /^[\p{L}\p{N}_][\p{L}\p{N}_ '’.-]{2,29}$/u;
 const WORLD_RE = /^[A-Za-z]{3,20}$/;
+
+// Komunikaty dla użytkownika (język wybrany na stronie, pole "lang" w zapytaniu)
+const MSG = {
+  pl: {
+    bot: "Weryfikacja antybotowa nie powiodła się. Poczekaj, aż pojawi się zielony znaczek, i spróbuj ponownie.",
+    server: "Błąd serwera. Spróbuj ponownie za chwilę.",
+    world: "Niepoprawna nazwa serwera (same litery, np. Antica).",
+    team: "Nazwa drużyny: 3–30 znaków (litery, cyfry, spacje, - ' .).",
+    size: (a, b) => `Drużyna musi mieć ${a} lub ${b} graczy.`,
+    badNick: p => `${p}: niepoprawny nick.`,
+    repeated: p => `${p}: powtórzony na liście.`,
+    teamExists: t => `Drużyna „${t}” już istnieje.`,
+    inDb: p => `${p}: jest już w bazie (należy do innej drużyny).`,
+    charFail: (p, why) => `${p}: nie udało się sprawdzić postaci (${why}). Spróbuj ponownie za chwilę.`,
+    notFound: p => `${p}: nie znaleziono takiej postaci w Tibii.`,
+    wrongWorld: (n, w, want) => `${n}: gra na serwerze ${w}, a drużyna ma być z serwera ${want}.`,
+    expired: "Kod wygasł albo jest niepoprawny. Wygeneruj nowy.",
+    noCode: "Nie znaleziono kodu w komentarzu żadnej z postaci. Zapisz komentarz na tibia.com, odczekaj kilka minut (dane w TibiaData odświeżają się z opóźnieniem) i spróbuj ponownie.",
+  },
+  en: {
+    bot: "The anti-bot check failed. Wait for the green check mark to appear and try again.",
+    server: "Server error. Please try again in a moment.",
+    world: "Invalid server name (letters only, e.g. Antica).",
+    team: "Team name: 3–30 characters (letters, digits, spaces, - ' .).",
+    size: (a, b) => `A team must have ${a} or ${b} players.`,
+    badNick: p => `${p}: invalid nickname.`,
+    repeated: p => `${p}: duplicated in the list.`,
+    teamExists: t => `Team “${t}” already exists.`,
+    inDb: p => `${p}: is already in the database (belongs to another team).`,
+    charFail: (p, why) => `${p}: could not check the character (${why}). Please try again in a moment.`,
+    notFound: p => `${p}: no such character found in Tibia.`,
+    wrongWorld: (n, w, want) => `${n}: plays on server ${w}, but the team must be from server ${want}.`,
+    expired: "The code has expired or is invalid. Generate a new one.",
+    noCode: "The code was not found in the comment of any character. Save the comment on tibia.com, wait a few minutes (TibiaData refreshes with a delay) and try again.",
+  },
+};
+const pickMsg = b => MSG[b && b.lang === "en" ? "en" : "pl"];
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" } });
@@ -35,23 +72,38 @@ export default {
       return url.pathname === "/api/challenge" ? await challenge(body, env, request) : await verify(body, env, request);
     } catch (e) {
       console.error("worker error:", e && e.message);
-      return json({ errors: ["Błąd serwera. Spróbuj ponownie za chwilę."] }, 500);
+      return json({ errors: [pickMsg(body).server] }, 500);
     }
+  },
+
+  // Harmonogram Cloudflare (Cron Triggers): punktualnie uruchamia zbieranie danych w GitHub Actions.
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(dispatchCollect(env));
   },
 };
 
+async function dispatchCollect(env) {
+  if (!env.ACTIONS_TOKEN) { console.error("brak ACTIONS_TOKEN"); return; }
+  const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/collect.yml/dispatches`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${env.ACTIONS_TOKEN}`, Accept: "application/vnd.github+json", "User-Agent": UA, "X-GitHub-Api-Version": "2022-11-28", "content-type": "application/json" },
+    body: JSON.stringify({ ref: BRANCH }),
+  });
+  if (r.status !== 204) console.error("dispatch collect failed:", r.status, (await r.text()).slice(0, 200));
+}
+
 // ---------- walidacja ----------
-function parseInput(b) {
+function parseInput(b, m) {
   const errors = [];
   const team = norm(b.team), world = norm(b.world);
   const players = Array.isArray(b.players) ? b.players.map(norm) : [];
-  if (!WORLD_RE.test(world)) errors.push("Niepoprawna nazwa serwera (same litery, np. Antica).");
-  if (!TEAM_RE.test(team)) errors.push("Nazwa drużyny: 3–30 znaków (litery, cyfry, spacje, - ' .).");
-  if (players.length < MIN_TEAM || players.length > MAX_TEAM) errors.push(`Drużyna musi mieć ${MIN_TEAM} lub ${MAX_TEAM} graczy.`);
+  if (!WORLD_RE.test(world)) errors.push(m.world);
+  if (!TEAM_RE.test(team)) errors.push(m.team);
+  if (players.length < MIN_TEAM || players.length > MAX_TEAM) errors.push(m.size(MIN_TEAM, MAX_TEAM));
   const seen = new Set();
   for (const p of players) {
-    if (!NICK_RE.test(p)) errors.push(`${p}: niepoprawny nick.`);
-    else if (seen.has(p.toLowerCase())) errors.push(`${p}: powtórzony na liście.`);
+    if (!NICK_RE.test(p)) errors.push(m.badNick(p));
+    else if (seen.has(p.toLowerCase())) errors.push(m.repeated(p));
     seen.add(p.toLowerCase());
   }
   return { team, world, players, errors };
@@ -66,12 +118,12 @@ async function loadConfig(env) {
 }
 
 // 1. krok: czy drużyna / któryś nick już istnieje w bazie
-function duplicateErrors(cfg, inp) {
+function duplicateErrors(cfg, inp, m) {
   const errors = [];
   const teams = Object.keys(cfg.groups || {}).map(x => x.toLowerCase());
   const nicks = new Set(Object.values(cfg.groups || {}).flatMap(v => (Array.isArray(v) ? v : v.players || [])).map(n => n.toLowerCase()));
-  if (teams.includes(inp.team.toLowerCase())) errors.push(`Drużyna „${inp.team}” już istnieje.`);
-  for (const p of inp.players) if (nicks.has(p.toLowerCase())) errors.push(`${p}: jest już w bazie (należy do innej drużyny).`);
+  if (teams.includes(inp.team.toLowerCase())) errors.push(m.teamExists(inp.team));
+  for (const p of inp.players) if (nicks.has(p.toLowerCase())) errors.push(m.inDb(p));
   return errors;
 }
 
@@ -94,15 +146,15 @@ async function fetchCharacter(name) {
   return { error: last };
 }
 
-async function checkCharacters(players, world) {
+async function checkCharacters(players, world, m) {
   const chars = await Promise.all(players.map(fetchCharacter));
   const errors = [], names = [];
   let realWorld = world;
   chars.forEach((c, i) => {
     const p = players[i];
-    if (c.error) errors.push(`${p}: nie udało się sprawdzić postaci (${c.error}). Spróbuj ponownie za chwilę.`);
-    else if (!c.name) errors.push(`${p}: nie znaleziono takiej postaci w Tibii.`);
-    else if (c.world.toLowerCase() !== world.toLowerCase()) errors.push(`${c.name}: gra na serwerze ${c.world}, a drużyna ma być z serwera ${world}.`);
+    if (c.error) errors.push(m.charFail(p, c.error));
+    else if (!c.name) errors.push(m.notFound(p));
+    else if (c.world.toLowerCase() !== world.toLowerCase()) errors.push(m.wrongWorld(c.name, c.world, world));
     else { names.push(c.name); realWorld = c.world; }
   });
   return { errors, chars, names, world: realWorld };
@@ -132,16 +184,16 @@ async function turnstileOk(token, env, request) {
   const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: form });
   return !!(await r.json()).success;
 }
-const BOT_ERR = { errors: ["Weryfikacja antybotowa nie powiodła się. Poczekaj, aż pojawi się zielony znaczek, i spróbuj ponownie."] };
 
 // ---------- endpointy ----------
 async function challenge(b, env, request) {
-  if (!(await turnstileOk(b.turnstileToken, env, request))) return json(BOT_ERR, 403);
-  const inp = parseInput(b);
+  const m = pickMsg(b);
+  if (!(await turnstileOk(b.turnstileToken, env, request))) return json({ errors: [m.bot] }, 403);
+  const inp = parseInput(b, m);
   if (inp.errors.length) return json({ errors: inp.errors }, 400);
-  const dup = duplicateErrors(await loadConfig(env), inp);
+  const dup = duplicateErrors(await loadConfig(env), inp, m);
   if (dup.length) return json({ errors: dup }, 409);
-  const ch = await checkCharacters(inp.players, inp.world);
+  const ch = await checkCharacters(inp.players, inp.world, m);
   if (ch.errors.length) return json({ errors: ch.errors }, 422);
   const t = Date.now();
   const code = await makeCode(env.CODE_SECRET, ch.world, inp.team, ch.names, t);
@@ -149,24 +201,25 @@ async function challenge(b, env, request) {
 }
 
 async function verify(b, env, request) {
-  if (!(await turnstileOk(b.turnstileToken, env, request))) return json(BOT_ERR, 403);
-  const inp = parseInput(b);
+  const m = pickMsg(b);
+  if (!(await turnstileOk(b.turnstileToken, env, request))) return json({ errors: [m.bot] }, 403);
+  const inp = parseInput(b, m);
   if (inp.errors.length) return json({ errors: inp.errors }, 400);
   const t = Number(b.t), now = Date.now();
   if (!Number.isFinite(t) || t > now + 60e3 || now - t > CODE_TTL_MS)
-    return json({ errors: ["Kod wygasł albo jest niepoprawny. Wygeneruj nowy."] }, 400);
+    return json({ errors: [m.expired] }, 400);
 
   // 1. czy nicki / nazwa drużyny nie istnieją już w bazie
-  const dup = duplicateErrors(await loadConfig(env), inp);
+  const dup = duplicateErrors(await loadConfig(env), inp, m);
   if (dup.length) return json({ errors: dup }, 409);
 
   // 2. czy postacie istnieją na tym serwerze i czy którakolwiek ma kod w komentarzu
-  const ch = await checkCharacters(inp.players, inp.world);
+  const ch = await checkCharacters(inp.players, inp.world, m);
   if (ch.errors.length) return json({ errors: ch.errors }, 422);
   const code = await makeCode(env.CODE_SECRET, inp.world, inp.team, inp.players, t);
   const found = ch.chars.some(c => c.comment.replace(/\s+/g, "").toUpperCase().includes(code));
   if (!found)
-    return json({ errors: ["Nie znaleziono kodu w komentarzu żadnej z postaci. Zapisz komentarz na tibia.com, odczekaj kilka minut (dane w TibiaData odświeżają się z opóźnieniem) i spróbuj ponownie."] }, 422);
+    return json({ errors: [m.noCode] }, 422);
 
   // 3. zgłoszenie [TEAM] (przetwarza je akcja add-team w GitHub Actions)
   const issueBody = "Zgłoszenie drużyny zweryfikowane kodem w komentarzu postaci.\n\n```json\n" +

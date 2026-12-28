@@ -113,6 +113,9 @@ footer.foot a{color:var(--gold)}
 #apiMsg.ok{color:var(--pos)} #apiMsg.err{color:var(--neg)}
 #tsBox{margin:6px 0 12px;min-height:65px}
 .form .row{display:flex;flex-wrap:wrap;gap:12px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{min-width:0;padding:7px 14px;font-size:14px}
+.hint{font-size:11px;color:var(--muted);margin:6px 0 0;max-width:260px}
 </style>
 </head>
 <body>
@@ -140,6 +143,13 @@ footer.foot a{color:var(--gold)}
         <button id="dpApply" class="dpapply" disabled>Zastosuj</button>
       </div>
     </div>
+    <div id="metricWrap"><span class="lab">Exp Gain</span>
+      <div class="seg" role="group" aria-label="Sposób liczenia Exp Gain">
+        <button data-m="sum">Suma</button>
+        <button data-m="avg">Średnia na gracza</button>
+      </div>
+      <p class="hint">Level w dolnym wierszu tabel to zawsze średnia drużyny.</p>
+    </div>
     <div id="wfWrap" style="display:none"><span class="lab">Serwer</span><select id="wf" aria-label="Serwer"></select></div>
   </div>
   <p class="sub" id="meta">Ładowanie danych…</p>
@@ -148,7 +158,7 @@ footer.foot a{color:var(--gold)}
     <h2 style="margin-bottom:10px">Ranking drużyn</h2>
     <div class="rank" id="rank"></div>
     <section class="card">
-      <h2>Średni Exp Gain na gracza, doba po dobie (server save → server save)</h2>
+      <h2 id="ttlDaily">Exp Gain doba po dobie</h2>
       <div class="chartbox"><canvas id="cDaily"></canvas></div>
       <p class="note">Ostatni słupek to bieżąca doba, jeszcze niezakończona. Pokazuje maksymalnie 30 ostatnich dób.</p>
     </section>
@@ -161,9 +171,9 @@ footer.foot a{color:var(--gold)}
     </div>
     <div id="groups"></div>
     <section class="card">
-      <h2>Średni Exp Gain na gracza, dzień po dniu</h2>
+      <h2 id="ttlTeams">Exp Gain dzień po dniu</h2>
       <div class="chartbox"><canvas id="cLine"></canvas></div>
-      <p class="note">Każdy słupek to średni przyrost jednego gracza drużyny w jednej dobie (server save → server save), więc drużyny 3- i 4-osobowe są porównywalne. Ostatnia doba może być jeszcze w toku.</p>
+      <p class="note" id="noteTeams"></p>
     </section>
   </div>
 
@@ -225,14 +235,14 @@ const BRANCH = "main";
 const RAW = `https://raw.githubusercontent.com/${REPO}/${BRANCH}/`;
 const TZ = "Europe/Warsaw";
 const SS_HOUR = 10;   // server save
-const TURNSTILE_SITEKEY = "0x4AAAAAAHGEiAMFr8dALv6K";   // publiczny klucz z Cloudflare → Turnstile
+const TURNSTILE_SITEKEY = "WKLEJ_SITEKEY";   // publiczny klucz z Cloudflare → Turnstile
 const COLORS = ["#e3c77a","#5b9bd5","#79d17a","#e8705f","#b48ad8","#4fc3c3","#d68a3c","#e07aa8"];
 // Obrazek przy nazwie grupy (klucz = nazwa grupy z config.json).
 // Najlepiej wgraj plik do repo (np. images/team-a.gif) i wpisz tu "images/team-a.gif".
 const ICONS = {
   "Plunder Team": "https://tibiopedia.pl/images/static/monsters/plunder_patriarch.gif",
   "Ziemniak i spółka": "https://tibiopedia.pl/images/static/monsters/nighthunter.gif",
-  "Sentino Team": "https://media.tenor.com/Zs8NcdPk400AAAAM/sentino-sento.gif",
+  "Bliczek": "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExejQwMWp2NnJnY29ncmphMnB2czM4aXRlOGhpNG9kbXB4cHcwb3V1cyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/5T10JtY51vpm3Ixu2A/giphy.gif",
   "OSP Team": "https://tibiopedia.pl/images/static/monsters/knowledge_elemental.gif"
 };
 const normKey = s => String(s).replace(/\s+/g," ").trim().toLowerCase();
@@ -255,7 +265,7 @@ const dayOf = d => dayFmt.format(new Date(d.getTime() - SS_HOUR*3600e3));
 const shiftDay = (day,n) => { const t=new Date(day+"T00:00:00Z"); t.setUTCDate(t.getUTCDate()+n); return t.toISOString().slice(0,10); };
 
 let cfg, snaps = [], days = [], firstIdx = {}, charts = {}, sel = {p:"today"};
-let my = "", cmp = new Set(), wf = "";
+let my = "", cmp = new Set(), wf = "", metric = "avg";
 let allWorlds = [];
 async function fetchWorlds(){
   try{
@@ -335,6 +345,8 @@ async function load(){
   snaps.forEach((s,i)=>{ if(!(s.day in firstIdx)){ firstIdx[s.day]=i; days.push(s.day); } });
   allWorlds = await fetchWorlds();
   initPicker();
+  metric = store.get("metric")==="sum" ? "sum" : "avg";
+  document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{ metric=b.dataset.m; store.set("metric",metric); render(); });
   initFilters();
   render();
   initForm();
@@ -421,10 +433,10 @@ function render(){
     : `Okres: ${d1===d2?fmtDay(d1):fmtDay(d1)+" – "+fmtDay(d2)}. Doby liczone od server save (${SS_HOUR}:00), dane od ${fmtTime(A.date)} do ${fmtTime(B.date)}.`;
 
   // Przegląd: ranking wszystkich drużyn wybranego serwera
-  const rank = visibleEntries(false).map(({g,list,gi})=>({g,gi,count:list.length,avg:teamStats(list,a,b).avg})).sort((p,q)=>q.avg-p.avg);
+  const rank = visibleEntries(false).map(({g,list,gi})=>({g,gi,count:list.length,st:teamStats(list,a,b)})).map(r=>({...r,v:metric==="sum"?r.st.tot:r.st.avg})).sort((p,q)=>q.v-p.v);
   $("rank").innerHTML = rank.length ? rank.map((r,i)=>`<div class="team${r.g===my?" mine":""}">${icon(r.g)}<div>
     <div class="n">${i+1}. miejsce · ${r.count} graczy${r.g===my?" · Twoja":""}</div><div class="v">${r.g}</div>
-    <div class="p ${cls(r.avg)}">${fmt(r.avg)} exp / gracz</div></div></div>`).join("") : NO_TEAMS;
+    <div class="p ${cls(r.v)}">${fmt(r.v)} exp${metric==="sum"?"":" / gracz"}</div></div></div>`).join("") : NO_TEAMS;
 
   // Drużyny: tabele graczy (z filtrami Moja drużyna / Porównaj z)
   let html="";
@@ -440,10 +452,16 @@ function render(){
     }).join("");
     html+=`<section class="card${g===my?" mine":""}"><h2>${icon(g)}${g}${worldsUsed().length>1?` <span class="approx">${cfg.worldOf[g]}</span>`:""}</h2>
       <div class="scroll"><table><thead><tr><th>Gracz</th><th>Profesja</th><th>Level</th><th>Exp Gain</th></tr></thead>
-      <tbody>${rows}</tbody><tfoot><tr><td>Średnia na gracza</td><td></td><td>${st.lvlCnt?Math.round(st.lvlSum/st.lvlCnt):""}</td><td class="${cls(st.avg)}">${fmt(st.avg)}</td></tr></tfoot></table></div></section>`;
+      <tbody>${rows}</tbody><tfoot><tr><td>${metric==="sum"?"Razem (Exp Gain)":"Średnia na gracza (Exp Gain)"}</td><td></td><td title="Średni level drużyny">${st.lvlCnt?Math.round(st.lvlSum/st.lvlCnt):""}</td><td class="${cls(metric==="sum"?st.tot:st.avg)}">${fmt(metric==="sum"?st.tot:st.avg)}</td></tr></tfoot></table></div></section>`;
   });
   $("groups").innerHTML = html || NO_TEAMS;
 
+  document.querySelectorAll("[data-m]").forEach(b=>b.classList.toggle("on", b.dataset.m===metric));
+  $("ttlDaily").textContent = metric==="sum" ? "Exp Gain drużyn doba po dobie (server save → server save)" : "Średni Exp Gain na gracza, doba po dobie (server save → server save)";
+  $("ttlTeams").textContent = metric==="sum" ? "Exp Gain drużyn dzień po dniu" : "Średni Exp Gain na gracza, dzień po dniu";
+  $("noteTeams").textContent = metric==="sum"
+    ? "Każdy słupek to suma Exp Gain wszystkich graczy drużyny w jednej dobie (server save → server save). Drużyny 4-osobowe mają przewagę nad 3-osobowymi, więc do porównań lepsza jest średnia na gracza. Ostatnia doba może być jeszcze w toku."
+    : "Każdy słupek to średni przyrost jednego gracza drużyny w jednej dobie (server save → server save), więc drużyny 3- i 4-osobowe są porównywalne. Ostatnia doba może być jeszcze w toku.";
   drawDaily();
   drawLine(a,b);
   drawVocations(a,b);
@@ -471,7 +489,7 @@ function dayGains(entries, dayList){
     labels.push(d.slice(8)+"."+d.slice(5,7) + (i===days.length-1 ? " (w toku)" : ""));
     entries.forEach(({list},k)=>{
       let t=0, c=0; list.forEach(n=>{ const have=snaps.slice(s0,e0+1).filter(z=>z.data[n]); if(have.length>1){ t+=have[have.length-1].data[n].exp-have[0].data[n].exp; c++; } });
-      ds[k].data.push(c ? Math.round(t/c) : 0);
+      ds[k].data.push(metric==="sum" ? t : (c ? Math.round(t/c) : 0));
     });
   });
   return {labels, ds};
@@ -649,6 +667,7 @@ function showTab(t){
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("act", v.id==="v-"+t));
   document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on", b.dataset.tab===t));
   $("presetsWrap").style.display = t==="dodaj" ? "none" : "";
+  $("metricWrap").style.display = (t==="przeglad" || t==="druzyny") ? "" : "none";
   $("meta").style.display = t==="dodaj" ? "none" : "";
   Object.values(charts).forEach(c=>c.resize());
 }

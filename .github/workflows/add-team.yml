@@ -11,7 +11,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   add:
-    if: startsWith(github.event.issue.title, '[TEAM]')
+    # tylko zgłoszenia założone przez właściciela repo (czyli przez Worker po weryfikacji kodu)
+    if: startsWith(github.event.issue.title, '[TEAM]') && github.event.issue.user.login == github.repository_owner
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

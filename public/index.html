@@ -116,58 +116,64 @@ footer.foot a{color:var(--gold)}
 .seg{display:flex;flex-wrap:wrap;gap:8px}
 .seg button{min-width:0;padding:7px 14px;font-size:14px}
 .hint{font-size:11px;color:var(--muted);margin:6px 0 0;max-width:260px}
+.topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.lang{display:flex;gap:6px;margin-top:8px}
+.lang button{min-width:0;padding:6px 12px;font-size:14px}
 </style>
 </head>
 <body>
 <main>
-  <h1 class="logo">Party Analyzer</h1>
-  <nav class="tabs" id="tabs" aria-label="Sekcje">
-    <button data-tab="przeglad">Przegląd</button>
-    <button data-tab="druzyny">Drużyny</button>
-    <button data-tab="profesje">Profesje</button>
-    <button data-tab="dodaj">Dodaj drużynę</button>
+  <div class="topbar">
+    <h1 class="logo">Party Analyzer</h1>
+    <div class="lang" role="group" aria-label="Język / Language"><button data-lang="pl">PL</button><button data-lang="en">EN</button></div>
+  </div>
+  <nav class="tabs" id="tabs" data-i18n-aria="nav_aria" aria-label="Sekcje">
+    <button data-tab="przeglad" data-i18n="tab_overview">Przegląd</button>
+    <button data-tab="druzyny" data-i18n="tab_teams">Drużyny</button>
+    <button data-tab="profesje" data-i18n="tab_voc">Profesje</button>
+    <button data-tab="dodaj" data-i18n="tab_add">Dodaj drużynę</button>
   </nav>
   <div id="err"></div>
 
   <div class="filters" id="globalBar">
-    <div id="presetsWrap" class="dp"><span class="lab">Okres</span>
-      <button id="dpBtn" class="dpbtn" aria-haspopup="dialog" aria-expanded="false">Wybierz okres ▾</button>
-      <div id="dpPop" class="dppop" role="dialog" aria-label="Wybór okresu" hidden>
-        <div class="dppresets" role="group" aria-label="Szybki wybór">
-          <button data-p="today">Dziś</button>
-          <button data-p="7d">7 dni</button>
-          <button data-p="30d">30 dni</button>
+    <div id="presetsWrap" class="dp"><span class="lab" data-i18n="lab_period">Okres</span>
+      <button id="dpBtn" class="dpbtn" aria-haspopup="dialog" aria-expanded="false" data-i18n="dp_choose">Wybierz okres ▾</button>
+      <div id="dpPop" class="dppop" role="dialog" data-i18n-aria="dp_aria" aria-label="Wybór okresu" hidden>
+        <div class="dppresets" role="group" data-i18n-aria="dp_quick" aria-label="Szybki wybór">
+          <button data-p="today" data-i18n="p_today">Dziś</button>
+          <button data-p="7d" data-i18n="p_7d">7 dni</button>
+          <button data-p="30d" data-i18n="p_30d">30 dni</button>
         </div>
-        <div class="dpnav"><button id="dpPrev" aria-label="Poprzedni miesiąc">‹</button><strong id="dpMonth"></strong><button id="dpNext" aria-label="Następny miesiąc">›</button></div>
+        <div class="dpnav"><button id="dpPrev" data-i18n-aria="dp_prev" aria-label="Poprzedni miesiąc">‹</button><strong id="dpMonth"></strong><button id="dpNext" data-i18n-aria="dp_next" aria-label="Następny miesiąc">›</button></div>
         <div class="dpgrid" id="dpGrid"></div>
-        <button id="dpApply" class="dpapply" disabled>Zastosuj</button>
+        <button id="dpApply" class="dpapply" disabled data-i18n="dp_apply">Zastosuj</button>
       </div>
     </div>
     <div id="metricWrap"><span class="lab">Exp Gain</span>
-      <div class="seg" role="group" aria-label="Sposób liczenia Exp Gain">
-        <button data-m="sum">Suma</button>
-        <button data-m="avg">Średnia na gracza</button>
+      <div class="seg" role="group" data-i18n-aria="m_aria" aria-label="Sposób liczenia Exp Gain">
+        <button data-m="sum" data-i18n="m_sum">Suma</button>
+        <button data-m="avg" data-i18n="m_avg">Średnia na gracza</button>
       </div>
-      <p class="hint">Level w dolnym wierszu tabel to zawsze średnia drużyny.</p>
+      <p class="hint" data-i18n="hint_level">Level w dolnym wierszu tabel to zawsze średnia drużyny.</p>
     </div>
-    <div id="wfWrap" style="display:none"><span class="lab">Serwer</span><select id="wf" aria-label="Serwer"></select></div>
+    <div id="wfWrap" style="display:none"><span class="lab" data-i18n="lab_server">Serwer</span><select id="wf" data-i18n-aria="lab_server" aria-label="Serwer"></select></div>
   </div>
-  <p class="sub" id="meta">Ładowanie danych…</p>
+  <p class="sub" id="meta" data-i18n="meta_loading">Ładowanie danych…</p>
 
   <div class="view" id="v-przeglad">
-    <h2 style="margin-bottom:10px">Ranking drużyn</h2>
+    <h2 style="margin-bottom:10px" data-i18n="h_rank">Ranking drużyn</h2>
     <div class="rank" id="rank"></div>
     <section class="card">
       <h2 id="ttlDaily">Exp Gain doba po dobie</h2>
       <div class="chartbox"><canvas id="cDaily"></canvas></div>
-      <p class="note">Ostatni słupek to bieżąca doba, jeszcze niezakończona. Pokazuje maksymalnie 30 ostatnich dób.</p>
+      <p class="note" data-i18n="note_daily">Ostatni słupek to bieżąca doba, jeszcze niezakończona. Pokazuje maksymalnie 30 ostatnich dób.</p>
     </section>
   </div>
 
   <div class="view" id="v-druzyny">
     <div class="filters">
-      <div><span class="lab">Moja drużyna</span><select id="myTeam" aria-label="Moja drużyna"></select></div>
-      <div id="cmpWrap"><span class="lab">Porównaj z</span><div class="chips" id="cmpList"></div></div>
+      <div><span class="lab" data-i18n="lab_myteam">Moja drużyna</span><select id="myTeam" data-i18n-aria="lab_myteam" aria-label="Moja drużyna"></select></div>
+      <div id="cmpWrap"><span class="lab" data-i18n="lab_compare">Porównaj z</span><div class="chips" id="cmpList"></div></div>
     </div>
     <div id="groups"></div>
     <section class="card">
@@ -179,10 +185,10 @@ footer.foot a{color:var(--gold)}
 
   <div class="view" id="v-profesje">
     <section class="card" id="vocCard">
-      <h2>Porównanie profesji</h2>
-      <p class="note">Wszyscy gracze ze wszystkich drużyn wybranego serwera w wybranym okresie. Kliknij profesję w podsumowaniu, żeby zobaczyć ranking graczy.</p>
+      <h2 data-i18n="h_voc">Porównanie profesji</h2>
+      <p class="note" data-i18n="note_voc">Wszyscy gracze ze wszystkich drużyn wybranego serwera w wybranym okresie. Kliknij profesję w podsumowaniu, żeby zobaczyć ranking graczy.</p>
       <div class="scroll"><table id="vocSum"></table></div>
-      <div class="vbar"><div><span class="lab" style="display:block;font-size:12px;font-weight:700;color:var(--gold);margin-bottom:5px">Profesja</span><select id="vocSel" class="sel" aria-label="Profesja"></select></div></div>
+      <div class="vbar"><div><span class="lab" style="display:block;font-size:12px;font-weight:700;color:var(--gold);margin-bottom:5px" data-i18n="lab_voc">Profesja</span><select id="vocSel" class="sel" data-i18n-aria="lab_voc" aria-label="Profesja"></select></div></div>
       <div class="chartbox" id="vocBox"><canvas id="cVoc"></canvas></div>
       <p class="note" id="vocLegend"></p>
       <div class="scroll"><table id="vocTable"></table></div>
@@ -191,41 +197,41 @@ footer.foot a{color:var(--gold)}
 
   <div class="view" id="v-dodaj">
     <section class="card form" id="addTeam">
-      <h2>Dodaj swoją drużynę</h2>
-      <p class="note" id="addInfo"></p>
+      <h2 data-i18n="h_add">Dodaj swoją drużynę</h2>
+      <p class="note" id="addInfo" data-i18n="add_info"></p>
       <div id="stepForm">
-        <label>Serwer (świat)<input id="tWorld" list="worldList" maxlength="20" autocomplete="off"><datalist id="worldList"></datalist></label>
-        <label>Nazwa drużyny<input id="tName" maxlength="30" autocomplete="off"></label>
-        <label>Nicki graczy (3 lub 4, po jednym w linii)<textarea id="tNicks" rows="5" autocomplete="off"></textarea></label>
+        <label><span data-i18n="lab_world">Serwer (świat)</span><input id="tWorld" list="worldList" maxlength="20" autocomplete="off"><datalist id="worldList"></datalist></label>
+        <label><span data-i18n="lab_tname">Nazwa drużyny</span><input id="tName" maxlength="30" autocomplete="off"></label>
+        <label><span data-i18n="lab_nicks">Nicki graczy (3 lub 4, po jednym w linii)</span><textarea id="tNicks" rows="5" autocomplete="off"></textarea></label>
         <p class="note" id="tMsg" style="color:var(--neg);min-height:1.4em"></p>
       </div>
       <div id="stepCode" hidden>
-        <p style="margin:0">Drużyna <strong id="pTeam"></strong> (serwer <span id="pWorld"></span>): <span id="pPlayers"></span></p>
-        <p class="note" style="margin-bottom:0">Twój kod weryfikacyjny (ważny 24 godziny):</p>
+        <p style="margin:0"><span data-i18n="st_team">Drużyna</span> <strong id="pTeam"></strong> (<span data-i18n="st_server">serwer</span> <span id="pWorld"></span>): <span id="pPlayers"></span></p>
+        <p class="note" style="margin-bottom:0" data-i18n="code_lead">Twój kod weryfikacyjny (ważny 24 godziny):</p>
         <div class="codebox" id="codeVal"></div>
         <ol class="steps">
-          <li>Zaloguj się na tibia.com.</li>
-          <li>Otwórz ustawienia <strong>dowolnej</strong> z tych czterech postaci i znajdź pole komentarza (Comment).</li>
-          <li>Wklej tam kod i zapisz zmiany.</li>
-          <li>Wróć tutaj i kliknij „Zweryfikuj i dodaj drużynę”. Dane mogą się odświeżyć dopiero po kilku minutach, więc przy błędzie odczekaj chwilę i spróbuj ponownie.</li>
-          <li>Po dodaniu drużyny możesz usunąć kod z komentarza.</li>
+          <li data-i18n="s1">Zaloguj się na tibia.com.</li>
+          <li data-i18n-html="s2">Otwórz ustawienia <strong>dowolnej</strong> z tych czterech postaci i znajdź pole komentarza (Comment).</li>
+          <li data-i18n="s3">Wklej tam kod i zapisz zmiany.</li>
+          <li data-i18n="s4">Wróć tutaj i kliknij „Zweryfikuj i dodaj drużynę”. Dane mogą się odświeżyć dopiero po kilku minutach, więc przy błędzie odczekaj chwilę i spróbuj ponownie.</li>
+          <li data-i18n="s5">Po dodaniu drużyny możesz usunąć kod z komentarza.</li>
         </ol>
       </div>
       <div id="tsBox"></div>
       <p id="apiMsg" role="status"></p>
       <div class="row">
-        <button id="tSend" disabled>Generuj kod</button>
-        <button id="tVerify" hidden disabled>Zweryfikuj i dodaj drużynę</button>
-        <button id="tReset" hidden>Zacznij od nowa</button>
+        <button id="tSend" disabled data-i18n="btn_gen">Generuj kod</button>
+        <button id="tVerify" hidden disabled data-i18n="btn_verify">Zweryfikuj i dodaj drużynę</button>
+        <button id="tReset" hidden data-i18n="btn_reset">Zacznij od nowa</button>
       </div>
     </section>
   </div>
 </main>
 
 <footer class="foot">
-  <p>Party Analyzer to nieoficjalna strona fanowska. Nie jest powiązana z CipSoft GmbH ani przez nią wspierana. Tibia oraz związane z nią nazwy i grafiki są własnością CipSoft GmbH.</p>
-  <p>Dane o postaciach pochodzą z <a href="https://tibiadata.com" target="_blank" rel="noopener">TibiaData</a> i są odświeżane co kilka godzin.</p>
-  <p>Strona wyświetla publicznie dostępne dane postaci (nick, level, profesja, doświadczenie). Nicki dodane przez formularz są widoczne dla wszystkich. Jeśli chcesz usunąć swoją postać albo drużynę, <a href="https://github.com/Patryk1294/TeamsTibia/issues" target="_blank" rel="noopener">zgłoś to tutaj</a>.</p>
+  <p data-i18n="f1">Party Analyzer to nieoficjalna strona fanowska. Nie jest powiązana z CipSoft GmbH ani przez nią wspierana. Tibia oraz związane z nią nazwy i grafiki są własnością CipSoft GmbH.</p>
+  <p data-i18n-html="f2">Dane o postaciach pochodzą z <a href="https://tibiadata.com" target="_blank" rel="noopener">TibiaData</a> i są odświeżane co kilka godzin.</p>
+  <p data-i18n-html="f3">Strona wyświetla publicznie dostępne dane postaci (nick, level, profesja, doświadczenie). Nicki dodane przez formularz są widoczne dla wszystkich. Jeśli chcesz usunąć swoją postać albo drużynę, <a href="https://github.com/Patryk1294/TeamsTibia/issues" target="_blank" rel="noopener">zgłoś to tutaj</a>.</p>
 </footer>
 
 <script>
@@ -235,16 +241,15 @@ const BRANCH = "main";
 const RAW = `https://raw.githubusercontent.com/${REPO}/${BRANCH}/`;
 const TZ = "Europe/Warsaw";
 const SS_HOUR = 10;   // server save
-const TURNSTILE_SITEKEY = "0x4AAAAAAHGEiAMFr8dALv6K";   // publiczny klucz z Cloudflare → Turnstile
+const TURNSTILE_SITEKEY = "0x4AAAAAAHGEiH6McKfHBA0nnyMev8jqQ5I";   // publiczny klucz z Cloudflare → Turnstile
 const COLORS = ["#e3c77a","#5b9bd5","#79d17a","#e8705f","#b48ad8","#4fc3c3","#d68a3c","#e07aa8"];
 // Obrazek przy nazwie grupy (klucz = nazwa grupy z config.json).
 // Najlepiej wgraj plik do repo (np. images/team-a.gif) i wpisz tu "images/team-a.gif".
 const ICONS = {
   "Plunder Team": "https://tibiopedia.pl/images/static/monsters/plunder_patriarch.gif",
   "Ziemniak i spółka": "https://tibiopedia.pl/images/static/monsters/nighthunter.gif",
-  "Bliczek": "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExejQwMWp2NnJnY29ncmphMnB2czM4aXRlOGhpNG9kbXB4cHcwb3V1cyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/5T10JtY51vpm3Ixu2A/giphy.gif",
-  "OSP Team": "https://tibiopedia.pl/images/static/monsters/knowledge_elemental.gif",
-  "Gang Debili": "https://media.tenor.com/UfYvWSqT9MUAAAAM/wojak-loading.gif"
+  "Sentino Team": "https://media.tenor.com/Zs8NcdPk400AAAAM/sentino-sento.gif",
+  "OSP Team": "https://tibiopedia.pl/images/static/monsters/knowledge_elemental.gif"
 };
 const normKey = s => String(s).replace(/\s+/g," ").trim().toLowerCase();
 const ICONS_N = Object.fromEntries(Object.entries(ICONS).map(([k,v])=>[normKey(k),v]));
@@ -254,8 +259,8 @@ const icon = g => {
 };
 // ========================
 
-const fmt = n => (n>0?"+":"") + Math.round(n).toLocaleString("pl-PL");
-const fmtAbs = n => Math.round(n).toLocaleString("pl-PL");
+const fmt = n => (n>0?"+":"") + Math.round(n).toLocaleString(LOC());
+const fmtAbs = n => Math.round(n).toLocaleString(LOC());
 const cls = n => n>0?"pos":n<0?"neg":"";
 const $ = id => document.getElementById(id);
 const tf = new Intl.DateTimeFormat("sv-SE",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"});
@@ -283,6 +288,131 @@ const worldList = () => [...new Set([...allWorlds, ...Object.values(cfg.worldOf)
 const worldsUsed = () => [...new Set(Object.values(cfg.worldOf))].sort();
 const inWorld = g => !wf || cfg.worldOf[g]===wf;
 const store = {get:k=>{try{return localStorage.getItem(k)}catch(e){return null}}, set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+
+// ====== TŁUMACZENIA / TRANSLATIONS ======
+const I18N = {
+pl: {
+  nav_aria:"Sekcje", tab_overview:"Przegląd", tab_teams:"Drużyny", tab_voc:"Profesje", tab_add:"Dodaj drużynę",
+  lab_period:"Okres", dp_choose:"Wybierz okres ▾", dp_aria:"Wybór okresu", dp_quick:"Szybki wybór",
+  p_today:"Dziś", p_7d:"7 dni", p_30d:"30 dni", dp_prev:"Poprzedni miesiąc", dp_next:"Następny miesiąc", dp_apply:"Zastosuj",
+  m_aria:"Sposób liczenia Exp Gain", m_sum:"Suma", m_avg:"Średnia na gracza",
+  hint_level:"Level w dolnym wierszu tabel to zawsze średnia drużyny.",
+  lab_server:"Serwer", meta_loading:"Ładowanie danych…", h_rank:"Ranking drużyn",
+  note_daily:"Ostatni słupek to bieżąca doba, jeszcze niezakończona. Pokazuje maksymalnie 30 ostatnich dób.",
+  lab_myteam:"Moja drużyna", lab_compare:"Porównaj z",
+  h_voc:"Porównanie profesji",
+  note_voc:"Wszyscy gracze ze wszystkich drużyn wybranego serwera w wybranym okresie. Kliknij profesję w podsumowaniu, żeby zobaczyć ranking graczy.",
+  lab_voc:"Profesja", h_add:"Dodaj swoją drużynę",
+  add_info:"Konto nie jest potrzebne. Wszystkie postacie muszą grać na tym samym serwerze i nie mogą być już w bazie. Żeby potwierdzić, że masz związek z drużyną, wpiszesz wygenerowany kod w komentarzu jednej z postaci na tibia.com. Nicki są publicznie widoczne.",
+  lab_world:"Serwer (świat)", lab_tname:"Nazwa drużyny", lab_nicks:"Nicki graczy (3 lub 4, po jednym w linii)",
+  st_team:"Drużyna", st_server:"serwer", code_lead:"Twój kod weryfikacyjny (ważny 24 godziny):",
+  s1:"Zaloguj się na tibia.com.",
+  s2:"Otwórz ustawienia <strong>dowolnej</strong> z tych postaci i znajdź pole komentarza (Comment).",
+  s3:"Wklej tam kod i zapisz zmiany.",
+  s4:"Wróć tutaj i kliknij „Zweryfikuj i dodaj drużynę”. Dane mogą się odświeżyć dopiero po kilku minutach, więc przy błędzie odczekaj chwilę i spróbuj ponownie.",
+  s5:"Po dodaniu drużyny możesz usunąć kod z komentarza.",
+  btn_gen:"Generuj kod", btn_verify:"Zweryfikuj i dodaj drużynę", btn_reset:"Zacznij od nowa",
+  f1:"Party Analyzer to nieoficjalna strona fanowska. Nie jest powiązana z CipSoft GmbH ani przez nią wspierana. Tibia oraz związane z nią nazwy i grafiki są własnością CipSoft GmbH.",
+  f2:'Dane o postaciach pochodzą z <a href="https://tibiadata.com" target="_blank" rel="noopener">TibiaData</a> i są odświeżane co kilka godzin.',
+  f3:'Strona wyświetla publicznie dostępne dane postaci (nick, level, profesja, doświadczenie). Nicki dodane przez formularz są widoczne dla wszystkich. Jeśli chcesz usunąć swoją postać albo drużynę, <a href="https://github.com/Patryk1294/TeamsTibia/issues" target="_blank" rel="noopener">zgłoś to tutaj</a>.',
+  // dynamiczne
+  all_teams:"Wszystkie drużyny", all_servers:"Wszystkie serwery", all_voc:"Wszystkie profesje",
+  no_teams_h:"Brak drużyn", no_teams_p:"Na tym serwerze nie ma jeszcze żadnej drużyny. Dodaj pierwszą w zakładce „Dodaj drużynę”.",
+  approx:"przybliżone",
+  meta_one:"Na razie jeden snapshot w tym okresie ({time}). Przyrost pojawi się po kolejnym zbiórce.",
+  meta_range:"Okres: {range}. Doby liczone od server save ({h}:00), dane od {a} do {b}.",
+  rank_place:"{n}. miejsce", rank_players:"{n} graczy", mine_tag:"Twoja", per_player:" / gracz",
+  th_player:"Gracz", th_voc:"Profesja", th_level:"Level", th_gain:"Exp Gain", th_team:"Drużyna", th_players:"Graczy",
+  th_avg_gain:"Średni Exp Gain", th_sum_gain:"Suma Exp Gain",
+  no_data:"brak danych w tym okresie",
+  foot_sum:"Razem (Exp Gain)", foot_avg:"Średnia na gracza (Exp Gain)", foot_level_title:"Średni level drużyny",
+  ttl_daily_sum:"Exp Gain drużyn doba po dobie (server save → server save)",
+  ttl_daily_avg:"Średni Exp Gain na gracza, doba po dobie (server save → server save)",
+  ttl_teams_sum:"Exp Gain drużyn dzień po dniu", ttl_teams_avg:"Średni Exp Gain na gracza, dzień po dniu",
+  note_sum:"Każdy słupek to suma Exp Gain wszystkich graczy drużyny w jednej dobie (server save → server save). Drużyny 4-osobowe mają przewagę nad 3-osobowymi, więc do porównań lepsza jest średnia na gracza. Ostatnia doba może być jeszcze w toku.",
+  note_avg:"Każdy słupek to średni przyrost jednego gracza drużyny w jednej dobie (server save → server save), więc drużyny 3- i 4-osobowe są porównywalne. Ostatnia doba może być jeszcze w toku.",
+  voc_avg_row:"Średnia ({n} graczy)",
+  checking:"Sprawdzam…", err_conn:"Brak połączenia z serwerem. Spróbuj ponownie.", err_generic:"Wystąpił błąd. Spróbuj ponownie.",
+  err_ts_load:"Nie udało się załadować weryfikacji antybotowej. Odśwież stronę.",
+  err_ts_conf:"Formularz nie jest jeszcze skonfigurowany (brak klucza Turnstile).",
+  f_world:"Podaj nazwę serwera (same litery, np. Antica).", f_tname:"Nazwa drużyny: 3–30 znaków.",
+  f_texists:"Drużyna o takiej nazwie już istnieje.", f_size:"Drużyna musi mieć {min} lub {max} graczy (wpisano: {n}).",
+  f_dup:"Powtórzone na liście: {list}.", f_used:"Już w bazie: {list}.",
+  f_success:"Drużyna „{name}” została przyjęta. Pojawi się na stronie w ciągu kilku minut. Możesz już usunąć kod z komentarza postaci.",
+  err_load:"Nie udało się wczytać danych: {msg}. Sprawdź, czy repo jest publiczne i czy istnieją config.json oraz data/history.json.",
+  err_nosnaps:"Brak snapshotów z godziną w history.json.",
+  dow:["PN","WT","ŚR","CZ","PT","SB","ND"]
+},
+en: {
+  nav_aria:"Sections", tab_overview:"Overview", tab_teams:"Teams", tab_voc:"Vocations", tab_add:"Add team",
+  lab_period:"Period", dp_choose:"Choose period ▾", dp_aria:"Choose period", dp_quick:"Quick select",
+  p_today:"Today", p_7d:"7 days", p_30d:"30 days", dp_prev:"Previous month", dp_next:"Next month", dp_apply:"Apply",
+  m_aria:"How Exp Gain is calculated", m_sum:"Sum", m_avg:"Average per player",
+  hint_level:"The level in the bottom row of the tables is always the team average.",
+  lab_server:"Server", meta_loading:"Loading data…", h_rank:"Team ranking",
+  note_daily:"The last bar is the current day, which is not finished yet. Shows up to the last 30 days.",
+  lab_myteam:"My team", lab_compare:"Compare with",
+  h_voc:"Vocation comparison",
+  note_voc:"All players from all teams on the selected server in the selected period. Click a vocation in the summary to see the player ranking.",
+  lab_voc:"Vocation", h_add:"Add your team",
+  add_info:"No account needed. All characters must play on the same server and must not already be in the database. To prove you are connected to the team, you will enter a generated code in the comment of one of the characters on tibia.com. Nicknames are publicly visible.",
+  lab_world:"Server (world)", lab_tname:"Team name", lab_nicks:"Player nicknames (3 or 4, one per line)",
+  st_team:"Team", st_server:"server", code_lead:"Your verification code (valid for 24 hours):",
+  s1:"Log in to tibia.com.",
+  s2:"Open the settings of <strong>any</strong> of these characters and find the comment field (Comment).",
+  s3:"Paste the code there and save the changes.",
+  s4:"Come back here and click “Verify and add team”. The data may take a few minutes to refresh, so if you get an error, wait a moment and try again.",
+  s5:"After the team is added you can remove the code from the comment.",
+  btn_gen:"Generate code", btn_verify:"Verify and add team", btn_reset:"Start over",
+  f1:"Party Analyzer is an unofficial fan site. It is not affiliated with or endorsed by CipSoft GmbH. Tibia and related names and graphics are the property of CipSoft GmbH.",
+  f2:'Character data comes from <a href="https://tibiadata.com" target="_blank" rel="noopener">TibiaData</a> and is refreshed every few hours.',
+  f3:'This site displays publicly available character data (nickname, level, vocation, experience). Nicknames added through the form are visible to everyone. If you want your character or team removed, <a href="https://github.com/Patryk1294/TeamsTibia/issues" target="_blank" rel="noopener">report it here</a>.',
+  all_teams:"All teams", all_servers:"All servers", all_voc:"All vocations",
+  no_teams_h:"No teams", no_teams_p:"There are no teams on this server yet. Add the first one in the “Add team” tab.",
+  approx:"approximate",
+  meta_one:"Only one snapshot in this period so far ({time}). The gain will appear after the next data collection.",
+  meta_range:"Period: {range}. Days are counted from server save ({h}:00), data from {a} to {b}.",
+  rank_place:"#{n}", rank_players:"{n} players", mine_tag:"Yours", per_player:" / player",
+  th_player:"Player", th_voc:"Vocation", th_level:"Level", th_gain:"Exp Gain", th_team:"Team", th_players:"Players",
+  th_avg_gain:"Average Exp Gain", th_sum_gain:"Total Exp Gain",
+  no_data:"no data in this period",
+  foot_sum:"Total (Exp Gain)", foot_avg:"Average per player (Exp Gain)", foot_level_title:"Team average level",
+  ttl_daily_sum:"Team Exp Gain day by day (server save → server save)",
+  ttl_daily_avg:"Average Exp Gain per player, day by day (server save → server save)",
+  ttl_teams_sum:"Team Exp Gain day by day", ttl_teams_avg:"Average Exp Gain per player, day by day",
+  note_sum:"Each bar is the total Exp Gain of all team players in one day (server save → server save). 4-player teams have an advantage over 3-player teams, so the average per player is better for comparisons. The last day may still be in progress.",
+  note_avg:"Each bar is the average gain of one team player in one day (server save → server save), so 3- and 4-player teams are comparable. The last day may still be in progress.",
+  voc_avg_row:"Average ({n} players)",
+  checking:"Checking…", err_conn:"No connection to the server. Please try again.", err_generic:"Something went wrong. Please try again.",
+  err_ts_load:"Could not load the anti-bot check. Refresh the page.",
+  err_ts_conf:"The form is not configured yet (missing Turnstile key).",
+  f_world:"Enter the server name (letters only, e.g. Antica).", f_tname:"Team name: 3–30 characters.",
+  f_texists:"A team with this name already exists.", f_size:"A team must have {min} or {max} players (entered: {n}).",
+  f_dup:"Duplicated in the list: {list}.", f_used:"Already in the database: {list}.",
+  f_success:"Team “{name}” has been accepted. It will appear on the site within a few minutes. You can now remove the code from the character’s comment.",
+  err_load:"Could not load the data: {msg}. Check that the repo is public and that config.json and data/history.json exist.",
+  err_nosnaps:"No timestamped snapshots in history.json.",
+  dow:["MON","TUE","WED","THU","FRI","SAT","SUN"]
+}};
+let lang = (()=>{ const s = store.get("lang"); if(s==="pl"||s==="en") return s; return (navigator.language||"").toLowerCase().startsWith("pl") ? "pl" : "en"; })();
+const t = (k, v) => String((I18N[lang][k] ?? I18N.pl[k] ?? k)).replace(/\{(\w+)\}/g, (m,x)=> v && x in v ? v[x] : m);
+const LOC = () => lang==="pl" ? "pl-PL" : "en-US";
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(e=>{ e.textContent = t(e.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-html]").forEach(e=>{ e.innerHTML = t(e.dataset.i18nHtml); });
+  document.querySelectorAll("[data-i18n-aria]").forEach(e=>{ e.setAttribute("aria-label", t(e.dataset.i18nAria)); });
+  document.querySelectorAll("[data-lang]").forEach(b=>b.classList.toggle("on", b.dataset.lang===lang));
+}
+let formRefresh = null;
+function refreshLang(){
+  applyLang();
+  if(!cfg) return;
+  buildWf(); buildMy(); buildChips(); render();
+  if(formRefresh) formRefresh();
+}
+// ========================================
+
 const vocCache = {};
 function voc(n){
   if(n in vocCache) return vocCache[n];
@@ -300,19 +430,22 @@ function buildChips(){
   $("cmpList").innerHTML = others.map(g=>`<label class="chip"><input type="checkbox" value="${g}" ${cmp.has(g)?"checked":""}><span>${g}</span></label>`).join("");
   $("cmpList").querySelectorAll("input").forEach(i=>i.onchange=()=>{ i.checked?cmp.add(i.value):cmp.delete(i.value); render(); });
 }
+function buildWf(){
+  const count = x => Object.values(cfg.worldOf).filter(v=>v===x).length;
+  $("wf").innerHTML = '<option value="">'+t("all_servers")+'</option>' + worldList().map(x=>`<option value="${x}">${x} (${count(x)})</option>`).join("");
+  $("wf").value = wf;
+}
 function buildMy(){
   const names = Object.keys(cfg.groups).filter(inWorld);
   if(!names.includes(my)) my = "";
-  $("myTeam").innerHTML = '<option value="">Wszystkie drużyny</option>' + names.map(g=>`<option>${g}</option>`).join("");
+  $("myTeam").innerHTML = '<option value="">'+t("all_teams")+'</option>' + names.map(g=>`<option>${g}</option>`).join("");
   $("myTeam").value = my;
 }
 function initFilters(){
   const worlds = worldList();
   const w = store.get("world"); wf = worlds.includes(w) ? w : "";
   $("wfWrap").style.display = "";
-  const count = x => Object.values(cfg.worldOf).filter(v=>v===x).length;
-  $("wf").innerHTML = '<option value="">Wszystkie serwery</option>' + worlds.map(x=>`<option value="${x}">${x} (${count(x)})</option>`).join("");
-  $("wf").value = wf;
+  buildWf();
   $("wf").onchange = () => {
     wf = $("wf").value; store.set("world", wf);
     cmp = new Set([...cmp].filter(inWorld)); buildMy(); buildChips(); render();
@@ -342,7 +475,7 @@ async function load(){
   const hist = await get("data/history.json");
   snaps = Object.keys(hist).filter(k=>k.includes("T")).sort()
     .map(k=>{ const date=new Date(k); return {key:k, date, day:dayOf(date), data:hist[k]}; });
-  if(snaps.length<1) throw new Error("Brak snapshotów z godziną w history.json.");
+  if(snaps.length<1) throw new Error(t("err_nosnaps"));
   snaps.forEach((s,i)=>{ if(!(s.day in firstIdx)){ firstIdx[s.day]=i; days.push(s.day); } });
   allWorlds = await fetchWorlds();
   initPicker();
@@ -373,7 +506,6 @@ function range(){
 
 // ----- wybór okresu (kalendarz)
 let pend = {d1:null,d2:null}, viewY = 0, viewM = 0;
-const DOW = ["PN","WT","ŚR","CZ","PT","SB","ND"];
 function openPicker(){
   if(!days.length) return;
   const [d1,d2] = dayRange(); pend = {d1,d2};
@@ -384,8 +516,8 @@ function closePicker(){ $("dpPop").hidden = true; $("dpBtn").setAttribute("aria-
 function drawCal(){
   const first = new Date(Date.UTC(viewY,viewM,1)), dim = new Date(Date.UTC(viewY,viewM+1,0)).getUTCDate();
   const off = (first.getUTCDay()+6)%7, lo = days[0], hi = days[days.length-1];
-  $("dpMonth").textContent = first.toLocaleDateString("pl-PL",{month:"long",year:"numeric",timeZone:"UTC"});
-  let h = DOW.map(x=>`<span class="dow">${x}</span>`).join("") + "<span></span>".repeat(off);
+  $("dpMonth").textContent = first.toLocaleDateString(LOC(),{month:"long",year:"numeric",timeZone:"UTC"});
+  let h = I18N[lang].dow.map(x=>`<span class="dow">${x}</span>`).join("") + "<span></span>".repeat(off);
   for(let d=1; d<=dim; d++){
     const key = `${viewY}-${String(viewM+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
     const edge = key===pend.d1 || key===pend.d2;
@@ -422,7 +554,7 @@ function teamStats(list,a,b){
   items.forEach(it=>{ if(it.gain!==null){ tot+=it.gain; lvlSum+=it.y.level; lvlCnt++; } });
   return {items, tot, lvlSum, lvlCnt, avg: lvlCnt ? tot/lvlCnt : 0};
 }
-const NO_TEAMS = '<section class="card"><h2>Brak drużyn</h2><p class="note">Na tym serwerze nie ma jeszcze żadnej drużyny. Dodaj pierwszą w zakładce „Dodaj drużynę”.</p></section>';
+const noTeams = () => `<section class="card"><h2>${t("no_teams_h")}</h2><p class="note">${t("no_teams_p")}</p></section>`;
 
 function render(){
   const [d1,d2] = dayRange();
@@ -430,39 +562,37 @@ function render(){
   $("dpBtn").textContent = (d1===d2 ? fmtDay(d1) : `${fmtDay(d1)} – ${fmtDay(d2)}`) + " ▾";
   const [a,b] = range(), A=snaps[a], B=snaps[b];
   $("meta").textContent = a===b
-    ? `Na razie jeden snapshot w tym okresie (${fmtTime(A.date)}). Przyrost pojawi się po kolejnym zbiórce.`
-    : `Okres: ${d1===d2?fmtDay(d1):fmtDay(d1)+" – "+fmtDay(d2)}. Doby liczone od server save (${SS_HOUR}:00), dane od ${fmtTime(A.date)} do ${fmtTime(B.date)}.`;
+    ? t("meta_one",{time:fmtTime(A.date)})
+    : t("meta_range",{range:d1===d2?fmtDay(d1):fmtDay(d1)+" – "+fmtDay(d2), h:SS_HOUR, a:fmtTime(A.date), b:fmtTime(B.date)});
 
   // Przegląd: ranking wszystkich drużyn wybranego serwera
   const rank = visibleEntries(false).map(({g,list,gi})=>({g,gi,count:list.length,st:teamStats(list,a,b)})).map(r=>({...r,v:metric==="sum"?r.st.tot:r.st.avg})).sort((p,q)=>q.v-p.v);
   $("rank").innerHTML = rank.length ? rank.map((r,i)=>`<div class="team${r.g===my?" mine":""}">${icon(r.g)}<div>
-    <div class="n">${i+1}. miejsce · ${r.count} graczy${r.g===my?" · Twoja":""}</div><div class="v">${r.g}</div>
-    <div class="p ${cls(r.v)}">${fmt(r.v)} exp${metric==="sum"?"":" / gracz"}</div></div></div>`).join("") : NO_TEAMS;
+    <div class="n">${t("rank_place",{n:i+1})} · ${t("rank_players",{n:r.count})}${r.g===my?" · "+t("mine_tag"):""}</div><div class="v">${r.g}</div>
+    <div class="p ${cls(r.v)}">${fmt(r.v)} exp${metric==="sum"?"":t("per_player")}</div></div></div>`).join("") : noTeams();
 
   // Drużyny: tabele graczy (z filtrami Moja drużyna / Porównaj z)
   let html="";
   visibleEntries(true).forEach(({g,list})=>{
     const st = teamStats(list,a,b);
     const rows = st.items.map(it=>{
-      if(it.gain===null) return `<tr><td>${it.n}</td><td>${voc(it.n)}</td><td colspan="2" class="approx">brak danych w tym okresie</td></tr>`;
+      if(it.gain===null) return `<tr><td>${it.n}</td><td>${voc(it.n)}</td><td colspan="2" class="approx">${t("no_data")}</td></tr>`;
       const approx = !(it.x.exact&&it.y.exact), dl = it.y.level-it.x.level;
-      return `<tr><td>${it.n}${approx?' <span class="approx">przybliżone</span>':''}</td>
+      return `<tr><td>${it.n}${approx?' <span class="approx">'+t("approx")+'</span>':''}</td>
         <td>${voc(it.n)}</td>
         <td>${it.y.level}${dl?` <span class="${cls(dl)}">(${dl>0?"+":""}${dl})</span>`:""}</td>
         <td class="${cls(it.gain)}">${fmt(it.gain)}</td></tr>`;
     }).join("");
     html+=`<section class="card${g===my?" mine":""}"><h2>${icon(g)}${g}${worldsUsed().length>1?` <span class="approx">${cfg.worldOf[g]}</span>`:""}</h2>
-      <div class="scroll"><table><thead><tr><th>Gracz</th><th>Profesja</th><th>Level</th><th>Exp Gain</th></tr></thead>
-      <tbody>${rows}</tbody><tfoot><tr><td>${metric==="sum"?"Razem (Exp Gain)":"Średnia na gracza (Exp Gain)"}</td><td></td><td title="Średni level drużyny">${st.lvlCnt?Math.round(st.lvlSum/st.lvlCnt):""}</td><td class="${cls(metric==="sum"?st.tot:st.avg)}">${fmt(metric==="sum"?st.tot:st.avg)}</td></tr></tfoot></table></div></section>`;
+      <div class="scroll"><table><thead><tr><th>${t("th_player")}</th><th>${t("th_voc")}</th><th>${t("th_level")}</th><th>${t("th_gain")}</th></tr></thead>
+      <tbody>${rows}</tbody><tfoot><tr><td>${metric==="sum"?t("foot_sum"):t("foot_avg")}</td><td></td><td title="${t("foot_level_title")}">${st.lvlCnt?Math.round(st.lvlSum/st.lvlCnt):""}</td><td class="${cls(metric==="sum"?st.tot:st.avg)}">${fmt(metric==="sum"?st.tot:st.avg)}</td></tr></tfoot></table></div></section>`;
   });
-  $("groups").innerHTML = html || NO_TEAMS;
+  $("groups").innerHTML = html || noTeams();
 
   document.querySelectorAll("[data-m]").forEach(b=>b.classList.toggle("on", b.dataset.m===metric));
-  $("ttlDaily").textContent = metric==="sum" ? "Exp Gain drużyn doba po dobie (server save → server save)" : "Średni Exp Gain na gracza, doba po dobie (server save → server save)";
-  $("ttlTeams").textContent = metric==="sum" ? "Exp Gain drużyn dzień po dniu" : "Średni Exp Gain na gracza, dzień po dniu";
-  $("noteTeams").textContent = metric==="sum"
-    ? "Każdy słupek to suma Exp Gain wszystkich graczy drużyny w jednej dobie (server save → server save). Drużyny 4-osobowe mają przewagę nad 3-osobowymi, więc do porównań lepsza jest średnia na gracza. Ostatnia doba może być jeszcze w toku."
-    : "Każdy słupek to średni przyrost jednego gracza drużyny w jednej dobie (server save → server save), więc drużyny 3- i 4-osobowe są porównywalne. Ostatnia doba może być jeszcze w toku.";
+  $("ttlDaily").textContent = t(metric==="sum" ? "ttl_daily_sum" : "ttl_daily_avg");
+  $("ttlTeams").textContent = t(metric==="sum" ? "ttl_teams_sum" : "ttl_teams_avg");
+  $("noteTeams").textContent = t(metric==="sum" ? "note_sum" : "note_avg");
   drawDaily();
   drawLine(a,b);
   drawVocations(a,b);
@@ -476,7 +606,7 @@ function baseOpts(c){
   return {responsive:true,maintainAspectRatio:false,
     plugins:{legend:{labels:{color:c.ink}}},
     scales:{x:{ticks:{color:c.muted},grid:{color:c.line}},
-            y:{ticks:{color:c.muted,callback:v=>v.toLocaleString("pl-PL")},grid:{color:c.line}}}};
+            y:{ticks:{color:c.muted,callback:v=>v.toLocaleString(LOC())},grid:{color:c.line}}}};
 }
 
 // Exp Gain każdej drużyny za pojedynczą dobę (server save → server save), nie narastająco
@@ -522,9 +652,9 @@ function drawVocations(a,b){
     const r = gainOf(n,a,b); if(r) rows.push({n,g,gi,v:voc(n),r});
   }));
   const vocs = [...new Set(rows.map(p=>p.v))].sort();
-  const sel = $("vocSel"), key = vocs.join("|");
+  const sel = $("vocSel"), key = lang+"|"+vocs.join("|");
   if(sel.dataset.k!==key){
-    sel.innerHTML = '<option value="">Wszystkie profesje</option>' + vocs.map(v=>`<option>${v}</option>`).join("");
+    sel.innerHTML = '<option value="">'+t("all_voc")+'</option>' + vocs.map(v=>`<option>${v}</option>`).join("");
     sel.dataset.k = key;
   }
   if(!vocs.includes(vocSel)) vocSel = "";
@@ -535,15 +665,15 @@ function drawVocations(a,b){
   const by = {}; rows.forEach(p=>(by[p.v]=by[p.v]||[]).push(p));
   const sum = Object.entries(by).map(([v,l])=>({v, n:l.length, tot:l.reduce((t,p)=>t+p.r.gain,0)}))
     .map(o=>({...o, avg:o.tot/o.n})).sort((p,q)=>q.avg-p.avg);
-  $("vocSum").innerHTML = `<thead><tr><th class="l">Profesja</th><th class="r">Graczy</th><th class="r">Średni Exp Gain</th><th class="r">Suma Exp Gain</th></tr></thead><tbody>`+
+  $("vocSum").innerHTML = `<thead><tr><th class="l">${t("th_voc")}</th><th class="r">${t("th_players")}</th><th class="r">${t("th_avg_gain")}</th><th class="r">${t("th_sum_gain")}</th></tr></thead><tbody>`+
     sum.map(o=>`<tr class="pick" data-v="${o.v}"><td class="l">${o.v}</td><td class="r">${o.n}</td><td class="r ${cls(o.avg)}">${fmt(o.avg)}</td><td class="r ${cls(o.tot)}">${fmt(o.tot)}</td></tr>`).join("")+`</tbody>`;
   $("vocSum").querySelectorAll("tr.pick").forEach(tr=>tr.onclick=()=>{ vocSel=tr.dataset.v; render(); });
 
   // ranking graczy
   const list = rows.filter(p=>!vocSel||p.v===vocSel).sort((p,q)=>q.r.gain-p.r.gain);
-  $("vocTable").innerHTML = `<thead><tr><th class="l">#</th><th class="l">Gracz</th><th class="l">Drużyna</th><th class="l">Profesja</th><th class="r">Level</th><th class="r">Exp Gain</th></tr></thead><tbody>`+
-    list.map((p,i)=>`<tr><td class="l">${i+1}</td><td class="l">${p.n}${p.r.x.exact&&p.r.y.exact?"":' <span class="approx">przybliżone</span>'}</td><td class="l">${p.g}</td><td class="l">${p.v}</td><td class="r">${p.r.y.level}</td><td class="r ${cls(p.r.gain)}">${fmt(p.r.gain)}</td></tr>`).join("")+
-    `</tbody>`+(list.length?`<tfoot><tr><td class="l" colspan="4">Średnia (${list.length} graczy)</td><td class="r">${Math.round(list.reduce((t,p)=>t+p.r.y.level,0)/list.length)}</td><td class="r ${cls(list.reduce((t,p)=>t+p.r.gain,0)/list.length)}">${fmt(list.reduce((t,p)=>t+p.r.gain,0)/list.length)}</td></tr></tfoot>`:"");
+  $("vocTable").innerHTML = `<thead><tr><th class="l">#</th><th class="l">${t("th_player")}</th><th class="l">${t("th_team")}</th><th class="l">${t("th_voc")}</th><th class="r">${t("th_level")}</th><th class="r">${t("th_gain")}</th></tr></thead><tbody>`+
+    list.map((p,i)=>`<tr><td class="l">${i+1}</td><td class="l">${p.n}${p.r.x.exact&&p.r.y.exact?"":' <span class="approx">'+t("approx")+'</span>'}</td><td class="l">${p.g}</td><td class="l">${p.v}</td><td class="r">${p.r.y.level}</td><td class="r ${cls(p.r.gain)}">${fmt(p.r.gain)}</td></tr>`).join("")+
+    `</tbody>`+(list.length?`<tfoot><tr><td class="l" colspan="4">${t("voc_avg_row",{n:list.length})}</td><td class="r">${Math.round(list.reduce((t,p)=>t+p.r.y.level,0)/list.length)}</td><td class="r ${cls(list.reduce((t,p)=>t+p.r.gain,0)/list.length)}">${fmt(list.reduce((t,p)=>t+p.r.gain,0)/list.length)}</td></tr></tfoot>`:"");
 
   // wykres poziomy, kolor = drużyna
   const c = themeColors();
@@ -552,7 +682,7 @@ function drawVocations(a,b){
   charts.voc = new Chart($("cVoc"),{type:"bar",
     data:{labels:list.map(p=>p.n),datasets:[{data:list.map(p=>p.r.gain),backgroundColor:list.map(p=>COLORS[p.gi%COLORS.length])}]},
     options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
-      scales:{x:{ticks:{color:c.muted,callback:v=>v.toLocaleString("pl-PL")},grid:{color:c.line}},
+      scales:{x:{ticks:{color:c.muted,callback:v=>v.toLocaleString(LOC())},grid:{color:c.line}},
               y:{ticks:{color:c.ink},grid:{display:false}}}}});
   const teams = [...new Map(list.map(p=>[p.g,p.gi])).entries()];
   $("vocLegend").innerHTML = teams.map(([g,gi])=>`<span class="sw" style="background:${COLORS[gi%COLORS.length]}"></span>${g}`).join("");
@@ -576,13 +706,13 @@ function tsReset(){
   try{ if(window.turnstile && tsId!==null) turnstile.reset(tsId); }catch(e){}
 }
 async function postApi(path, body){
-  busy = true; refreshButtons(); setMsg("Sprawdzam…");
+  busy = true; refreshButtons(); setMsg(t("checking"));
   try{
-    const r = await fetch(path, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({...body, turnstileToken: tsToken})});
+    const r = await fetch(path, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({...body, turnstileToken: tsToken, lang})});
     let d = {}; try{ d = await r.json(); }catch(e){}
     return {ok:r.ok, data:d};
   }catch(e){
-    return {ok:false, data:{errors:["Brak połączenia z serwerem. Spróbuj ponownie."]}};
+    return {ok:false, data:{errors:[t("err_conn")]}};
   }finally{ busy = false; tsReset(); }
 }
 function showStage(){
@@ -598,7 +728,6 @@ function showStage(){
 function initForm(){
   const taken = new Set(Object.values(cfg.groups).flat().map(n=>normS(n).toLowerCase()));
   const teams = new Set(Object.keys(cfg.groups).map(n=>n.toLowerCase()));
-  $("addInfo").textContent = `Konto nie jest potrzebne. Wszystkie postacie muszą grać na tym samym serwerze i nie mogą być już w bazie. Żeby potwierdzić, że masz związek z drużyną, wpiszesz wygenerowany kod w komentarzu jednej z postaci na tibia.com. Nicki są publicznie widoczne.`;
   $("worldList").innerHTML = worldList().map(x=>`<option value="${x}">`).join("");
   $("tWorld").value = wf || (worldsUsed().length===1 ? worldsUsed()[0] : "");
 
@@ -606,14 +735,14 @@ function initForm(){
     const {world, team, players:nicks} = readForm();
     const errs = [];
     if(team || nicks.length){
-      if(!/^[A-Za-z]{3,20}$/.test(world)) errs.push("Podaj nazwę serwera (same litery, np. Antica).");
-      if(team.length<3 || team.length>30) errs.push("Nazwa drużyny: 3–30 znaków.");
-      else if(teams.has(team.toLowerCase())) errs.push("Drużyna o takiej nazwie już istnieje.");
-      if(nicks.length<MIN_TEAM || nicks.length>MAX_TEAM) errs.push(`Drużyna musi mieć ${MIN_TEAM} lub ${MAX_TEAM} graczy (wpisano: ${nicks.length}).`);
+      if(!/^[A-Za-z]{3,20}$/.test(world)) errs.push(t("f_world"));
+      if(team.length<3 || team.length>30) errs.push(t("f_tname"));
+      else if(teams.has(team.toLowerCase())) errs.push(t("f_texists"));
+      if(nicks.length<MIN_TEAM || nicks.length>MAX_TEAM) errs.push(t("f_size",{min:MIN_TEAM,max:MAX_TEAM,n:nicks.length}));
       const seen=new Set(), dup=[], used=[];
       nicks.forEach(n=>{ const k=n.toLowerCase(); if(seen.has(k)) dup.push(n); seen.add(k); if(taken.has(k)) used.push(n); });
-      if(dup.length) errs.push("Powtórzone na liście: "+dup.join(", ")+".");
-      if(used.length) errs.push("Już w bazie: "+used.join(", ")+".");
+      if(dup.length) errs.push(t("f_dup",{list:dup.join(", ")}));
+      if(used.length) errs.push(t("f_used",{list:used.join(", ")}));
     }
     $("tMsg").textContent = errs.join(" ");
     formOk = errs.length===0 && !!team && !!world && nicks.length>=MIN_TEAM && nicks.length<=MAX_TEAM;
@@ -623,17 +752,17 @@ function initForm(){
 
   // Turnstile (ochrona przed botami)
   if(TURNSTILE_SITEKEY.startsWith("WKLEJ")){
-    setMsg("Formularz nie jest jeszcze skonfigurowany (brak klucza Turnstile).", "err");
+    setMsg(t("err_ts_conf"), "err");
   } else {
     let tries = 0;
     const mount = () => {
       if(window.turnstile){
-        tsId = turnstile.render("#tsBox", {sitekey:TURNSTILE_SITEKEY, theme:"dark",
+        tsId = turnstile.render("#tsBox", {sitekey:TURNSTILE_SITEKEY, theme:"dark", language:lang,
           callback:t=>{ tsToken=t; refreshButtons(); },
           "expired-callback":()=>{ tsToken=null; refreshButtons(); },
           "error-callback":()=>{ tsToken=null; refreshButtons(); }});
       } else if(tries++ < 50) setTimeout(mount, 200);
-      else setMsg("Nie udało się załadować weryfikacji antybotowej. Odśwież stronę.", "err");
+      else setMsg(t("err_ts_load"), "err");
     };
     mount();
   }
@@ -641,17 +770,17 @@ function initForm(){
   $("tSend").onclick = async () => {
     const f = readForm();
     const {ok,data} = await postApi("/api/challenge", f);
-    if(!ok){ setMsg((data.errors||["Wystąpił błąd. Spróbuj ponownie."]).join(" "), "err"); return; }
+    if(!ok){ setMsg((data.errors||[t("err_generic")]).join(" "), "err"); return; }
     pending = {team:f.team, world:data.world, players:data.players, code:data.code, t:data.t};
     store.set("pendingTeam", JSON.stringify(pending));
     setMsg(""); showStage();
   };
   $("tVerify").onclick = async () => {
     const {ok,data} = await postApi("/api/verify", {team:pending.team, world:pending.world, players:pending.players, t:pending.t});
-    if(!ok){ setMsg((data.errors||["Wystąpił błąd. Spróbuj ponownie."]).join(" "), "err"); return; }
+    if(!ok){ setMsg((data.errors||[t("err_generic")]).join(" "), "err"); return; }
     store.set("pendingTeam", ""); const name = pending.team; pending = null;
     ["tName","tNicks"].forEach(i=>$(i).value=""); check(); showStage();
-    setMsg(`Drużyna „${name}” została przyjęta. Pojawi się na stronie w ciągu kilku minut. Możesz już usunąć kod z komentarza postaci.`, "ok");
+    setMsg(t("f_success",{name}), "ok");
   };
   $("tReset").onclick = () => { pending = null; store.set("pendingTeam",""); setMsg(""); showStage(); };
 
@@ -659,6 +788,7 @@ function initForm(){
     const saved = JSON.parse(store.get("pendingTeam")||"null");
     if(saved && saved.t && Date.now()-saved.t < 24*3600e3) pending = saved;
   }catch(e){}
+  formRefresh = () => { check(); showStage(); };
   check(); showStage();
 }
 
@@ -676,8 +806,11 @@ document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ location.hash
 window.addEventListener("hashchange", ()=>showTab(location.hash.slice(1)));
 showTab(location.hash.slice(1));
 
+document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{ lang=b.dataset.lang; store.set("lang",lang); refreshLang(); });
+applyLang();
+
 load().catch(e=>{ const el=$("err"); el.style.display="block";
-  el.textContent="Nie udało się wczytać danych: "+e.message+". Sprawdź, czy repo jest publiczne i czy istnieją config.json oraz data/history.json.";
+  el.textContent=t("err_load",{msg:e.message});
   $("meta").textContent=""; });
 </script>
 </body>

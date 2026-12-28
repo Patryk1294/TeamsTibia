@@ -8,7 +8,7 @@ const REPO = "Patryk1294/TeamsTibia";
 const BRANCH = "main";
 const TIBIA_API = "https://api.tibiadata.com/v4";
 const UA = "PartyAnalyzer-worker (https://github.com/" + REPO + ")";
-const TEAM_SIZE = 4;
+const MIN_TEAM = 3, MAX_TEAM = 4;   // drużyny 3- lub 4-osobowe
 const CODE_TTL_MS = 24 * 3600e3;
 
 const LETTERS = "A-Za-zÀ-ÖØ-öø-ÿ";
@@ -47,7 +47,7 @@ function parseInput(b) {
   const players = Array.isArray(b.players) ? b.players.map(norm) : [];
   if (!WORLD_RE.test(world)) errors.push("Niepoprawna nazwa serwera (same litery, np. Antica).");
   if (!TEAM_RE.test(team)) errors.push("Nazwa drużyny: 3–30 znaków (litery, cyfry, spacje, - ' .).");
-  if (players.length !== TEAM_SIZE) errors.push(`Drużyna musi mieć dokładnie ${TEAM_SIZE} graczy.`);
+  if (players.length < MIN_TEAM || players.length > MAX_TEAM) errors.push(`Drużyna musi mieć ${MIN_TEAM} lub ${MAX_TEAM} graczy.`);
   const seen = new Set();
   for (const p of players) {
     if (!NICK_RE.test(p)) errors.push(`${p}: niepoprawny nick.`);

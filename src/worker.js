@@ -85,7 +85,9 @@ async function fetchCharacter(name) {
         const c = (await r.json()).character.character;
         return { name: c.name || "", world: c.world || "", comment: c.comment || "" };
       }
-      last = `HTTP ${r.status}`;
+      // TYMCZASOWA DIAGNOSTYKA: dopisuje początek odpowiedzi API do komunikatu błędu (usuń, gdy problem zniknie)
+      const snippet = (await r.text()).replace(/\s+/g, " ").slice(0, 160);
+      last = `HTTP ${r.status}${snippet ? ": " + snippet : ""}`;
     } catch { last = "błąd połączenia"; }
     await sleep(1500 * (i + 1));
   }
@@ -175,5 +177,4 @@ async function verify(b, env, request) {
     body: JSON.stringify({ title: "[TEAM] " + inp.team, body: issueBody }),
   });
   if (!r.ok) throw new Error("issue " + r.status);
-  return json({ ok: true, team: inp.team, world: ch.world });
-}
+  return json({ ok: true, team: inp.team,

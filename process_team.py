@@ -5,7 +5,7 @@ from pathlib import Path
 import requests
 
 API = "https://api.tibiadata.com/v4"
-TEAM_SIZE = 4
+MIN_TEAM_SIZE, MAX_TEAM_SIZE = 3, 4   # drużyny 3- lub 4-osobowe
 MAX_TOTAL_PLAYERS = 100
 WORLD_RE = re.compile(r"^[A-Za-z]{3,20}$")
 
@@ -113,8 +113,8 @@ def main():
     elif team.lower() in {g.lower() for g in cfg["groups"]}:
         errors.append(f"Drużyna „{team}” już istnieje.")
 
-    if len(players) != TEAM_SIZE:
-        errors.append(f"Drużyna musi mieć dokładnie {TEAM_SIZE} graczy (w zgłoszeniu: {len(players)}).")
+    if not (MIN_TEAM_SIZE <= len(players) <= MAX_TEAM_SIZE):
+        errors.append(f"Drużyna musi mieć {MIN_TEAM_SIZE} lub {MAX_TEAM_SIZE} graczy (w zgłoszeniu: {len(players)}).")
 
     existing = {n.lower() for v in cfg["groups"].values() for n in players_of(v)}
     if len(existing) + len(players) > MAX_TOTAL_PLAYERS:

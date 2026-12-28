@@ -177,4 +177,5 @@ async function verify(b, env, request) {
     body: JSON.stringify({ title: "[TEAM] " + inp.team, body: issueBody }),
   });
   if (!r.ok) throw new Error("issue " + r.status);
-  return json({ ok: true, team: inp.team,
+  return json({ ok: true, team: inp.team, world: ch.world });
+}

@@ -148,7 +148,7 @@ footer.foot a{color:var(--gold)}
     <h2 style="margin-bottom:10px">Ranking drużyn</h2>
     <div class="rank" id="rank"></div>
     <section class="card">
-      <h2>Exp Gain dobowy drużyn (server save → server save)</h2>
+      <h2>Średni Exp Gain na gracza, doba po dobie (server save → server save)</h2>
       <div class="chartbox"><canvas id="cDaily"></canvas></div>
       <p class="note">Ostatni słupek to bieżąca doba, jeszcze niezakończona. Pokazuje maksymalnie 30 ostatnich dób.</p>
     </section>
@@ -161,9 +161,9 @@ footer.foot a{color:var(--gold)}
     </div>
     <div id="groups"></div>
     <section class="card">
-      <h2>Exp Gain drużyn dzień po dniu</h2>
+      <h2>Średni Exp Gain na gracza, dzień po dniu</h2>
       <div class="chartbox"><canvas id="cLine"></canvas></div>
-      <p class="note">Każdy słupek to jedna doba (server save → server save) w wybranym okresie, a nie suma narastająca. Ostatnia doba może być jeszcze w toku.</p>
+      <p class="note">Każdy słupek to średni przyrost jednego gracza drużyny w jednej dobie (server save → server save), więc drużyny 3- i 4-osobowe są porównywalne. Ostatnia doba może być jeszcze w toku.</p>
     </section>
   </div>
 
@@ -186,7 +186,7 @@ footer.foot a{color:var(--gold)}
       <div id="stepForm">
         <label>Serwer (świat)<input id="tWorld" list="worldList" maxlength="20" autocomplete="off"><datalist id="worldList"></datalist></label>
         <label>Nazwa drużyny<input id="tName" maxlength="30" autocomplete="off"></label>
-        <label>Nicki graczy (dokładnie 4, po jednym w linii)<textarea id="tNicks" rows="5" autocomplete="off"></textarea></label>
+        <label>Nicki graczy (3 lub 4, po jednym w linii)<textarea id="tNicks" rows="5" autocomplete="off"></textarea></label>
         <p class="note" id="tMsg" style="color:var(--neg);min-height:1.4em"></p>
       </div>
       <div id="stepCode" hidden>
@@ -232,7 +232,7 @@ const COLORS = ["#e3c77a","#5b9bd5","#79d17a","#e8705f","#b48ad8","#4fc3c3","#d6
 const ICONS = {
   "Plunder Team": "https://tibiopedia.pl/images/static/monsters/plunder_patriarch.gif",
   "Ziemniak i spółka": "https://tibiopedia.pl/images/static/monsters/nighthunter.gif",
-  "Bliczek": "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExejQwMWp2NnJnY29ncmphMnB2czM4aXRlOGhpNG9kbXB4cHcwb3V1cyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/5T10JtY51vpm3Ixu2A/giphy.gif",
+  "Sentino Team": "https://media.tenor.com/Zs8NcdPk400AAAAM/sentino-sento.gif",
   "OSP Team": "https://tibiopedia.pl/images/static/monsters/knowledge_elemental.gif"
 };
 const normKey = s => String(s).replace(/\s+/g," ").trim().toLowerCase();
@@ -407,7 +407,7 @@ function teamStats(list,a,b){
   }).sort((p,q)=>(q.gain??-Infinity)-(p.gain??-Infinity));
   let tot=0, lvlSum=0, lvlCnt=0;
   items.forEach(it=>{ if(it.gain!==null){ tot+=it.gain; lvlSum+=it.y.level; lvlCnt++; } });
-  return {items, tot, lvlSum, lvlCnt};
+  return {items, tot, lvlSum, lvlCnt, avg: lvlCnt ? tot/lvlCnt : 0};
 }
 const NO_TEAMS = '<section class="card"><h2>Brak drużyn</h2><p class="note">Na tym serwerze nie ma jeszcze żadnej drużyny. Dodaj pierwszą w zakładce „Dodaj drużynę”.</p></section>';
 
@@ -421,10 +421,10 @@ function render(){
     : `Okres: ${d1===d2?fmtDay(d1):fmtDay(d1)+" – "+fmtDay(d2)}. Doby liczone od server save (${SS_HOUR}:00), dane od ${fmtTime(A.date)} do ${fmtTime(B.date)}.`;
 
   // Przegląd: ranking wszystkich drużyn wybranego serwera
-  const rank = visibleEntries(false).map(({g,list,gi})=>({g,gi,count:list.length,tot:teamStats(list,a,b).tot})).sort((p,q)=>q.tot-p.tot);
+  const rank = visibleEntries(false).map(({g,list,gi})=>({g,gi,count:list.length,avg:teamStats(list,a,b).avg})).sort((p,q)=>q.avg-p.avg);
   $("rank").innerHTML = rank.length ? rank.map((r,i)=>`<div class="team${r.g===my?" mine":""}">${icon(r.g)}<div>
     <div class="n">${i+1}. miejsce · ${r.count} graczy${r.g===my?" · Twoja":""}</div><div class="v">${r.g}</div>
-    <div class="p ${cls(r.tot)}">${fmt(r.tot)} exp</div></div></div>`).join("") : NO_TEAMS;
+    <div class="p ${cls(r.avg)}">${fmt(r.avg)} exp / gracz</div></div></div>`).join("") : NO_TEAMS;
 
   // Drużyny: tabele graczy (z filtrami Moja drużyna / Porównaj z)
   let html="";
@@ -440,7 +440,7 @@ function render(){
     }).join("");
     html+=`<section class="card${g===my?" mine":""}"><h2>${icon(g)}${g}${worldsUsed().length>1?` <span class="approx">${cfg.worldOf[g]}</span>`:""}</h2>
       <div class="scroll"><table><thead><tr><th>Gracz</th><th>Profesja</th><th>Level</th><th>Exp Gain</th></tr></thead>
-      <tbody>${rows}</tbody><tfoot><tr><td>Razem</td><td></td><td>${st.lvlCnt?Math.round(st.lvlSum/st.lvlCnt):""}</td><td class="${cls(st.tot)}">${fmt(st.tot)}</td></tr></tfoot></table></div></section>`;
+      <tbody>${rows}</tbody><tfoot><tr><td>Średnia na gracza</td><td></td><td>${st.lvlCnt?Math.round(st.lvlSum/st.lvlCnt):""}</td><td class="${cls(st.avg)}">${fmt(st.avg)}</td></tr></tfoot></table></div></section>`;
   });
   $("groups").innerHTML = html || NO_TEAMS;
 
@@ -470,8 +470,8 @@ function dayGains(entries, dayList){
     if(s0===e0) return;
     labels.push(d.slice(8)+"."+d.slice(5,7) + (i===days.length-1 ? " (w toku)" : ""));
     entries.forEach(({list},k)=>{
-      let t=0; list.forEach(n=>{ const have=snaps.slice(s0,e0+1).filter(z=>z.data[n]); if(have.length>1) t+=have[have.length-1].data[n].exp-have[0].data[n].exp; });
-      ds[k].data.push(t);
+      let t=0, c=0; list.forEach(n=>{ const have=snaps.slice(s0,e0+1).filter(z=>z.data[n]); if(have.length>1){ t+=have[have.length-1].data[n].exp-have[0].data[n].exp; c++; } });
+      ds[k].data.push(c ? Math.round(t/c) : 0);
     });
   });
   return {labels, ds};
@@ -539,7 +539,7 @@ function drawVocations(a,b){
   $("vocLegend").innerHTML = teams.map(([g,gi])=>`<span class="sw" style="background:${COLORS[gi%COLORS.length]}"></span>${g}`).join("");
 }
 
-const TEAM_SIZE = 4;
+const MIN_TEAM = 3, MAX_TEAM = 4;   // drużyny 3- lub 4-osobowe
 const normS = x => x.replace(/\s+/g," ").trim();
 let tsId = null, tsToken = null, pending = null, busy = false, formOk = false;
 
@@ -590,14 +590,14 @@ function initForm(){
       if(!/^[A-Za-z]{3,20}$/.test(world)) errs.push("Podaj nazwę serwera (same litery, np. Antica).");
       if(team.length<3 || team.length>30) errs.push("Nazwa drużyny: 3–30 znaków.");
       else if(teams.has(team.toLowerCase())) errs.push("Drużyna o takiej nazwie już istnieje.");
-      if(nicks.length!==TEAM_SIZE) errs.push(`Drużyna musi mieć dokładnie ${TEAM_SIZE} graczy (wpisano: ${nicks.length}).`);
+      if(nicks.length<MIN_TEAM || nicks.length>MAX_TEAM) errs.push(`Drużyna musi mieć ${MIN_TEAM} lub ${MAX_TEAM} graczy (wpisano: ${nicks.length}).`);
       const seen=new Set(), dup=[], used=[];
       nicks.forEach(n=>{ const k=n.toLowerCase(); if(seen.has(k)) dup.push(n); seen.add(k); if(taken.has(k)) used.push(n); });
       if(dup.length) errs.push("Powtórzone na liście: "+dup.join(", ")+".");
       if(used.length) errs.push("Już w bazie: "+used.join(", ")+".");
     }
     $("tMsg").textContent = errs.join(" ");
-    formOk = errs.length===0 && !!team && !!world && nicks.length===TEAM_SIZE;
+    formOk = errs.length===0 && !!team && !!world && nicks.length>=MIN_TEAM && nicks.length<=MAX_TEAM;
     refreshButtons();
   };
   $("tWorld").oninput = $("tName").oninput = $("tNicks").oninput = check;

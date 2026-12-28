@@ -3776,5 +3776,147 @@
    "vocation": "Exalted Monk",
    "world": "Karmeya"
   }
+ },
+ "2026-12-28T17:12:49Z": {
+  "Adoleek": {
+   "level": 806,
+   "exp": 8673971602,
+   "exact": true,
+   "vocation": "Elite Knight",
+   "world": "Kalanta"
+  },
+  "Borkha": {
+   "level": 1027,
+   "exp": 17995365052,
+   "exact": true,
+   "vocation": "Master Sorcerer",
+   "world": "Karmeya"
+  },
+  "Captain Gufi": {
+   "level": 2238,
+   "exp": 186398760772,
+   "exact": true,
+   "vocation": "Elder Druid",
+   "world": "Refugia"
+  },
+  "Esay": {
+   "level": 826,
+   "exp": 9335082072,
+   "exact": true,
+   "vocation": "Royal Paladin",
+   "world": "Kalanta"
+  },
+  "Ethela": {
+   "level": 935,
+   "exp": 13547825337,
+   "exact": true,
+   "vocation": "Elder Druid",
+   "world": "Kalanta"
+  },
+  "Fakhe": {
+   "level": 907,
+   "exp": 12377500309,
+   "exact": true,
+   "vocation": "Elite Knight",
+   "world": "Karmeya"
+  },
+  "Fastshot": {
+   "level": 2325,
+   "exp": 209128550716,
+   "exact": true,
+   "vocation": "Royal Paladin",
+   "world": "Refugia"
+  },
+  "Grasik": {
+   "level": 1078,
+   "exp": 20778902103,
+   "exact": true,
+   "vocation": "Exalted Monk",
+   "world": "Refugia"
+  },
+  "Iqor": {
+   "level": 810,
+   "exp": 8823265773,
+   "exact": true,
+   "vocation": "Elder Druid",
+   "world": "Kalanta"
+  },
+  "Iscarloot": {
+   "level": 972,
+   "exp": 15224516820,
+   "exact": true,
+   "vocation": "Master Sorcerer",
+   "world": "Kalanta"
+  },
+  "Ja co": {
+   "level": 2309,
+   "exp": 204719435284,
+   "exact": true,
+   "vocation": "Elite Knight",
+   "world": "Refugia"
+  },
+  "Jujuba Curandeiro": {
+   "level": 1014,
+   "exp": 17318443893,
+   "exact": true,
+   "vocation": "Elder Druid",
+   "world": "Karmeya"
+  },
+  "Magiczny": {
+   "level": 2410,
+   "exp": 232900702083,
+   "exact": true,
+   "vocation": "Master Sorcerer",
+   "world": "Refugia"
+  },
+  "Persona Redux": {
+   "level": 1053,
+   "exp": 19358030252,
+   "exact": true,
+   "vocation": "Elite Knight",
+   "world": "Kalanta"
+  },
+  "Pro Matku": {
+   "level": 987,
+   "exp": 15967027147,
+   "exact": true,
+   "vocation": "Elder Druid",
+   "world": "Refugia"
+  },
+  "Pszepoteszny Grzes": {
+   "level": 1014,
+   "exp": 17320658597,
+   "exact": true,
+   "vocation": "Elite Knight",
+   "world": "Refugia"
+  },
+  "Raksiq": {
+   "level": 1123,
+   "exp": 23503937522,
+   "exact": true,
+   "vocation": "Master Sorcerer",
+   "world": "Refugia"
+  },
+  "Serene Potato": {
+   "level": 924,
+   "exp": 13096625562,
+   "exact": true,
+   "vocation": "Exalted Monk",
+   "world": "Kalanta"
+  },
+  "Xareex": {
+   "level": 772,
+   "exp": 7611724920,
+   "exact": true,
+   "vocation": "Master Sorcerer",
+   "world": "Kalanta"
+  },
+  "Zorqu": {
+   "level": 956,
+   "exp": 14471942189,
+   "exact": true,
+   "vocation": "Exalted Monk",
+   "world": "Karmeya"
+  }
  }
 }

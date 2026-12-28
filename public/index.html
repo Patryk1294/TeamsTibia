@@ -86,6 +86,25 @@ nav.tabs button.on{color:#fff4d6;background:linear-gradient(#9a8346,#6a5a2c 50%,
 footer.foot{max-width:1100px;margin:32px auto 0;padding:16px 4px 0;border-top:2px solid var(--frame);color:var(--muted);font-size:12px;line-height:1.6}
 footer.foot p{margin:0 0 6px}
 footer.foot a{color:var(--gold)}
+.dp{position:relative}
+.dpbtn{min-width:260px;text-align:center}
+.dppop{position:absolute;z-index:30;top:100%;left:0;margin-top:10px;width:330px;max-width:calc(100vw - 32px);padding:12px;
+  background:#0e1626;border:2px solid var(--frame);border-radius:2px;box-shadow:inset 0 0 0 1px #000,0 8px 24px rgba(0,0,0,.6)}
+.dppop[hidden]{display:none}
+.dppresets{display:flex;gap:8px;margin-bottom:12px}
+.dppresets button{flex:1;min-width:0;padding:7px 6px;font-size:14px}
+.dpnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;color:var(--gold);text-transform:capitalize}
+.dpnav button{min-width:0;width:34px;padding:4px 0;font-size:16px}
+.dpgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:12px}
+.dpgrid .dow{font-size:11px;color:var(--muted);text-align:center;padding:4px 0}
+.dpgrid button{min-width:0;height:36px;padding:0;font-family:Verdana,Geneva,sans-serif;font-size:13px;letter-spacing:0;color:var(--ink);
+  background:transparent;border:2px solid transparent;border-radius:2px;box-shadow:none;text-shadow:none}
+.dpgrid button:hover:not(:disabled){border-color:var(--gold);background:rgba(227,199,122,.12);color:var(--ink)}
+.dpgrid button.inr{background:rgba(227,199,122,.22)}
+.dpgrid button.edge{background:var(--gold);color:#1b1405;font-weight:700;border-color:var(--gold)}
+.dpgrid button:disabled{opacity:.28;cursor:not-allowed}
+.dpapply{width:100%;min-width:0}
+.dpapply:disabled{opacity:.45;cursor:not-allowed}
 </style>
 </head>
 <body>
@@ -100,11 +119,17 @@ footer.foot a{color:var(--gold)}
   <div id="err"></div>
 
   <div class="filters" id="globalBar">
-    <div id="presetsWrap"><span class="lab">Okres</span>
-      <div class="presets" role="group" aria-label="Okres">
-        <button data-p="today">Dziś</button>
-        <button data-p="7d">7 dni</button>
-        <button data-p="30d">30 dni</button>
+    <div id="presetsWrap" class="dp"><span class="lab">Okres</span>
+      <button id="dpBtn" class="dpbtn" aria-haspopup="dialog" aria-expanded="false">Wybierz okres ▾</button>
+      <div id="dpPop" class="dppop" role="dialog" aria-label="Wybór okresu" hidden>
+        <div class="dppresets" role="group" aria-label="Szybki wybór">
+          <button data-p="today">Dziś</button>
+          <button data-p="7d">7 dni</button>
+          <button data-p="30d">30 dni</button>
+        </div>
+        <div class="dpnav"><button id="dpPrev" aria-label="Poprzedni miesiąc">‹</button><strong id="dpMonth"></strong><button id="dpNext" aria-label="Następny miesiąc">›</button></div>
+        <div class="dpgrid" id="dpGrid"></div>
+        <button id="dpApply" class="dpapply" disabled>Zastosuj</button>
       </div>
     </div>
     <div id="wfWrap" style="display:none"><span class="lab">Serwer</span><select id="wf" aria-label="Serwer"></select></div>
@@ -128,15 +153,16 @@ footer.foot a{color:var(--gold)}
     </div>
     <div id="groups"></div>
     <section class="card">
-      <h2>Exp Gain drużyn w wybranym okresie</h2>
+      <h2>Exp Gain drużyn dzień po dniu</h2>
       <div class="chartbox"><canvas id="cLine"></canvas></div>
+      <p class="note">Każdy słupek to jedna doba (server save → server save) w wybranym okresie, a nie suma narastająca. Ostatnia doba może być jeszcze w toku.</p>
     </section>
   </div>
 
   <div class="view" id="v-profesje">
     <section class="card" id="vocCard">
       <h2>Porównanie profesji</h2>
-      <p class="note">Wszyscy gracze ze wszystkich drużyn wybranego serwera w okresie ustawionym przyciskami Dziś / 7 dni / 30 dni. Kliknij profesję w podsumowaniu, żeby zobaczyć ranking graczy.</p>
+      <p class="note">Wszyscy gracze ze wszystkich drużyn wybranego serwera w wybranym okresie. Kliknij profesję w podsumowaniu, żeby zobaczyć ranking graczy.</p>
       <div class="scroll"><table id="vocSum"></table></div>
       <div class="vbar"><div><span class="lab" style="display:block;font-size:12px;font-weight:700;color:var(--gold);margin-bottom:5px">Profesja</span><select id="vocSel" class="sel" aria-label="Profesja"></select></div></div>
       <div class="chartbox" id="vocBox"><canvas id="cVoc"></canvas></div>
@@ -199,7 +225,7 @@ const dayFmt = new Intl.DateTimeFormat("sv-SE",{timeZone:TZ});
 const dayOf = d => dayFmt.format(new Date(d.getTime() - SS_HOUR*3600e3));
 const shiftDay = (day,n) => { const t=new Date(day+"T00:00:00Z"); t.setUTCDate(t.getUTCDate()+n); return t.toISOString().slice(0,10); };
 
-let cfg, snaps = [], days = [], firstIdx = {}, charts = {}, cur = "today";
+let cfg, snaps = [], days = [], firstIdx = {}, charts = {}, sel = {p:"today"};
 let my = "", cmp = new Set(), wf = "";
 let allWorlds = [];
 async function fetchWorlds(){
@@ -279,17 +305,69 @@ async function load(){
   if(snaps.length<1) throw new Error("Brak snapshotów z godziną w history.json.");
   snaps.forEach((s,i)=>{ if(!(s.day in firstIdx)){ firstIdx[s.day]=i; days.push(s.day); } });
   allWorlds = await fetchWorlds();
-  document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{ cur=b.dataset.p; render(); });
+  initPicker();
   initFilters();
   render();
   initForm();
 }
 
+const fmtDay = d => `${d.slice(8)}.${d.slice(5,7)}.${d.slice(0,4)}`;
+// zakres dób (YYYY-MM-DD, doba tibijska) wybrany presetem albo kalendarzem
+function dayRange(){
+  const last = days[days.length-1];
+  if(sel.d1) return [sel.d1, sel.d2];
+  const n = sel.p==="today"?1:sel.p==="7d"?7:30;
+  return [shiftDay(last,-(n-1)), last];
+}
+// indeksy snapshotów: początek pierwszej doby i początek doby po ostatniej (albo ostatni snapshot)
 function range(){
-  const n = cur==="today"?1:cur==="7d"?7:30;
-  const target = shiftDay(snaps[snaps.length-1].day, -(n-1));
-  let a = snaps.findIndex(s=>s.day>=target);
-  return [Math.max(a,0), snaps.length-1];
+  const [d1,d2] = dayRange();
+  let a = snaps.findIndex(s=>s.day>=d1); if(a<0) a = snaps.length-1;
+  const nxt = snaps.findIndex(s=>s.day>d2);
+  let b = nxt>=0 ? nxt : snaps.length-1;
+  if(b<a) b = a;
+  return [a,b];
+}
+
+// ----- wybór okresu (kalendarz)
+let pend = {d1:null,d2:null}, viewY = 0, viewM = 0;
+const DOW = ["PN","WT","ŚR","CZ","PT","SB","ND"];
+function openPicker(){
+  if(!days.length) return;
+  const [d1,d2] = dayRange(); pend = {d1,d2};
+  viewY = +d2.slice(0,4); viewM = +d2.slice(5,7)-1;
+  drawCal(); $("dpPop").hidden = false; $("dpBtn").setAttribute("aria-expanded","true");
+}
+function closePicker(){ $("dpPop").hidden = true; $("dpBtn").setAttribute("aria-expanded","false"); }
+function drawCal(){
+  const first = new Date(Date.UTC(viewY,viewM,1)), dim = new Date(Date.UTC(viewY,viewM+1,0)).getUTCDate();
+  const off = (first.getUTCDay()+6)%7, lo = days[0], hi = days[days.length-1];
+  $("dpMonth").textContent = first.toLocaleDateString("pl-PL",{month:"long",year:"numeric",timeZone:"UTC"});
+  let h = DOW.map(x=>`<span class="dow">${x}</span>`).join("") + "<span></span>".repeat(off);
+  for(let d=1; d<=dim; d++){
+    const key = `${viewY}-${String(viewM+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+    const edge = key===pend.d1 || key===pend.d2;
+    const inr = pend.d1 && pend.d2 && key>pend.d1 && key<pend.d2;
+    h += `<button class="${edge?"edge":inr?"inr":""}" data-d="${key}" ${key<lo||key>hi?"disabled":""}>${d}</button>`;
+  }
+  $("dpGrid").innerHTML = h;
+  $("dpGrid").querySelectorAll("button").forEach(b=>b.onclick=()=>{
+    const k = b.dataset.d;
+    if(!pend.d1 || pend.d2){ pend = {d1:k,d2:null}; }
+    else if(k<pend.d1){ pend = {d1:k,d2:pend.d1}; }
+    else { pend.d2 = k; }
+    drawCal();
+  });
+  $("dpApply").disabled = !pend.d1;
+}
+function initPicker(){
+  $("dpBtn").onclick = () => $("dpPop").hidden ? openPicker() : closePicker();
+  document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{ sel = {p:b.dataset.p}; closePicker(); render(); });
+  $("dpPrev").onclick = () => { viewM--; if(viewM<0){ viewM=11; viewY--; } drawCal(); };
+  $("dpNext").onclick = () => { viewM++; if(viewM>11){ viewM=0; viewY++; } drawCal(); };
+  $("dpApply").onclick = () => { if(!pend.d1) return; sel = {d1:pend.d1, d2:pend.d2||pend.d1}; closePicker(); render(); };
+  document.addEventListener("mousedown", e=>{ if(!$("presetsWrap").contains(e.target)) closePicker(); });
+  document.addEventListener("keydown", e=>{ if(e.key==="Escape") closePicker(); });
 }
 
 function teamStats(list,a,b){
@@ -305,11 +383,13 @@ function teamStats(list,a,b){
 const NO_TEAMS = '<section class="card"><h2>Brak drużyn</h2><p class="note">Na tym serwerze nie ma jeszcze żadnej drużyny. Dodaj pierwszą w zakładce „Dodaj drużynę”.</p></section>';
 
 function render(){
-  document.querySelectorAll("[data-p]").forEach(b=>b.classList.toggle("on", b.dataset.p===cur));
+  const [d1,d2] = dayRange();
+  document.querySelectorAll("[data-p]").forEach(b=>b.classList.toggle("on", !sel.d1 && b.dataset.p===sel.p));
+  $("dpBtn").textContent = (d1===d2 ? fmtDay(d1) : `${fmtDay(d1)} – ${fmtDay(d2)}`) + " ▾";
   const [a,b] = range(), A=snaps[a], B=snaps[b];
   $("meta").textContent = a===b
     ? `Na razie jeden snapshot w tym okresie (${fmtTime(A.date)}). Przyrost pojawi się po kolejnym zbiórce.`
-    : `Okres: ${fmtTime(A.date)} → ${fmtTime(B.date)}. Doba liczona od server save (${SS_HOUR}:00).`;
+    : `Okres: ${d1===d2?fmtDay(d1):fmtDay(d1)+" – "+fmtDay(d2)}. Doby liczone od server save (${SS_HOUR}:00), dane od ${fmtTime(A.date)} do ${fmtTime(B.date)}.`;
 
   // Przegląd: ranking wszystkich drużyn wybranego serwera
   const rank = visibleEntries(false).map(({g,list,gi})=>({g,gi,count:list.length,tot:teamStats(list,a,b).tot})).sort((p,q)=>q.tot-p.tot);
@@ -351,40 +431,34 @@ function baseOpts(c){
             y:{ticks:{color:c.muted,callback:v=>v.toLocaleString("pl-PL")},grid:{color:c.line}}}};
 }
 
-function drawDaily(){
-  const shown = days.slice(-30);
-  const vis=visibleEntries(false), labels=[], ds = vis.map(t=>({label:t.g,backgroundColor:COLORS[t.gi%COLORS.length],data:[]}));
-  shown.forEach(d=>{
-    const i = days.indexOf(d);
-    const s = firstIdx[d];
-    const e = i<days.length-1 ? firstIdx[days[i+1]] : snaps.length-1;
-    if(s===e) return;
-    labels.push(d + (i===days.length-1 ? " (w toku)" : ""));
-    vis.forEach(({list},k)=>{
-      let t=0; list.forEach(n=>{ const have=snaps.slice(s,e+1).filter(z=>z.data[n]); if(have.length>1) t+=have[have.length-1].data[n].exp-have[0].data[n].exp; });
+// Exp Gain każdej drużyny za pojedynczą dobę (server save → server save), nie narastająco
+function dayGains(entries, dayList){
+  const labels=[], ds = entries.map(t=>({label:t.g,backgroundColor:COLORS[t.gi%COLORS.length],data:[]}));
+  dayList.forEach(d=>{
+    const i = days.indexOf(d); if(i<0) return;
+    const s0 = firstIdx[d];
+    const e0 = i<days.length-1 ? firstIdx[days[i+1]] : snaps.length-1;
+    if(s0===e0) return;
+    labels.push(d.slice(8)+"."+d.slice(5,7) + (i===days.length-1 ? " (w toku)" : ""));
+    entries.forEach(({list},k)=>{
+      let t=0; list.forEach(n=>{ const have=snaps.slice(s0,e0+1).filter(z=>z.data[n]); if(have.length>1) t+=have[have.length-1].data[n].exp-have[0].data[n].exp; });
       ds[k].data.push(t);
     });
   });
+  return {labels, ds};
+}
+
+function drawDaily(){
+  const {labels,ds} = dayGains(visibleEntries(false), days.slice(-30));
   if(charts.daily) charts.daily.destroy();
   charts.daily=new Chart($("cDaily"),{type:"bar",data:{labels,datasets:ds},options:baseOpts(themeColors())});
 }
 
-function drawLine(a,b){
-  const pts = snaps.slice(a,b+1);
-  // Exp Gain drużyny narastająco: suma przyrostów jej graczy od ich pierwszego snapshotu w okresie.
-  // Gdy gracza brakuje w snapshocie, zostaje jego ostatnia znana wartość (bez sztucznych spadków).
-  const ds = visibleEntries(true).map(({g,list,gi})=>{
-    const first = {}, last = {};
-    list.forEach(n=>{ last[n]=0; const f=pts.find(z=>z.data[n]); if(f) first[n]=f.data[n].exp; });
-    const data = pts.map(z=>{
-      let sum=0;
-      list.forEach(n=>{ if(z.data[n] && n in first) last[n]=z.data[n].exp-first[n]; sum+=last[n]; });
-      return sum;
-    });
-    return {label:g, borderColor:COLORS[gi%COLORS.length], backgroundColor:"transparent", tension:.2, pointRadius:3, borderWidth:3, data};
-  });
+function drawLine(){
+  const [d1,d2] = dayRange();
+  const {labels,ds} = dayGains(visibleEntries(true), days.filter(d=>d>=d1 && d<=d2));
   if(charts.line) charts.line.destroy();
-  charts.line=new Chart($("cLine"),{type:"line",data:{labels:pts.map(s=>fmtTime(s.date)),datasets:ds},options:baseOpts(themeColors())});
+  charts.line=new Chart($("cLine"),{type:"bar",data:{labels,datasets:ds},options:baseOpts(themeColors())});
 }
 
 let vocSel = "";

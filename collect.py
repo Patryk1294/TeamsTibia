@@ -2,7 +2,7 @@ import json, time, requests
 from datetime import datetime, timezone
 from pathlib import Path
 
-API = "https://api.tibiadata.com/v4"        # highscores
+API = "https://api.tibiadata.com/v5"        # highscores
 CHAR_API = "https://api.tibiadata.com/v5"   # dane pojedynczych postaci
 S = requests.Session()
 S.headers["User-Agent"] = "TeamsTibia-bot (https://github.com/Patryk1294/TeamsTibia)"

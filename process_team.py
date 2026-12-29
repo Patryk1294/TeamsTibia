@@ -4,7 +4,8 @@ import json, os, re, subprocess, sys, time
 from pathlib import Path
 import requests
 
-API = "https://api.tibiadata.com/v4"
+API = "https://api.tibiadata.com/v4"        # highscores
+CHAR_API = "https://api.tibiadata.com/v5"   # dane pojedynczych postaci
 MIN_TEAM_SIZE, MAX_TEAM_SIZE = 3, 4   # drużyny 3- lub 4-osobowe
 MAX_TOTAL_PLAYERS = 100
 WORLD_RE = re.compile(r"^[A-Za-z]{3,20}$")
@@ -45,9 +46,10 @@ def check_character(name):
     last = "brak odpowiedzi"
     for attempt in range(4):
         try:
-            r = requests.get(f"{API}/character/{requests.utils.quote(name)}", headers=HEADERS, timeout=30)
+            r = requests.get(f"{CHAR_API}/character/{requests.utils.quote(name)}", headers=HEADERS, timeout=30)
             if r.status_code == 200:
-                c = r.json()["character"]["character"]
+                j = r.json()["character"]
+                c = j["character"] if "character" in j else j
                 break
             last = f"HTTP {r.status_code}"
             print(name, last, r.text[:300])
@@ -86,6 +88,9 @@ def lookup_highscores(name, world):
         _hs_cache[key] = found
     real = _hs_cache[key].get(name.lower())
     return (real, world.capitalize()) if real else None
+
+
+TRUSTED = os.environ.get("TRUSTED") == "1"   # zgłoszenie zatwierdzone ręcznie przez administratora (etykieta approved)
 
 
 def main():
@@ -133,7 +138,11 @@ def main():
 
     final = []
     team_world = None
-    if not errors:
+    if not errors and TRUSTED:
+        # administrator sprawdził postacie ręcznie na tibia.com: pomijamy zapytania do API
+        final = list(players)
+        team_world = world_req.capitalize()
+    elif not errors:
         for p in players:
             real, cworld, why = check_character(p)
             if why and "HTTP 5" in why:

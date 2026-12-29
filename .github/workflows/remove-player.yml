@@ -1,0 +1,26 @@
+name: remove-player
+on:
+  issues:
+    types: [opened]
+permissions:
+  contents: write
+  issues: write
+concurrency:
+  group: add-team
+  cancel-in-progress: false
+jobs:
+  remove:
+    # tylko zgłoszenia założone przez właściciela repo (czyli przez Workera po sprawdzeniu kodu w komentarzu postaci)
+    if: startsWith(github.event.issue.title, '[REMOVE]') && github.event.issue.user.login == github.repository_owner
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python process_remove.py
+        env:
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          GH_TOKEN: ${{ github.token }}

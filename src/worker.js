@@ -38,6 +38,8 @@ const MSG = {
     charFail: (p, why) => `${p}: nie udało się sprawdzić postaci (${why}). Spróbuj ponownie za chwilę.`,
     notFound: p => `${p}: nie znaleziono takiej postaci w Tibii.`,
     wrongWorld: (n, w, want) => `${n}: gra na serwerze ${w}, a drużyna ma być z serwera ${want}.`,
+    notInTeam: p => `${p}: nie ma w żadnej drużynie.`,
+    tempDown: "Dane postaci z Tibii są chwilowo niedostępne. Spróbuj ponownie za jakiś czas.",
     expired: "Kod wygasł albo jest niepoprawny. Wygeneruj nowy.",
     noCode: "Nie znaleziono kodu w komentarzu żadnej z postaci. Zapisz komentarz na tibia.com, odczekaj kilka minut (dane w TibiaData odświeżają się z opóźnieniem) i spróbuj ponownie.",
   },
@@ -54,6 +56,8 @@ const MSG = {
     charFail: (p, why) => `${p}: could not check the character (${why}). Please try again in a moment.`,
     notFound: p => `${p}: no such character found in Tibia.`,
     wrongWorld: (n, w, want) => `${n}: plays on server ${w}, but the team must be from server ${want}.`,
+    notInTeam: p => `${p}: is not in any team.`,
+    tempDown: "Tibia character data is temporarily unavailable. Please try again later.",
     expired: "The code has expired or is invalid. Generate a new one.",
     noCode: "The code was not found in the comment of any character. Save the comment on tibia.com, wait a few minutes (TibiaData refreshes with a delay) and try again.",
   },
@@ -71,12 +75,13 @@ export default {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/api/")) return new Response("Not found", { status: 404 });
     if (request.method !== "POST") return json({ errors: ["Niedozwolona metoda."] }, 405);
-    if (url.pathname !== "/api/challenge" && url.pathname !== "/api/verify") return json({ errors: ["Nie znaleziono."] }, 404);
+    const ROUTES = { "/api/challenge": challenge, "/api/verify": verify, "/api/reclaim/challenge": reclaimChallenge, "/api/reclaim/verify": reclaimVerify };
+    if (!ROUTES[url.pathname]) return json({ errors: ["Nie znaleziono."] }, 404);
     if ((+request.headers.get("content-length") || 0) > 4096) return json({ errors: ["Zbyt duże zapytanie."] }, 413);
     let body;
     try { body = await request.json(); } catch { return json({ errors: ["Niepoprawne dane."] }, 400); }
     try {
-      return url.pathname === "/api/challenge" ? await challenge(body, env, request) : await verify(body, env, request);
+      return await ROUTES[url.pathname](body, env, request);
     } catch (e) {
       console.error("worker error:", e && e.message);
       return json({ errors: [pickMsg(body).server] }, 500);
@@ -224,7 +229,7 @@ async function checkCharacters(players, world, m, env) {
 }
 
 // ---------- kod weryfikacyjny (bezstanowy, HMAC) ----------
-async function makeCode(secret, world, team, players, t) {
+async function makeCode(secret, world, team, players, t, prefix = "PA-") {
   if (!secret) throw new Error("brak CODE_SECRET");
   const payload = [world.toLowerCase(), team.toLowerCase(), ...players.map(p => p.toLowerCase()).sort(), t].join("|");
   const key = await crypto.subtle.importKey("raw", enc(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
@@ -232,7 +237,7 @@ async function makeCode(secret, world, team, players, t) {
   const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // 32 znaki bez mylących (0/O, 1/I)
   let out = "";
   for (let i = 0; i < 8; i++) out += A[sig[i] % A.length];
-  return "PA-" + out;
+  return prefix + out;
 }
 
 // ---------- Turnstile ----------
@@ -304,4 +309,51 @@ async function createIssue(env, title, body) {
     body: JSON.stringify({ title, body }),
   });
   if (!r.ok) throw new Error("issue " + r.status);
+}
+
+// ---------- odzyskiwanie nicku (usunięcie własnej postaci z drużyny) ----------
+function findInConfig(cfg, nick) {
+  for (const [team, v] of Object.entries(cfg.groups || {})) {
+    const list = Array.isArray(v) ? v : v.players || [];
+    const hit = list.find(n => n.toLowerCase() === nick.toLowerCase());
+    if (hit) return { team, nick: hit, world: Array.isArray(v) ? cfg.world : v.world || cfg.world };
+  }
+  return null;
+}
+
+async function reclaimChallenge(b, env, request) {
+  const m = pickMsg(b);
+  if (!(await turnstileOk(b.turnstileToken, env, request))) return json({ errors: [m.bot] }, 403);
+  const nick = norm(b.nick);
+  if (!NICK_RE.test(nick)) return json({ errors: [m.badNick(nick)] }, 400);
+  const f = findInConfig(await loadConfig(env), nick);
+  if (!f) return json({ errors: [m.notInTeam(nick)] }, 404);
+  const t = Date.now();
+  const code = await makeCode(env.CODE_SECRET, "reclaim", f.team, [f.nick], t, "RN-");
+  return json({ code, t, expiresAt: t + CODE_TTL_MS, nick: f.nick, team: f.team, world: f.world });
+}
+
+async function reclaimVerify(b, env, request) {
+  const m = pickMsg(b);
+  if (!(await turnstileOk(b.turnstileToken, env, request))) return json({ errors: [m.bot] }, 403);
+  const nick = norm(b.nick);
+  if (!NICK_RE.test(nick)) return json({ errors: [m.badNick(nick)] }, 400);
+  const t = Number(b.t), now = Date.now();
+  if (!Number.isFinite(t) || t > now + 60e3 || now - t > CODE_TTL_MS) return json({ errors: [m.expired] }, 400);
+
+  const f = findInConfig(await loadConfig(env), nick);
+  if (!f) return json({ errors: [m.notInTeam(nick)] }, 404);
+  const code = await makeCode(env.CODE_SECRET, "reclaim", f.team, [f.nick], t, "RN-");
+
+  // kod musi być w komentarzu właśnie tej postaci (dowód, że to jej właściciel)
+  const c = await lookupCharacter(f.nick, env);
+  if (c.error) return c.transient ? json({ errors: [m.tempDown] }, 503) : json({ errors: [m.charFail(f.nick, c.error)] }, 422);
+  if (!c.name) return json({ errors: [m.notFound(f.nick)] }, 422);
+  if (c.name.toLowerCase() !== f.nick.toLowerCase() || !(c.comment || "").replace(/\s+/g, "").toUpperCase().includes(code))
+    return json({ errors: [m.noCode] }, 422);
+
+  await createIssue(env, "[REMOVE] " + f.nick,
+    "Usunięcie nicku z drużyny, zweryfikowane kodem w komentarzu postaci.\n\n```json\n" +
+    JSON.stringify({ nick: f.nick, team: f.team, world: f.world }) + "\n```");
+  return json({ ok: true, nick: f.nick, team: f.team });
 }

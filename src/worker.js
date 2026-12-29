@@ -6,10 +6,17 @@
 
 const REPO = "Patryk1294/TeamsTibia";
 const BRANCH = "main";
-const TIBIA_API = "https://api.tibiadata.com/v4";
+const TIBIA_API = "https://api.tibiadata.com/v5";   // endpoint postaci TibiaData (wersja 5)
 const UA = "PartyAnalyzer-worker (https://github.com/" + REPO + ")";
 const MIN_TEAM = 3, MAX_TEAM = 4;   // drużyny 3- lub 4-osobowe
 const CODE_TTL_MS = 24 * 3600e3;
+// Skąd pobierać dane postaci:
+//   "tibiadata" – tylko TibiaData v5 (domyślnie)
+//   "auto"      – najpierw TibiaData v5, a gdy się nie uda, odczyt strony tibia.com
+//   "tibia.com" – tylko tibia.com
+// Można nadpisać zmienną CHARACTER_SOURCE w ustawieniach Workera.
+const CHARACTER_SOURCE = "tibiadata";
+const TIBIA_COM = "https://www.tibia.com/community/?name=";
 
 const LETTERS = "A-Za-zÀ-ÖØ-öø-ÿ";
 const NICK_RE = new RegExp(`^[${LETTERS}][${LETTERS}' -]{1,28}$`);
@@ -128,36 +135,92 @@ function duplicateErrors(cfg, inp, m) {
 }
 
 // ---------- Tibia ----------
-async function fetchCharacter(name) {
-  let last = "brak odpowiedzi";
-  for (let i = 0; i < 3; i++) {
+// odpowiedź v4 ma postać pod character.character, v5 może mieć inny układ: szukamy obu
+function pickChar(j) {
+  const c = (j && j.character && j.character.character) || (j && j.character);
+  return c && typeof c === "object" && typeof c.name === "string" ? c : null;
+}
+async function fetchCharacterTibiaData(name, attempts = 4) {
+  // spacje w nicku: raz kodowane jako %20, raz jako + (TibiaData akceptuje oba, ale zdarza się, że jeden z nich zawodzi)
+  const encs = [encodeURIComponent(name), name.split(" ").map(encodeURIComponent).join("+")];
+  let last = "brak odpowiedzi", transient = true;
+  for (let i = 0; i < attempts; i++) {
     try {
-      const r = await fetch(`${TIBIA_API}/character/${encodeURIComponent(name)}`, { headers: { "User-Agent": UA } });
+      const r = await fetch(`${TIBIA_API}/character/${encs[i % 2]}`, { headers: { "User-Agent": UA } });
       if (r.ok) {
-        const c = (await r.json()).character.character;
-        return { name: c.name || "", world: c.world || "", comment: c.comment || "" };
+        const c = pickChar(await r.json());
+        if (c) return { name: c.name || "", world: c.world || "", comment: c.comment || "" };
+        last = "nieoczekiwany format odpowiedzi API"; transient = true; break;   // nie traktujemy tego jak "brak postaci"
       }
       // TYMCZASOWA DIAGNOSTYKA: dopisuje początek odpowiedzi API do komunikatu błędu (usuń, gdy problem zniknie)
       const snippet = (await r.text()).replace(/\s+/g, " ").slice(0, 160);
       last = `HTTP ${r.status}${snippet ? ": " + snippet : ""}`;
-    } catch { last = "błąd połączenia"; }
-    await sleep(1500 * (i + 1));
+      transient = r.status >= 500;
+      if (!transient) break;
+    } catch { last = "błąd połączenia"; transient = true; }
+    if (i < attempts - 1) await sleep(1500 * (i + 1));
   }
-  return { error: last };
+  return { error: "TibiaData " + last, transient };
 }
 
-async function checkCharacters(players, world, m) {
-  const chars = await Promise.all(players.map(fetchCharacter));
+// ---------- tibia.com (odczyt strony postaci, tylko tekst, bez omijania zabezpieczeń) ----------
+function htmlToText(html) {
+  return html
+    .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;|&#160;|\u00a0/g, " ")
+    .replace(/&#0*39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ");
+}
+// Zwraca {name,world,comment} (name === "" gdy postać nie istnieje) albo null, gdy strony nie da się odczytać
+function parseTibiaCom(html) {
+  const text = htmlToText(html);
+  if (/Could not find character/i.test(text)) return { name: "", world: "", comment: "" };
+  if (!/Character Information/i.test(text)) return null;
+  const pick = re => { const m = text.match(re); return m ? m[1].trim() : ""; };
+  const name = pick(/\bName: (.+?) (?:Former Names:|Title:|Sex:|Vocation:)/);
+  const world = pick(/(?<!Former )\bWorld: ([A-Za-z]+)/);
+  const comment = pick(/\bComment: (.+?)(?: Account Status:| Account Information| Achievement Points:| Character Deaths| Deaths|$)/);
+  if (!name || !world) return null;
+  return { name, world, comment };
+}
+async function fetchCharacterDirect(name) {
+  try {
+    const r = await fetch(TIBIA_COM + encodeURIComponent(name).replace(/%20/g, "+"), { headers: { "User-Agent": UA, Accept: "text/html" } });
+    const body = await r.text();
+    if (!r.ok || /Just a moment|cf-chl|Attention Required/i.test(body.slice(0, 4000)))
+      return { error: `tibia.com HTTP ${r.status}${/Just a moment|cf-chl/i.test(body.slice(0, 4000)) ? " (ochrona przed botami)" : ""}`, transient: true };
+    const c = parseTibiaCom(body);
+    if (!c) return { error: "tibia.com: nie udało się odczytać strony postaci", transient: true };
+    return c;
+  } catch { return { error: "tibia.com: błąd połączenia", transient: true }; }
+}
+
+async function lookupCharacter(name, env) {
+  const mode = String((env && env.CHARACTER_SOURCE) || CHARACTER_SOURCE).toLowerCase();
+  if (mode === "tibia.com") return fetchCharacterDirect(name);
+  const api = await fetchCharacterTibiaData(name, mode === "auto" ? 2 : 4);
+  if (!api.error || mode !== "auto") return api;
+  // "auto": gdy TibiaData zawiodło, próbujemy odczytać stronę tibia.com
+  const direct = await fetchCharacterDirect(name);
+  return direct.error ? { error: api.error + " | " + direct.error, transient: api.transient && direct.transient } : direct;
+}
+
+async function checkCharacters(players, world, m, env) {
+  const chars = [];
+  for (const p of players) { chars.push(await lookupCharacter(p, env)); await sleep(300); }
   const errors = [], names = [];
-  let realWorld = world;
+  let realWorld = world, unavailable = false;
   chars.forEach((c, i) => {
     const p = players[i];
-    if (c.error) errors.push(m.charFail(p, c.error));
+    if (c.error && c.transient) { unavailable = true; names.push(p); }   // API Tibii niedostępne: nie da się sprawdzić
+    else if (c.error) errors.push(m.charFail(p, c.error));
     else if (!c.name) errors.push(m.notFound(p));
     else if (c.world.toLowerCase() !== world.toLowerCase()) errors.push(m.wrongWorld(c.name, c.world, world));
     else { names.push(c.name); realWorld = c.world; }
   });
-  return { errors, chars, names, world: realWorld };
+  return { errors, chars, names, world: realWorld, unavailable };
 }
 
 // ---------- kod weryfikacyjny (bezstanowy, HMAC) ----------
@@ -193,11 +256,11 @@ async function challenge(b, env, request) {
   if (inp.errors.length) return json({ errors: inp.errors }, 400);
   const dup = duplicateErrors(await loadConfig(env), inp, m);
   if (dup.length) return json({ errors: dup }, 409);
-  const ch = await checkCharacters(inp.players, inp.world, m);
+  const ch = await checkCharacters(inp.players, inp.world, m, env);
   if (ch.errors.length) return json({ errors: ch.errors }, 422);
   const t = Date.now();
   const code = await makeCode(env.CODE_SECRET, ch.world, inp.team, ch.names, t);
-  return json({ code, t, expiresAt: t + CODE_TTL_MS, world: ch.world, players: ch.names });
+  return json({ code, t, expiresAt: t + CODE_TTL_MS, world: ch.world, players: ch.names, unverified: ch.unavailable });
 }
 
 async function verify(b, env, request) {
@@ -214,21 +277,31 @@ async function verify(b, env, request) {
   if (dup.length) return json({ errors: dup }, 409);
 
   // 2. czy postacie istnieją na tym serwerze i czy którakolwiek ma kod w komentarzu
-  const ch = await checkCharacters(inp.players, inp.world, m);
+  const ch = await checkCharacters(inp.players, inp.world, m, env);
   if (ch.errors.length) return json({ errors: ch.errors }, 422);
   const code = await makeCode(env.CODE_SECRET, inp.world, inp.team, inp.players, t);
-  const found = ch.chars.some(c => c.comment.replace(/\s+/g, "").toUpperCase().includes(code));
-  if (!found)
-    return json({ errors: [m.noCode] }, 422);
+  const found = ch.chars.some(c => (c.comment || "").replace(/\s+/g, "").toUpperCase().includes(code));
+  const data = JSON.stringify({ team: inp.team, world: ch.world, players: ch.names });
+  if (!found) {
+    if (!ch.unavailable) return json({ errors: [m.noCode] }, 422);
+    // API postaci Tibii niedostępne: komentarza nie da się sprawdzić automatycznie -> ręczna weryfikacja przez administratora
+    await createIssue(env, "[REVIEW] " + inp.team,
+      "Zgłoszenie do ręcznej weryfikacji (API postaci Tibii było niedostępne).\n\n" +
+      `Sprawdź na tibia.com, czy w komentarzu którejś z postaci jest kod: **${code}**\n` +
+      "Jeśli jest, dodaj etykietę `approved`, a drużyna zostanie dodana. Jeśli nie, zamknij zgłoszenie.\n\n```json\n" + data + "\n```");
+    return json({ ok: true, pending: true, team: inp.team, world: ch.world });
+  }
 
   // 3. zgłoszenie [TEAM] (przetwarza je akcja add-team w GitHub Actions)
-  const issueBody = "Zgłoszenie drużyny zweryfikowane kodem w komentarzu postaci.\n\n```json\n" +
-    JSON.stringify({ team: inp.team, world: ch.world, players: ch.names }) + "\n```";
+  await createIssue(env, "[TEAM] " + inp.team, "Zgłoszenie drużyny zweryfikowane kodem w komentarzu postaci.\n\n```json\n" + data + "\n```");
+  return json({ ok: true, team: inp.team, world: ch.world });
+}
+
+async function createIssue(env, title, body) {
   const r = await fetch(`https://api.github.com/repos/${REPO}/issues`, {
     method: "POST",
     headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: "application/vnd.github+json", "User-Agent": UA, "X-GitHub-Api-Version": "2022-11-28", "content-type": "application/json" },
-    body: JSON.stringify({ title: "[TEAM] " + inp.team, body: issueBody }),
+    body: JSON.stringify({ title, body }),
   });
   if (!r.ok) throw new Error("issue " + r.status);
-  return json({ ok: true, team: inp.team, world: ch.world });
 }

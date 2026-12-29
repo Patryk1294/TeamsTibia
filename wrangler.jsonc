@@ -2,5 +2,6 @@
   "name": "partyanalyzer",
   "main": "src/worker.js",
   "compatibility_date": "2025-06-01",
-  "assets": { "directory": "./public" }
+  "assets": { "directory": "./public" },
+  "triggers": { "crons": ["20,50 * * * *", "1 8,9 * * *"] }
 }

@@ -2,7 +2,8 @@ import json, time, requests
 from datetime import datetime, timezone
 from pathlib import Path
 
-API = "https://api.tibiadata.com/v4"
+API = "https://api.tibiadata.com/v4"        # highscores
+CHAR_API = "https://api.tibiadata.com/v5"   # dane pojedynczych postaci
 S = requests.Session()
 S.headers["User-Agent"] = "TeamsTibia-bot (https://github.com/Patryk1294/TeamsTibia)"
 PAGES = 10   # ile stron highscores pobierać na każdym świecie (1 strona = 50 graczy)
@@ -47,8 +48,8 @@ for name in sorted(player_world):
         exact = True
     else:
         try:
-            r = S.get(f"{API}/character/{name}", timeout=30).json()
-            c = r["character"]["character"]
+            r = S.get(f"{CHAR_API}/character/{name}", timeout=30).json()
+            c = r["character"]["character"] if "character" in r["character"] else r["character"]
             level, vocation = c["level"], c.get("vocation")
             exp, exact = exp_for_level(level), False
         except Exception as ex:

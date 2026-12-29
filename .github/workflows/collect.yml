@@ -1,10 +1,19 @@
 name: collect
 on:
   schedule:
-    - cron: 45 */3 * * *
+    # zapasowy harmonogram GitHuba (główny jest w Cloudflare i uruchamia ten workflow przez workflow_dispatch)
+    - cron: 23 */3 * * *
   workflow_dispatch:
+    inputs:
+      force:
+        description: "Zapisz snapshot nawet jeśli poprzedni jest świeży (< 20 min)"
+        type: boolean
+        default: false
 permissions:
   contents: write
+concurrency:
+  group: collect
+  cancel-in-progress: false
 jobs:
   run:
     runs-on: ubuntu-latest
@@ -15,10 +24,12 @@ jobs:
           python-version: "3.12"
       - run: pip install requests
       - run: python collect.py
+        env:
+          FORCE: ${{ inputs.force }}
       - run: |
           git config user.name "bot"
           git config user.email "bot@users.noreply.github.com"
           git add data/history.json
           git commit -m "snapshot" || echo "no changes"
+          git pull --rebase
           git push
-           

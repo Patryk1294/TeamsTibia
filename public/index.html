@@ -119,6 +119,8 @@ footer.foot a{color:var(--gold)}
 .topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .lang{display:flex;gap:6px;margin-top:8px}
 .lang button{min-width:0;padding:6px 12px;font-size:14px}
+#rMsg{min-height:1.4em;font-size:13px}
+#rMsg.ok{color:var(--pos)} #rMsg.err{color:var(--neg)}
 </style>
 </head>
 <body>
@@ -132,6 +134,7 @@ footer.foot a{color:var(--gold)}
     <button data-tab="druzyny" data-i18n="tab_teams">Drużyny</button>
     <button data-tab="profesje" data-i18n="tab_voc">Profesje</button>
     <button data-tab="dodaj" data-i18n="tab_add">Dodaj drużynę</button>
+    <button data-tab="odzyskaj" data-i18n="tab_reclaim">Odzyskaj nick</button>
   </nav>
   <div id="err"></div>
 
@@ -223,6 +226,34 @@ footer.foot a{color:var(--gold)}
         <button id="tSend" disabled data-i18n="btn_gen">Generuj kod</button>
         <button id="tVerify" hidden disabled data-i18n="btn_verify">Zweryfikuj i dodaj drużynę</button>
         <button id="tReset" hidden data-i18n="btn_reset">Zacznij od nowa</button>
+      </div>
+    </section>
+  </div>
+  <div class="view" id="v-odzyskaj">
+    <section class="card form" id="reclaim">
+      <h2 data-i18n="h_reclaim">Odzyskaj swój nick</h2>
+      <p class="note" data-i18n="reclaim_info"></p>
+      <div id="rStepForm">
+        <label><span data-i18n="lab_rnick">Nick postaci</span><input id="rNick" maxlength="30" autocomplete="off"></label>
+      </div>
+      <div id="rStepCode" hidden>
+        <p style="margin:0" id="rWho"></p>
+        <p class="note" style="margin-bottom:0" data-i18n="code_lead"></p>
+        <div class="codebox" id="rCode"></div>
+        <ol class="steps">
+          <li data-i18n="s1">Zaloguj się na tibia.com.</li>
+          <li><span data-i18n="r_s2a"></span> <strong id="rNickShow"></strong> <span data-i18n="r_s2b"></span></li>
+          <li data-i18n="s3">Wklej tam kod i zapisz zmiany.</li>
+          <li data-i18n="r_s4"></li>
+          <li data-i18n="r_s5"></li>
+        </ol>
+      </div>
+      <div id="tsBox2" style="margin:6px 0 12px;min-height:65px"></div>
+      <p id="rMsg" role="status"></p>
+      <div class="row">
+        <button id="rSend" disabled data-i18n="btn_gen">Generuj kod</button>
+        <button id="rVerify" hidden disabled data-i18n="r_btn_verify"></button>
+        <button id="rReset" hidden data-i18n="btn_reset">Zacznij od nowa</button>
       </div>
     </section>
   </div>
@@ -338,9 +369,18 @@ pl: {
   f_world:"Podaj nazwę serwera (same litery, np. Antica).", f_tname:"Nazwa drużyny: 3–30 znaków.",
   f_texists:"Drużyna o takiej nazwie już istnieje.", f_size:"Drużyna musi mieć {min} lub {max} graczy (wpisano: {n}).",
   f_dup:"Powtórzone na liście: {list}.", f_used:"Już w bazie: {list}.",
+  warn_unverified:"Dane postaci z Tibii są chwilowo niedostępne, więc nie mogę ich teraz sprawdzić. Wykonaj kroki poniżej: po wysłaniu zgłoszenia administrator sprawdzi kod ręcznie i doda drużynę.",
+  f_pending:"Zgłoszenie drużyny „{name}” zostało wysłane do ręcznej weryfikacji, bo dane postaci z Tibii są chwilowo niedostępne. Drużyna pojawi się na stronie po zatwierdzeniu przez administratora. Zostaw kod w komentarzu postaci do czasu sprawdzenia.",
   f_success:"Drużyna „{name}” została przyjęta. Pojawi się na stronie w ciągu kilku minut. Możesz już usunąć kod z komentarza postaci.",
   err_load:"Nie udało się wczytać danych: {msg}. Sprawdź, czy repo jest publiczne i czy istnieją config.json oraz data/history.json.",
   err_nosnaps:"Brak snapshotów z godziną w history.json.",
+  tab_reclaim:"Odzyskaj nick", h_reclaim:"Odzyskaj swój nick",
+  reclaim_info:"Jeśli ktoś dodał Twoją postać do swojej drużyny bez Twojej zgody albo chcesz opuścić drużynę, udowodnij, że to Twoja postać: wpisz wygenerowany kod w jej komentarzu na tibia.com. Po sprawdzeniu nick zostanie usunięty z drużyny. Możesz usunąć tylko własną postać, bo kod trzeba wpisać w komentarzu dokładnie tej postaci.",
+  lab_rnick:"Nick postaci", r_s2a:"Otwórz ustawienia postaci", r_s2b:"i znajdź pole komentarza (Comment).",
+  r_s4:"Wróć tutaj i kliknij „Zweryfikuj i usuń nick”. Dane mogą się odświeżyć dopiero po kilku minutach, więc przy błędzie odczekaj chwilę i spróbuj ponownie.",
+  r_s5:"Po usunięciu możesz dodać ten nick do własnej drużyny w zakładce „Dodaj drużynę” i usunąć kod z komentarza.",
+  r_btn_verify:"Zweryfikuj i usuń nick", r_who:"Nick {nick} jest w drużynie {team} (serwer {world}).",
+  r_done:"Nick „{nick}” został usunięty z drużyny „{team}”. Zmiana pojawi się na stronie w ciągu kilku minut. Możesz teraz dodać go do własnej drużyny w zakładce „Dodaj drużynę” i usunąć kod z komentarza.",
   dow:["PN","WT","ŚR","CZ","PT","SB","ND"]
 },
 en: {
@@ -389,9 +429,18 @@ en: {
   f_world:"Enter the server name (letters only, e.g. Antica).", f_tname:"Team name: 3–30 characters.",
   f_texists:"A team with this name already exists.", f_size:"A team must have {min} or {max} players (entered: {n}).",
   f_dup:"Duplicated in the list: {list}.", f_used:"Already in the database: {list}.",
+  warn_unverified:"Tibia character data is temporarily unavailable, so the characters cannot be checked right now. Complete the steps below: after you submit, an administrator will check the code manually and add the team.",
+  f_pending:"Team “{name}” has been submitted for manual review because Tibia character data is temporarily unavailable. It will appear on the site once an administrator approves it. Leave the code in the character’s comment until it has been checked.",
   f_success:"Team “{name}” has been accepted. It will appear on the site within a few minutes. You can now remove the code from the character’s comment.",
   err_load:"Could not load the data: {msg}. Check that the repo is public and that config.json and data/history.json exist.",
   err_nosnaps:"No timestamped snapshots in history.json.",
+  tab_reclaim:"Reclaim nickname", h_reclaim:"Reclaim your nickname",
+  reclaim_info:"If someone added your character to their team without your consent, or you want to leave a team, prove the character is yours: enter the generated code in its comment on tibia.com. After the check the nickname is removed from the team. You can only remove your own character, because the code must be placed in the comment of exactly that character.",
+  lab_rnick:"Character nickname", r_s2a:"Open the settings of the character", r_s2b:"and find the comment field (Comment).",
+  r_s4:"Come back here and click “Verify and remove nickname”. The data may take a few minutes to refresh, so if you get an error, wait a moment and try again.",
+  r_s5:"After removal you can add this nickname to your own team in the “Add team” tab and remove the code from the comment.",
+  r_btn_verify:"Verify and remove nickname", r_who:"Nickname {nick} is in team {team} (server {world}).",
+  r_done:"Nickname “{nick}” has been removed from team “{team}”. The change will appear on the site within a few minutes. You can now add it to your own team in the “Add team” tab and remove the code from the comment.",
   dow:["MON","TUE","WED","THU","FRI","SAT","SUN"]
 }};
 let lang = (()=>{ const s = store.get("lang"); if(s==="pl"||s==="en") return s; return (navigator.language||"").toLowerCase().startsWith("pl") ? "pl" : "en"; })();
@@ -404,12 +453,13 @@ function applyLang(){
   document.querySelectorAll("[data-i18n-aria]").forEach(e=>{ e.setAttribute("aria-label", t(e.dataset.i18nAria)); });
   document.querySelectorAll("[data-lang]").forEach(b=>b.classList.toggle("on", b.dataset.lang===lang));
 }
-let formRefresh = null;
+let formRefresh = null, reclaimRefresh = null;
 function refreshLang(){
   applyLang();
   if(!cfg) return;
   buildWf(); buildMy(); buildChips(); render();
   if(formRefresh) formRefresh();
+  if(reclaimRefresh) reclaimRefresh();
 }
 // ========================================
 
@@ -484,6 +534,7 @@ async function load(){
   initFilters();
   render();
   initForm();
+  initReclaim();
 }
 
 const fmtDay = d => `${d.slice(8)}.${d.slice(5,7)}.${d.slice(0,4)}`;
@@ -773,14 +824,14 @@ function initForm(){
     if(!ok){ setMsg((data.errors||[t("err_generic")]).join(" "), "err"); return; }
     pending = {team:f.team, world:data.world, players:data.players, code:data.code, t:data.t};
     store.set("pendingTeam", JSON.stringify(pending));
-    setMsg(""); showStage();
+    setMsg(data.unverified ? t("warn_unverified") : ""); showStage();
   };
   $("tVerify").onclick = async () => {
     const {ok,data} = await postApi("/api/verify", {team:pending.team, world:pending.world, players:pending.players, t:pending.t});
     if(!ok){ setMsg((data.errors||[t("err_generic")]).join(" "), "err"); return; }
     store.set("pendingTeam", ""); const name = pending.team; pending = null;
     ["tName","tNicks"].forEach(i=>$(i).value=""); check(); showStage();
-    setMsg(t("f_success",{name}), "ok");
+    setMsg(t(data.pending ? "f_pending" : "f_success",{name}), "ok");
   };
   $("tReset").onclick = () => { pending = null; store.set("pendingTeam",""); setMsg(""); showStage(); };
 
@@ -792,14 +843,89 @@ function initForm(){
   check(); showStage();
 }
 
-const TABS = ["przeglad","druzyny","profesje","dodaj"];
+// ----- odzyskiwanie nicku -----
+let rToken = null, rTsId = null, rBusy = false, rPending = null, rTsMounted = false;
+const NICK_OK = /^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ' -]{1,28}$/;
+function rSetMsg(text, kind){ $("rMsg").textContent = text || ""; $("rMsg").className = kind || ""; }
+function rButtons(){
+  $("rSend").disabled = rBusy || !NICK_OK.test(normS($("rNick").value)) || !rToken;
+  $("rVerify").disabled = rBusy || !rToken;
+}
+function rTsReset(){
+  rToken = null; rButtons();
+  try{ if(window.turnstile && rTsId!==null) turnstile.reset(rTsId); }catch(e){}
+}
+async function rPost(path, body){
+  rBusy = true; rButtons(); rSetMsg(t("checking"));
+  try{
+    const r = await fetch(path, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({...body, turnstileToken: rToken, lang})});
+    let d = {}; try{ d = await r.json(); }catch(e){}
+    return {ok:r.ok, data:d};
+  }catch(e){
+    return {ok:false, data:{errors:[t("err_conn")]}};
+  }finally{ rBusy = false; rTsReset(); }
+}
+function showRStage(){
+  const p = rPending;
+  $("rStepForm").hidden = !!p; $("rStepCode").hidden = !p;
+  $("rSend").hidden = !!p; $("rVerify").hidden = !p; $("rReset").hidden = !p;
+  if(p){
+    $("rWho").textContent = t("r_who",{nick:p.nick, team:p.team, world:p.world});
+    $("rNickShow").textContent = p.nick; $("rCode").textContent = p.code;
+  }
+  rButtons();
+}
+function mountReclaimTs(){
+  if(rTsMounted) return;
+  if(TURNSTILE_SITEKEY.startsWith("WKLEJ")){ rSetMsg(t("err_ts_conf"), "err"); return; }
+  rTsMounted = true;
+  let tries = 0;
+  const mount = () => {
+    if(window.turnstile){
+      rTsId = turnstile.render("#tsBox2", {sitekey:TURNSTILE_SITEKEY, theme:"dark", language:lang,
+        callback:x=>{ rToken=x; rButtons(); },
+        "expired-callback":()=>{ rToken=null; rButtons(); },
+        "error-callback":()=>{ rToken=null; rButtons(); }});
+    } else if(tries++ < 50) setTimeout(mount, 200);
+    else rSetMsg(t("err_ts_load"), "err");
+  };
+  mount();
+}
+function initReclaim(){
+  $("rNick").oninput = rButtons;
+  $("rSend").onclick = async () => {
+    const {ok,data} = await rPost("/api/reclaim/challenge", {nick: normS($("rNick").value)});
+    if(!ok){ rSetMsg((data.errors||[t("err_generic")]).join(" "), "err"); return; }
+    rPending = {nick:data.nick, team:data.team, world:data.world, code:data.code, t:data.t};
+    store.set("pendingReclaim", JSON.stringify(rPending));
+    rSetMsg(""); showRStage();
+  };
+  $("rVerify").onclick = async () => {
+    const {ok,data} = await rPost("/api/reclaim/verify", {nick:rPending.nick, t:rPending.t});
+    if(!ok){ rSetMsg((data.errors||[t("err_generic")]).join(" "), "err"); return; }
+    const {nick,team} = rPending; rPending = null; store.set("pendingReclaim", "");
+    $("rNick").value = ""; showRStage();
+    rSetMsg(t("r_done",{nick,team}), "ok");
+  };
+  $("rReset").onclick = () => { rPending = null; store.set("pendingReclaim",""); rSetMsg(""); showRStage(); };
+  try{
+    const saved = JSON.parse(store.get("pendingReclaim")||"null");
+    if(saved && saved.t && Date.now()-saved.t < 24*3600e3) rPending = saved;
+  }catch(e){}
+  reclaimRefresh = () => showRStage();
+  showRStage();
+}
+
+const TABS = ["przeglad","druzyny","profesje","dodaj","odzyskaj"];
 function showTab(t){
   if(!TABS.includes(t)) t = "przeglad";
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("act", v.id==="v-"+t));
   document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on", b.dataset.tab===t));
-  $("presetsWrap").style.display = t==="dodaj" ? "none" : "";
+  const noFilters = (t==="dodaj" || t==="odzyskaj");
+  $("presetsWrap").style.display = noFilters ? "none" : "";
+  if(t==="odzyskaj") mountReclaimTs();
   $("metricWrap").style.display = (t==="przeglad" || t==="druzyny") ? "" : "none";
-  $("meta").style.display = t==="dodaj" ? "none" : "";
+  $("meta").style.display = noFilters ? "none" : "";
   Object.values(charts).forEach(c=>c.resize());
 }
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ location.hash = b.dataset.tab; });

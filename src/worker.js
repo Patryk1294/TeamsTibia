@@ -89,17 +89,28 @@ export default {
   },
 
   // Harmonogram Cloudflare (Cron Triggers): punktualnie uruchamia zbieranie danych w GitHub Actions.
+  // Dwa harmonogramy: zwykły (co 30 min) i "server save" (tuż po 10:00 czasu polskiego, wymusza zapis).
   async scheduled(event, env, ctx) {
-    ctx.waitUntil(dispatchCollect(env));
+    let force = false;
+    if (event.cron === SS_CRON) {
+      // cron liczy w UTC, a 10:00 w Polsce to 08:00 albo 09:00 UTC: odpalamy oba, a działa tylko ten o 10:xx czasu polskiego
+      const hour = +new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Warsaw", hour: "2-digit", hourCycle: "h23" })
+        .format(new Date(event.scheduledTime || Date.now()));
+      if (hour !== 10) return;
+      force = true;
+    }
+    ctx.waitUntil(dispatchCollect(env, force));
   },
 };
 
-async function dispatchCollect(env) {
+const SS_CRON = "1 8,9 * * *";   // musi być taki sam jak w wrangler.jsonc
+
+async function dispatchCollect(env, force = false) {
   if (!env.ACTIONS_TOKEN) { console.error("brak ACTIONS_TOKEN"); return; }
   const r = await fetch(`https://api.github.com/repos/${REPO}/actions/workflows/collect.yml/dispatches`, {
     method: "POST",
     headers: { Authorization: `Bearer ${env.ACTIONS_TOKEN}`, Accept: "application/vnd.github+json", "User-Agent": UA, "X-GitHub-Api-Version": "2022-11-28", "content-type": "application/json" },
-    body: JSON.stringify({ ref: BRANCH }),
+    body: JSON.stringify(force ? { ref: BRANCH, inputs: { force: "true" } } : { ref: BRANCH }),
   });
   if (r.status !== 204) console.error("dispatch collect failed:", r.status, (await r.text()).slice(0, 200));
 }

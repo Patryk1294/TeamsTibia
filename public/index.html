@@ -275,18 +275,25 @@ const SS_HOUR = 10;   // server save
 const TURNSTILE_SITEKEY = "0x4AAAAAAHGEiAMFr8dALv6K";   // publiczny klucz z Cloudflare → Turnstile
 const COLORS = ["#e3c77a","#5b9bd5","#79d17a","#e8705f","#b48ad8","#4fc3c3","#d68a3c","#e07aa8"];
 // Obrazek przy nazwie grupy (klucz = nazwa grupy z config.json).
-// Najlepiej wgraj plik do repo (np. images/team-a.gif) i wpisz tu "images/team-a.gif".
+// file = plik w folderze public/images (ładuje się szybko i nie zniknie), url = zapasowy adres zewnętrzny,
+// używany tylko wtedy, gdy pliku jeszcze nie wgrano.
 const ICONS = {
-  "Plunder Team": "https://tibiopedia.pl/images/static/monsters/plunder_patriarch.gif",
-  "Ziemniak i spółka": "https://tibiopedia.pl/images/static/monsters/nighthunter.gif",
-  "Sentino Team": "https://media.tenor.com/Zs8NcdPk400AAAAM/sentino-sento.gif",
-  "OSP Team": "https://tibiopedia.pl/images/static/monsters/knowledge_elemental.gif"
+  "Plunder Team":      { file: "images/plunder-team.gif",    url: "https://tibiopedia.pl/images/static/monsters/plunder_patriarch.gif" },
+  "Ziemniak i spółka": { file: "images/ziemniak-i-spolka.gif", url: "https://tibiopedia.pl/images/static/monsters/nighthunter.gif" },
+  "Bliczek":           { file: "images/bliczek.gif",         url: "https://media4.giphy.com/media/v1.Y2lkPTc5MGI3NjExczlhdm55cnlhaGFvcWxobWMzNmlveW9lZXBqNHptaWRhM2J3Zm14dCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/5T10JtY51vpm3Ixu2A/giphy.gif" },
+  "OSP Team":          { file: "images/osp-team.gif",        url: "https://tibiopedia.pl/images/static/monsters/knowledge_elemental.gif" }
 };
 const normKey = s => String(s).replace(/\s+/g," ").trim().toLowerCase();
 const ICONS_N = Object.fromEntries(Object.entries(ICONS).map(([k,v])=>[normKey(k),v]));
+// gdy plik z folderu images nie istnieje, próbujemy adresu zapasowego, a gdy i to zawiedzie, ukrywamy obrazek
+function imgFail(img){
+  if(img.dataset.fb && !img.dataset.tried){ img.dataset.tried = "1"; img.src = img.dataset.fb; }
+  else { console.warn("Nie załadowano ikony:", img.src); img.remove(); }
+}
 const icon = g => {
-  const u = ICONS_N[normKey(g)];
-  return u ? `<img class="ico" src="${u}" alt="" onerror="console.warn('Nie załadowano ikony:',this.src);this.remove()">` : "";
+  const e = ICONS_N[normKey(g)];
+  if(!e) return "";
+  return `<img class="ico" src="${e.file}" ${e.url ? `data-fb="${e.url}" ` : ""}alt="" onerror="imgFail(this)">`;
 };
 // ========================
 

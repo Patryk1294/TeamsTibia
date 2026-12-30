@@ -39,6 +39,20 @@ const MSG = {
     notFound: p => `${p}: nie znaleziono takiej postaci w Tibii.`,
     wrongWorld: (n, w, want) => `${n}: gra na serwerze ${w}, a drużyna ma być z serwera ${want}.`,
     notInTeam: p => `${p}: nie ma w żadnej drużynie.`,
+    lg: {
+      header: "Nie rozpoznano nagłówka sesji. Wklej całą zawartość okna Party Hunt (od linijki „Session data: …”).",
+      noplayers: "Nie znaleziono graczy w logu.",
+      incomplete: n => `Brak danych gracza ${n}. Wklej log w całości.`,
+      badname: n => `Niepoprawny nick w logu: ${n}.`,
+      sums: "Sumy graczy nie zgadzają się z podsumowaniem sesji. Log mógł zostać skopiowany niepełny lub zmieniony.",
+      duration: "Niepoprawny czas sesji (musi być dodatni i krótszy niż 24 godziny).",
+    },
+    spotBad: "Podaj nazwę spota (2–60 znaków).",
+    huntMin: "W sesji muszą być co najmniej 2 osoby.",
+    huntNotTeam: l => `Wszyscy gracze z logu muszą należeć do jednej drużyny w bazie. Nie znaleziono: ${l}.`,
+    huntTeams: "Gracze z logu należą do różnych drużyn.",
+    huntTime: "Sesja jest zbyt stara (maks. 30 dni) albo z przyszłości.",
+    huntDup: "Ta sesja została już zapisana.",
     tempDown: "Dane postaci z Tibii są chwilowo niedostępne. Spróbuj ponownie za jakiś czas.",
     expired: "Kod wygasł albo jest niepoprawny. Wygeneruj nowy.",
     noCode: "Nie znaleziono kodu w komentarzu żadnej z postaci. Zapisz komentarz na tibia.com, odczekaj kilka minut (dane w TibiaData odświeżają się z opóźnieniem) i spróbuj ponownie.",
@@ -57,6 +71,20 @@ const MSG = {
     notFound: p => `${p}: no such character found in Tibia.`,
     wrongWorld: (n, w, want) => `${n}: plays on server ${w}, but the team must be from server ${want}.`,
     notInTeam: p => `${p}: is not in any team.`,
+    lg: {
+      header: "The session header was not recognised. Paste the whole content of the Party Hunt window (starting from the “Session data: …” line).",
+      noplayers: "No players found in the log.",
+      incomplete: n => `Missing data for player ${n}. Paste the whole log.`,
+      badname: n => `Invalid nickname in the log: ${n}.`,
+      sums: "The player totals do not match the session summary. The log may be incomplete or edited.",
+      duration: "Invalid session time (must be positive and shorter than 24 hours).",
+    },
+    spotBad: "Enter the spot name (2–60 characters).",
+    huntMin: "A session must have at least 2 players.",
+    huntNotTeam: l => `All players from the log must belong to one team in the database. Not found: ${l}.`,
+    huntTeams: "The players from the log belong to different teams.",
+    huntTime: "The session is too old (max 30 days) or from the future.",
+    huntDup: "This session has already been saved.",
     tempDown: "Tibia character data is temporarily unavailable. Please try again later.",
     expired: "The code has expired or is invalid. Generate a new one.",
     noCode: "The code was not found in the comment of any character. Save the comment on tibia.com, wait a few minutes (TibiaData refreshes with a delay) and try again.",
@@ -75,9 +103,9 @@ export default {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/api/")) return new Response("Not found", { status: 404 });
     if (request.method !== "POST") return json({ errors: ["Niedozwolona metoda."] }, 405);
-    const ROUTES = { "/api/challenge": challenge, "/api/verify": verify, "/api/reclaim/challenge": reclaimChallenge, "/api/reclaim/verify": reclaimVerify };
+    const ROUTES = { "/api/challenge": challenge, "/api/verify": verify, "/api/reclaim/challenge": reclaimChallenge, "/api/reclaim/verify": reclaimVerify, "/api/hunt/add": huntAdd };
     if (!ROUTES[url.pathname]) return json({ errors: ["Nie znaleziono."] }, 404);
-    if ((+request.headers.get("content-length") || 0) > 4096) return json({ errors: ["Zbyt duże zapytanie."] }, 413);
+    if ((+request.headers.get("content-length") || 0) > (url.pathname === "/api/hunt/add" ? 16384 : 4096)) return json({ errors: ["Zbyt duże zapytanie."] }, 413);
     let body;
     try { body = await request.json(); } catch { return json({ errors: ["Niepoprawne dane."] }, 400); }
     try {
@@ -367,4 +395,105 @@ async function reclaimVerify(b, env, request) {
     "Usunięcie nicku z drużyny, zweryfikowane kodem w komentarzu postaci.\n\n```json\n" +
     JSON.stringify({ nick: f.nick, team: f.team, world: f.world }) + "\n```");
   return json({ ok: true, nick: f.nick, team: f.team });
+}
+
+// ---------- sesje polowań (Party Hunt): zapis do statystyk ----------
+const HUNT_NAME_RE = /^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ' -]{1,28}$/;
+function parseHuntLog(text){
+  const num = s => { const n = Number(String(s).replace(/[,\s]/g, "")); return Number.isFinite(n) ? n : NaN; };
+  const lines = String(text || "").replace(/\r/g, "").split("\n").map(l => l.trim()).filter(Boolean);
+  const head = lines.find(l => /^Session data:/i.test(l));
+  const m = head && head.match(/From\s+(\d{4})-(\d{2})-(\d{2}),?\s+(\d{1,2}):(\d{2}):(\d{2})\s+to\s+(\d{4})-(\d{2})-(\d{2}),?\s+(\d{1,2}):(\d{2}):(\d{2})/i);
+  if (!m) return { error: { code: "header" } };
+  const a = m.slice(1, 7).map(Number), b = m.slice(7, 13).map(Number);
+  const durationSec = Math.round((Date.UTC(b[0], b[1] - 1, b[2], b[3], b[4], b[5]) - Date.UTC(a[0], a[1] - 1, a[2], a[3], a[4], a[5])) / 1000);
+  if (!(durationSec > 0 && durationSec <= 24 * 3600)) return { error: { code: "duration" } };
+  const top = {}; let lootType = "", i = 0;
+  for (; i < lines.length; i++) {
+    const l = lines[i]; let k;
+    if (/^Session data:/i.test(l) || /^Session:/i.test(l)) continue;
+    if ((k = l.match(/^Loot Type:\s*(.+)$/i))) { lootType = k[1].trim(); continue; }
+    if ((k = l.match(/^(Loot|Supplies|Balance):\s*(-?[\d,]+)$/i)) && !(k[1].toLowerCase() in top)) { top[k[1].toLowerCase()] = num(k[2]); continue; }
+    break;
+  }
+  if (!["loot", "supplies", "balance"].every(x => Number.isFinite(top[x]))) return { error: { code: "header" } };
+  const players = []; let cur = null;
+  for (; i < lines.length; i++) {
+    const l = lines[i], k = l.match(/^(Loot|Supplies|Balance|Damage|Healing):\s*(-?[\d,]+)$/i);
+    if (k) { if (!cur) return { error: { code: "incomplete", name: "?" } }; cur[k[1].toLowerCase()] = num(k[2]); continue; }
+    const name = l.replace(/\s*\((?:Leader)\)\s*$/i, "").trim();
+    if (!HUNT_NAME_RE.test(name)) return { error: { code: "badname", name: l.slice(0, 40) } };
+    cur = { name, leader: /\(Leader\)\s*$/i.test(l) }; players.push(cur);
+  }
+  if (!players.length) return { error: { code: "noplayers" } };
+  for (const p of players) if (!["loot", "supplies", "balance", "damage", "healing"].every(x => Number.isFinite(p[x]))) return { error: { code: "incomplete", name: p.name } };
+  const sum = f => players.reduce((t, p) => t + p[f], 0);
+  if (sum("loot") !== top.loot || sum("supplies") !== top.supplies || top.balance !== top.loot - top.supplies || players.some(p => p.balance !== p.loot - p.supplies))
+    return { error: { code: "sums" } };
+  return { start: a, end: b, durationSec, lootType, loot: top.loot, supplies: top.supplies, balance: top.balance, players };
+}
+
+
+const SPOT_RE = /^[\p{L}\p{N}][\p{L}\p{N} '’.,()\/&+-]{1,59}$/u;
+
+// czas lokalny Warszawy (jak w logu z gry) -> ISO UTC
+function tzOffsetMs(utcMs, tz) {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric" }).formatToParts(new Date(utcMs));
+  const g = t => +parts.find(x => x.type === t).value;
+  return Date.UTC(g("year"), g("month") - 1, g("day"), g("hour"), g("minute"), g("second")) - Math.floor(utcMs / 1000) * 1000;
+}
+function warsawToUtcIso(p) {
+  const local = Date.UTC(p[0], p[1] - 1, p[2], p[3], p[4], p[5]);
+  let guess = local;
+  for (let k = 0; k < 3; k++) guess = local - tzOffsetMs(guess, "Europe/Warsaw");
+  return new Date(guess).toISOString().replace(".000Z", "Z");
+}
+async function huntId(team, start, end, loot, supplies) {
+  const d = await crypto.subtle.digest("SHA-256", enc([team.toLowerCase(), start, end, loot, supplies].join("|")));
+  return [...new Uint8Array(d)].slice(0, 8).map(x => x.toString(16).padStart(2, "0")).join("");
+}
+async function loadHunts(env) {
+  const r = await fetch(`https://api.github.com/repos/${REPO}/contents/data/hunts.json?ref=${BRANCH}`, {
+    headers: { Authorization: `Bearer ${env.GITHUB_TOKEN}`, Accept: "application/vnd.github.raw+json", "User-Agent": UA, "X-GitHub-Api-Version": "2022-11-28" },
+  });
+  if (r.status === 404) return { sessions: [] };
+  if (!r.ok) throw new Error("hunts " + r.status);
+  return JSON.parse(await r.text());
+}
+
+async function huntAdd(b, env, request) {
+  const m = pickMsg(b);
+  if (!(await turnstileOk(b.turnstileToken, env, request))) return json({ errors: [m.bot] }, 403);
+
+  const p = parseHuntLog(b.log);
+  if (p.error) {
+    const e = p.error, f = m.lg[e.code];
+    return json({ errors: [typeof f === "function" ? f(e.name) : f] }, 400);
+  }
+  const spot = norm(b.spot);
+  if (!SPOT_RE.test(spot)) return json({ errors: [m.spotBad] }, 400);
+  if (p.players.length < 2) return json({ errors: [m.huntMin] }, 400);
+
+  // wszyscy gracze z logu muszą należeć do jednej drużyny z bazy
+  const cfg = await loadConfig(env);
+  const found = p.players.map(pl => findInConfig(cfg, pl.name));
+  const missing = p.players.filter((_, i) => !found[i]).map(pl => pl.name);
+  if (missing.length) return json({ errors: [m.huntNotTeam(missing.join(", "))] }, 422);
+  if (new Set(found.map(f => f.team)).size > 1) return json({ errors: [m.huntTeams] }, 422);
+  const { team, world } = found[0];
+
+  const start = warsawToUtcIso(p.start), end = warsawToUtcIso(p.end), now = Date.now();
+  if (Date.parse(end) > now + 24 * 3600e3 || Date.parse(end) < now - 30 * 24 * 3600e3) return json({ errors: [m.huntTime] }, 422);
+
+  const id = await huntId(team, start, end, p.loot, p.supplies);
+  const existing = (await loadHunts(env)).sessions || [];
+  if (existing.some(x => x.id === id)) return json({ errors: [m.huntDup] }, 409);
+
+  const session = {
+    id, team, world, spot, start, end, durationSec: p.durationSec, lootType: p.lootType,
+    loot: p.loot, supplies: p.supplies, balance: p.balance,
+    players: p.players.map((pl, i) => ({ name: found[i].nick, leader: pl.leader, loot: pl.loot, supplies: pl.supplies, balance: pl.balance, damage: pl.damage, healing: pl.healing })),
+  };
+  await createIssue(env, `[HUNT] ${team} – ${spot}`, "Sesja polowania zweryfikowana przez Workera.\n\n```json\n" + JSON.stringify(session) + "\n```");
+  return json({ ok: true, team, world, spot });
 }

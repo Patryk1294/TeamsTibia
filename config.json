@@ -1,12 +1,16 @@
 {
   "world": "Refugia",
   "groups": {
-    "Plunder Team": [
-      "Raksiq",
-      "Grasik",
-      "Pro Matku",
-      "Pszepoteszny Grzes"
-    ],
+    "Plunder Team": {
+      "world": "Refugia",
+      "players": [
+        "Raksiq",
+        "Grasik",
+        "Pro Matku",
+        "Pszepoteszny Grzes"
+      ],
+      "leader": "Raksiq"
+    },
     "Ziemniak i spółka": {
       "world": "Kalanta",
       "players": [

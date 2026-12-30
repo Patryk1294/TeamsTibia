@@ -121,6 +121,8 @@ footer.foot a{color:var(--gold)}
 .lang button{min-width:0;padding:6px 12px;font-size:14px}
 #rMsg{min-height:1.4em;font-size:13px}
 #rMsg.ok{color:var(--pos)} #rMsg.err{color:var(--neg)}
+#warn{color:var(--warn);font-size:12px;margin:-12px 0 18px}
+#warn:empty{display:none}
 </style>
 </head>
 <body>
@@ -162,6 +164,7 @@ footer.foot a{color:var(--gold)}
     <div id="wfWrap" style="display:none"><span class="lab" data-i18n="lab_server">Serwer</span><select id="wf" data-i18n-aria="lab_server" aria-label="Serwer"></select></div>
   </div>
   <p class="sub" id="meta" data-i18n="meta_loading">Ładowanie danych…</p>
+  <p id="warn"></p>
 
   <div class="view" id="v-przeglad">
     <h2 style="margin-bottom:10px" data-i18n="h_rank">Ranking drużyn</h2>
@@ -388,6 +391,9 @@ pl: {
   r_s5:"Po usunięciu możesz dodać ten nick do własnej drużyny w zakładce „Dodaj drużynę” i usunąć kod z komentarza.",
   r_btn_verify:"Zweryfikuj i usuń nick", r_who:"Nick {nick} jest w drużynie {team} (serwer {world}).",
   r_done:"Nick „{nick}” został usunięty z drużyny „{team}”. Zmiana pojawi się na stronie w ciągu kilku minut. Możesz teraz dodać go do własnej drużyny w zakładce „Dodaj drużynę” i usunąć kod z komentarza.",
+  warn_start:"Uwaga: pierwszy snapshot tego okresu pochodzi z {time}, czyli {late} po server save, więc exp zdobyty wcześniej nie jest wliczony i wynik jest zaniżony.",
+  warn_end:"Uwaga: ostatni snapshot kończący okres pochodzi z {time}, czyli {late} po server save, więc wynik zawiera exp z początku następnej doby.",
+  dur_hm:"{h} h {m} min", dur_m:"{m} min",
   dow:["PN","WT","ŚR","CZ","PT","SB","ND"]
 },
 en: {
@@ -448,6 +454,9 @@ en: {
   r_s5:"After removal you can add this nickname to your own team in the “Add team” tab and remove the code from the comment.",
   r_btn_verify:"Verify and remove nickname", r_who:"Nickname {nick} is in team {team} (server {world}).",
   r_done:"Nickname “{nick}” has been removed from team “{team}”. The change will appear on the site within a few minutes. You can now add it to your own team in the “Add team” tab and remove the code from the comment.",
+  warn_start:"Note: the first snapshot of this period is from {time}, which is {late} after server save, so exp gained earlier is not included and the result is understated.",
+  warn_end:"Note: the last snapshot closing this period is from {time}, which is {late} after server save, so the result includes exp from the start of the next day.",
+  dur_hm:"{h} h {m} min", dur_m:"{m} min",
   dow:["MON","TUE","WED","THU","FRI","SAT","SUN"]
 }};
 let lang = (()=>{ const s = store.get("lang"); if(s==="pl"||s==="en") return s; return (navigator.language||"").toLowerCase().startsWith("pl") ? "pl" : "en"; })();
@@ -602,6 +611,14 @@ function initPicker(){
   document.addEventListener("keydown", e=>{ if(e.key==="Escape") closePicker(); });
 }
 
+// ile minut po server save (10:00 czasu polskiego) zapisano snapshot
+function minsSinceSS(d){
+  const p = new Intl.DateTimeFormat("en-GB",{timeZone:TZ,hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(d.getTime()-SS_HOUR*3600e3));
+  return (+p.find(x=>x.type==="hour").value)*60 + (+p.find(x=>x.type==="minute").value);
+}
+const fmtDur = m => m>=60 ? t("dur_hm",{h:Math.floor(m/60), m:m%60}) : t("dur_m",{m});
+const LATE_MIN = 30;   // powyżej tylu minut po server save uznajemy granicę doby za spóźnioną
+
 function teamStats(list,a,b){
   const items = list.map(n=>{
     const have=snaps.slice(a,b+1).filter(z=>z.data[n]);
@@ -622,6 +639,14 @@ function render(){
   $("meta").textContent = a===b
     ? t("meta_one",{time:fmtTime(A.date)})
     : t("meta_range",{range:d1===d2?fmtDay(d1):fmtDay(d1)+" – "+fmtDay(d2), h:SS_HOUR, a:fmtTime(A.date), b:fmtTime(B.date)});
+
+  // ostrzeżenie, gdy snapshot graniczny jest mocno spóźniony względem server save
+  const warns = [];
+  const lateA = minsSinceSS(A.date);
+  if(lateA > LATE_MIN) warns.push(t("warn_start",{time:fmtTime(A.date), late:fmtDur(lateA)}));
+  const lateB = minsSinceSS(B.date);
+  if(a!==b && B.day > d2 && lateB > LATE_MIN) warns.push(t("warn_end",{time:fmtTime(B.date), late:fmtDur(lateB)}));
+  $("warn").textContent = warns.join(" ");
 
   // Przegląd: ranking wszystkich drużyn wybranego serwera
   const rank = visibleEntries(false).map(({g,list,gi})=>({g,gi,count:list.length,st:teamStats(list,a,b)})).map(r=>({...r,v:metric==="sum"?r.st.tot:r.st.avg})).sort((p,q)=>q.v-p.v);
@@ -933,6 +958,7 @@ function showTab(t){
   if(t==="odzyskaj") mountReclaimTs();
   $("metricWrap").style.display = (t==="przeglad" || t==="druzyny") ? "" : "none";
   $("meta").style.display = noFilters ? "none" : "";
+  $("warn").style.display = noFilters ? "none" : "";
   Object.values(charts).forEach(c=>c.resize());
 }
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ location.hash = b.dataset.tab; });

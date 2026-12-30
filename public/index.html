@@ -140,6 +140,10 @@ button.mini{min-width:0;padding:4px 10px;font-family:Verdana,Geneva,sans-serif;f
 #lMsg,#lSaveMsg,#lSaveInfo{min-height:1.4em;font-size:13px}
 #lMsg.err,#lSaveMsg.err,#lSaveInfo.err{color:var(--neg)} #lMsg.ok,#lSaveMsg.ok{color:var(--pos)}
 #hEmpty{color:var(--muted)}
+h3.sub2{font-size:13px;color:var(--gold);margin:18px 0 6px}
+#mMsg,#mgMsg{min-height:1.4em;font-size:13px}
+#mMsg.err,#mgMsg.err,#mgNotLeader{color:var(--neg)} #mMsg.ok,#mgMsg.ok{color:var(--pos)}
+#mgBody .row input{max-width:320px}
 </style>
 </head>
 <body>
@@ -156,6 +160,7 @@ button.mini{min-width:0;padding:4px 10px;font-family:Verdana,Geneva,sans-serif;f
     <button data-tab="polowania" data-i18n="tab_hunts">Statystyki polowań</button>
     <button data-tab="dodaj" data-i18n="tab_add">Dodaj drużynę</button>
     <button data-tab="odzyskaj" data-i18n="tab_reclaim">Odzyskaj nick</button>
+    <button data-tab="zarzadzaj" data-i18n="tab_manage">Zarządzaj drużyną</button>
   </nav>
   <div id="err"></div>
 
@@ -320,6 +325,36 @@ button.mini{min-width:0;padding:4px 10px;font-family:Verdana,Geneva,sans-serif;f
       </div>
     </section>
   </div>
+  <div class="view" id="v-zarzadzaj">
+    <section class="card form" id="mgLogin">
+      <h2 data-i18n="h_manage">Zarządzaj drużyną</h2>
+      <p class="note" data-i18n="mg_info"></p>
+      <div id="mStepNick"><label><span data-i18n="lab_rnick">Nick postaci</span><input id="mNick" maxlength="30" autocomplete="off"></label></div>
+      <div id="mStepCode" hidden>
+        <p style="margin:0" id="mWho"></p>
+        <p class="note" style="margin-bottom:0" data-i18n="code_lead"></p>
+        <div class="codebox" id="mCode"></div>
+        <ol class="steps">
+          <li data-i18n="s1">Zaloguj się na tibia.com.</li>
+          <li><span data-i18n="r_s2a"></span> <strong id="mNickShow"></strong> <span data-i18n="r_s2b"></span></li>
+          <li data-i18n="s3">Wklej tam kod i zapisz zmiany.</li>
+          <li data-i18n="mg_s4"></li>
+          <li data-i18n="mg_s5"></li>
+        </ol>
+      </div>
+      <div id="tsBox4" style="margin:6px 0 12px;min-height:65px"></div>
+      <p id="mMsg" role="status"></p>
+      <div class="row">
+        <button id="mSend" disabled data-i18n="btn_gen">Generuj kod</button>
+        <button id="mVerify" hidden disabled data-i18n="mg_btn_verify"></button>
+        <button id="mReset" hidden data-i18n="btn_reset">Zacznij od nowa</button>
+      </div>
+    </section>
+    <section class="card form" id="mgPanel" hidden>
+      <div id="mgBody"></div>
+      <p id="mgMsg" role="status"></p>
+    </section>
+  </div>
 </main>
 
 <footer class="foot">
@@ -353,8 +388,11 @@ function imgFail(img){
   if(img.dataset.fb && !img.dataset.tried){ img.dataset.tried = "1"; img.src = img.dataset.fb; }
   else { console.warn("Nie załadowano ikony:", img.src); img.remove(); }
 }
+const ICON_OK = /^(images\/[\w.\-]+|https:\/\/[^\s"'<>]+)$/i;   // ikonę ustawia administrator w config.json (pole "icon")
 const icon = g => {
   const e = ICONS_N[normKey(g)];
+  const own = (typeof cfg !== "undefined" && cfg && cfg.iconOf && cfg.iconOf[g]) || "";
+  if(own && ICON_OK.test(own)) return `<img class="ico" src="${own}" ${e ? `data-fb="${e.file}" ` : ""}alt="" onerror="imgFail(this)">`;
   if(!e) return "";
   return `<img class="ico" src="${e.file}" ${e.url ? `data-fb="${e.url}" ` : ""}alt="" onerror="imgFail(this)">`;
 };
@@ -482,6 +520,23 @@ pl: {
   h_hplayers:"Gracze w okresie", h_hdaily:"Dzień po dniu", h_hspots:"Spoty",
   th_sessions:"Sesje", th_hours:"Czas", th_dmg_h:"Obr. / h", th_heal_h:"Lecz. / h", th_profit:"Profit", th_profit_h:"Profit / h",
   th_profit_hp:"Profit / h / gracz", th_spot:"Spot", th_day:"Doba", no_hunts:"Brak zapisanych sesji w tym okresie.",
+  tab_manage:"Zarządzaj drużyną", h_manage:"Zarządzaj drużyną", leader_tag:"lider",
+  mg_info:"Drużyną może zarządzać tylko jej lider. Zaloguj się kodem wpisanym w komentarzu swojej postaci na tibia.com, a zostaniesz zalogowany w tej przeglądarce na 30 dni. Możesz zmienić nazwę drużyny, dodawać i usuwać członków, przekazać rolę lidera albo rozwiązać drużynę.",
+  mg_btn_verify:"Zweryfikuj i zaloguj", mg_who:"Nick {nick} jest w drużynie {team} (serwer {world}).",
+  mg_s4:"Wróć tutaj i kliknij „Zweryfikuj i zaloguj”. Dane mogą się odświeżyć dopiero po kilku minutach, więc przy błędzie odczekaj chwilę i spróbuj ponownie.",
+  mg_s5:"Po zalogowaniu możesz usunąć kod z komentarza. Zostaniesz zalogowany w tej przeglądarce na 30 dni.",
+  mg_logged:"Zalogowany jako {nick}. Drużyna: {team} (serwer {world}). Lider: {leader}.", mg_refresh:"Odśwież", mg_logout:"Wyloguj",
+  mg_noleader:"Ta drużyna nie ma jeszcze lidera. Zanim ktokolwiek zacznie nią zarządzać, jeden z członków musi zostać liderem.", mg_claim:"Zostań liderem",
+  mg_notleader:"Nie jesteś liderem tej drużyny (lider: {leader}). Zarządzać może tylko lider.",
+  mg_h_name:"Nazwa drużyny", mg_rename:"Zmień nazwę", mg_h_members:"Członkowie", th_role:"Rola", role_leader:"Lider", role_member:"Członek",
+  mg_remove:"Usuń", mg_transfer:"Przekaż rolę lidera", mg_confirm_remove:"Usunąć {nick} z drużyny?",
+  mg_confirm_transfer:"Przekazać rolę lidera graczowi {nick}? Stracisz możliwość zarządzania drużyną.",
+  mg_h_add:"Dodaj członka", mg_add_info:"Nowa postać musi grać na tym samym serwerze i nie może być w żadnej drużynie. Kod wpisuje właściciel tej postaci w jej komentarzu na tibia.com.",
+  mg_add_nick:"Nick nowego członka", mg_add_gen:"Generuj kod", mg_add_verify:"Zweryfikuj i dodaj", mg_add_code:"Kod dla postaci {nick} (ważny 24 godziny):",
+  mg_add_steps:"Właściciel tej postaci wpisuje kod w jej komentarzu na tibia.com. Potem kliknij „Zweryfikuj i dodaj”. Dane mogą się odświeżyć po kilku minutach.",
+  mg_full:"Drużyna ma już maksymalną liczbę graczy ({max}).", mg_h_disband:"Rozwiąż drużynę",
+  mg_disband_info:"Nicki zostaną zwolnione, a drużyna zniknie ze strony (zapisane sesje polowań zostają w historii). Aby potwierdzić, wpisz nazwę drużyny.",
+  mg_disband:"Rozwiąż drużynę", mg_ok:"Zgłoszenie przyjęte. Zmiana pojawi się na stronie w ciągu kilku minut.",
   dow:["PN","WT","ŚR","CZ","PT","SB","ND"]
 },
 en: {
@@ -573,6 +628,23 @@ en: {
   h_hplayers:"Players in the period", h_hdaily:"Day by day", h_hspots:"Spots",
   th_sessions:"Sessions", th_hours:"Time", th_dmg_h:"Dmg / h", th_heal_h:"Heal / h", th_profit:"Profit", th_profit_h:"Profit / h",
   th_profit_hp:"Profit / h / player", th_spot:"Spot", th_day:"Day", no_hunts:"No saved sessions in this period.",
+  tab_manage:"Manage team", h_manage:"Manage team", leader_tag:"leader",
+  mg_info:"Only the team leader can manage the team. Log in with a code entered in the comment of your character on tibia.com, and you stay logged in in this browser for 30 days. You can rename the team, add and remove members, transfer leadership or disband the team.",
+  mg_btn_verify:"Verify and log in", mg_who:"Nickname {nick} is in team {team} (server {world}).",
+  mg_s4:"Come back here and click “Verify and log in”. The data may take a few minutes to refresh, so if you get an error, wait a moment and try again.",
+  mg_s5:"After logging in you can remove the code from the comment. You stay logged in in this browser for 30 days.",
+  mg_logged:"Logged in as {nick}. Team: {team} (server {world}). Leader: {leader}.", mg_refresh:"Refresh", mg_logout:"Log out",
+  mg_noleader:"This team has no leader yet. Before anyone can manage it, one of the members must become the leader.", mg_claim:"Become the leader",
+  mg_notleader:"You are not the leader of this team (leader: {leader}). Only the leader can manage it.",
+  mg_h_name:"Team name", mg_rename:"Rename", mg_h_members:"Members", th_role:"Role", role_leader:"Leader", role_member:"Member",
+  mg_remove:"Remove", mg_transfer:"Transfer leadership", mg_confirm_remove:"Remove {nick} from the team?",
+  mg_confirm_transfer:"Transfer leadership to {nick}? You will lose the ability to manage the team.",
+  mg_h_add:"Add a member", mg_add_info:"The new character must play on the same server and must not be in any team. The owner of that character enters the code in its comment on tibia.com.",
+  mg_add_nick:"New member nickname", mg_add_gen:"Generate code", mg_add_verify:"Verify and add", mg_add_code:"Code for character {nick} (valid for 24 hours):",
+  mg_add_steps:"The owner of that character enters the code in its comment on tibia.com. Then click “Verify and add”. The data may take a few minutes to refresh.",
+  mg_full:"The team already has the maximum number of players ({max}).", mg_h_disband:"Disband the team",
+  mg_disband_info:"The nicknames will be released and the team disappears from the site (saved hunt sessions stay in the history). Type the team name to confirm.",
+  mg_disband:"Disband team", mg_ok:"Request accepted. The change will appear on the site within a few minutes.",
   dow:["MON","TUE","WED","THU","FRI","SAT","SUN"]
 }};
 let lang = (()=>{ const s = store.get("lang"); if(s==="pl"||s==="en") return s; return (navigator.language||"").toLowerCase().startsWith("pl") ? "pl" : "en"; })();
@@ -593,6 +665,7 @@ function refreshLang(){
   if(formRefresh) formRefresh();
   if(reclaimRefresh) reclaimRefresh();
   if(lootRefresh) lootRefresh();
+  if(manageRefresh) manageRefresh();
 }
 // ========================================
 
@@ -648,10 +721,10 @@ async function load(){
     const r = await fetch(p+"?t="+ts); if(!r.ok) throw new Error(p+" – "+r.status); return r.json();
   };
   cfg = await get("config.json");
-  cfg.worldOf = {};
+  cfg.worldOf = {}; cfg.leaderOf = {}; cfg.iconOf = {};
   for(const [g,v] of Object.entries(cfg.groups)){
-    if(Array.isArray(v)) cfg.worldOf[g] = cfg.world;
-    else { cfg.worldOf[g] = v.world || cfg.world; cfg.groups[g] = v.players || []; }
+    if(Array.isArray(v)){ cfg.worldOf[g] = cfg.world; cfg.leaderOf[g] = ""; cfg.iconOf[g] = ""; }
+    else { cfg.worldOf[g] = v.world || cfg.world; cfg.leaderOf[g] = v.leader || ""; cfg.iconOf[g] = v.icon || ""; cfg.groups[g] = v.players || []; }
   }
   Object.keys(ICONS).filter(k=>!Object.keys(cfg.groups).some(g=>normKey(g)===normKey(k)))
     .forEach(k=>console.warn("ICONS: w config.json nie ma drużyny o nazwie", k));
@@ -672,6 +745,7 @@ async function load(){
   initReclaim();
   initLoot();
   initHunts();
+  initManage();
 }
 
 const fmtDay = d => `${d.slice(8)}.${d.slice(5,7)}.${d.slice(0,4)}`;
@@ -782,7 +856,8 @@ function render(){
     const rows = st.items.map(it=>{
       if(it.gain===null) return `<tr><td>${it.n}</td><td>${voc(it.n)}</td><td colspan="2" class="approx">${t("no_data")}</td></tr>`;
       const approx = !(it.x.exact&&it.y.exact), dl = it.y.level-it.x.level;
-      return `<tr><td>${it.n}${approx?' <span class="approx">'+t("approx")+'</span>':''}</td>
+      const lead = cfg.leaderOf[g] && cfg.leaderOf[g].toLowerCase()===it.n.toLowerCase() ? ' <span class="approx">★ '+t("leader_tag")+'</span>' : '';
+      return `<tr><td>${it.n}${lead}${approx?' <span class="approx">'+t("approx")+'</span>':''}</td>
         <td>${voc(it.n)}</td>
         <td>${it.y.level}${dl?` <span class="${cls(dl)}">(${dl>0?"+":""}${dl})</span>`:""}</td>
         <td class="${cls(it.gain)}">${fmt(it.gain)}</td></tr>`;
@@ -1325,15 +1400,168 @@ function initHunts(){
   document.querySelectorAll("[data-hm]").forEach(b=>b.onclick=()=>{ hMetric = b.dataset.hm; drawHunts(); });
 }
 
-const TABS = ["przeglad","druzyny","profesje","loot","polowania","dodaj","odzyskaj"];
+// ----- zarządzanie drużyną (tylko lider) -----
+const MG_KEY = "mgSession";
+let mTok = null, mTsId = null, mTsMounted = false, mBusy = false, mPending = null, mState = null, mAdd = null, manageRefresh = null;
+function mSet(id, text, kind){ $(id).textContent = text || ""; $(id).className = kind || ""; }
+function mSession(){
+  try{ const s = JSON.parse(store.get(MG_KEY)||"null"); if(s && s.token && s.exp > Date.now()) return s; }catch(e){}
+  return null;
+}
+async function mFetch(path, body, withTs){
+  const sess = mSession();
+  const payload = {...body, lang};
+  if(sess) payload.token = sess.token;
+  if(withTs) payload.turnstileToken = mTok;
+  try{
+    const r = await fetch(path, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(payload)});
+    let d = {}; try{ d = await r.json(); }catch(e){}
+    return {ok:r.ok, status:r.status, data:d};
+  }catch(e){ return {ok:false, status:0, data:{errors:[t("err_conn")]}}; }
+}
+function mLoginButtons(){
+  const nickOk = NICK_OK.test(normS($("mNick").value));
+  $("mSend").disabled = mBusy || !nickOk || !mTok;
+  $("mVerify").disabled = mBusy || !mTok;
+}
+function mTsReset(){ mTok = null; mLoginButtons(); try{ if(window.turnstile && mTsId!==null) turnstile.reset(mTsId); }catch(e){} }
+function mountManageTs(){
+  if(mTsMounted) return;
+  if(TURNSTILE_SITEKEY.startsWith("WKLEJ")){ mSet("mMsg", t("err_ts_conf"), "err"); return; }
+  mTsMounted = true;
+  let tries = 0;
+  const mount = () => {
+    if(window.turnstile){
+      mTsId = turnstile.render("#tsBox4", {sitekey:TURNSTILE_SITEKEY, theme:"dark", language:lang,
+        callback:x=>{ mTok=x; mLoginButtons(); }, "expired-callback":()=>{ mTok=null; mLoginButtons(); }, "error-callback":()=>{ mTok=null; mLoginButtons(); }});
+    } else if(tries++ < 50) setTimeout(mount, 200);
+    else mSet("mMsg", t("err_ts_load"), "err");
+  };
+  mount();
+}
+// który ekran: logowanie (nick / kod) albo panel
+function showManage(){
+  const logged = !!(mSession() && mState);
+  $("mgLogin").hidden = logged; $("mgPanel").hidden = !logged;
+  if(logged){ renderMgPanel(); return; }
+  const p = mPending;
+  $("mStepNick").hidden = !!p; $("mStepCode").hidden = !p;
+  $("mSend").hidden = !!p; $("mVerify").hidden = !p; $("mReset").hidden = !p;
+  if(p){ $("mWho").textContent = t("mg_who",{nick:p.nick, team:p.team, world:p.world}); $("mNickShow").textContent = p.nick; $("mCode").textContent = p.code; }
+  mLoginButtons();
+}
+async function mLoadStatus(){
+  const sess = mSession(); if(!sess){ mState = null; return; }
+  const r = await mFetch("/api/manage/status", {});
+  if(r.ok) mState = r.data;
+  else { mState = null; if(r.status===401){ store.set(MG_KEY,""); } }
+}
+async function mAfterAction(){ await new Promise(r=>setTimeout(r,4000)); await mLoadStatus(); showManage(); }
+async function mDo(action, extra){
+  if(mBusy) return; mBusy = true; mSet("mgMsg", t("checking"));
+  const r = await mFetch("/api/manage/action", {action, ...extra});
+  mBusy = false;
+  if(r.ok){ mSet("mgMsg", t("mg_ok"), "ok"); mAfterAction(); }
+  else {
+    mSet("mgMsg", (r.data.errors||[t("err_generic")]).join(" "), "err");
+    if(r.status===401){ store.set(MG_KEY,""); mState = null; showManage(); }
+  }
+}
+function renderMgPanel(){
+  const s = mState, isLeader = s.isLeader, leader = s.leader || "";
+  const head = `<h2>${t("h_manage")}: ${esc(s.team)}</h2>
+    <p>${esc(t("mg_logged",{nick:s.nick, team:s.team, world:s.world, leader: leader||"–"}))}
+    <button class="mini" id="mgRefresh">${t("mg_refresh")}</button> <button class="mini" id="mgLogout">${t("mg_logout")}</button></p>`;
+  let body = "";
+  if(!leader){
+    body = `<p class="note">${t("mg_noleader")}</p><button id="mgClaim">${t("mg_claim")}</button>`;
+  } else if(!isLeader){
+    body = `<p id="mgNotLeader" class="err">${esc(t("mg_notleader",{leader}))}</p>`;
+  } else {
+    const rows = s.players.map(n => {
+      const lead = n.toLowerCase()===leader.toLowerCase();
+      return `<tr><td class="l">${esc(n)}</td><td class="l">${lead ? "★ "+t("role_leader") : t("role_member")}</td><td class="r">${lead ? "" :
+        `<button class="mini" data-mg="remove" data-n="${esc(n)}">${t("mg_remove")}</button> <button class="mini" data-mg="transfer" data-n="${esc(n)}">${t("mg_transfer")}</button>`}</td></tr>`; }).join("");
+    const full = s.players.length >= MAX_TEAM;
+    const addBox = full ? `<p class="note">${t("mg_full",{max:MAX_TEAM})}</p>` : (mAdd ? `
+      <p class="note" style="margin-bottom:0">${esc(t("mg_add_code",{nick:mAdd.nick}))}</p><div class="codebox">${esc(mAdd.code)}</div>
+      <p class="note">${t("mg_add_steps")}</p>
+      <button id="mgAddVerify">${t("mg_add_verify")}</button> <button id="mgAddCancel">${t("btn_reset")}</button>` : `
+      <p class="note">${t("mg_add_info")}</p>
+      <label><span>${t("mg_add_nick")}</span><input id="mgAddNick" maxlength="30" autocomplete="off"></label>
+      <button id="mgAddGen">${t("mg_add_gen")}</button>`);
+    body = `<h3 class="sub2">${t("mg_h_name")}</h3>
+      <div class="row"><input id="mgName" maxlength="30" value="${esc(s.team)}" autocomplete="off"><button id="mgRename">${t("mg_rename")}</button></div>
+      <h3 class="sub2">${t("mg_h_members")}</h3>
+      <div class="scroll"><table><thead><tr><th class="l">${t("th_player")}</th><th class="l">${t("th_role")}</th><th class="r"></th></tr></thead><tbody>${rows}</tbody></table></div>
+      <h3 class="sub2">${t("mg_h_add")}</h3>${addBox}
+      <h3 class="sub2">${t("mg_h_disband")}</h3>
+      <p class="note">${t("mg_disband_info")}</p>
+      <div class="row"><input id="mgConfirm" maxlength="30" autocomplete="off" placeholder="${esc(s.team)}"><button id="mgDisband" disabled>${t("mg_disband")}</button></div>`;
+  }
+  $("mgBody").innerHTML = head + body;
+  const on = (id, fn) => { const e = $(id); if(e) e.onclick = fn; };
+  on("mgLogout", () => { store.set(MG_KEY,""); mState = null; mAdd = null; mSet("mgMsg",""); showManage(); });
+  on("mgRefresh", async () => { await mLoadStatus(); showManage(); });
+  on("mgClaim", () => mDo("claim", {}));
+  on("mgRename", () => { const n = normS($("mgName").value); if(n && n!==s.team) mDo("rename", {name:n}); });
+  document.querySelectorAll("#mgBody [data-mg]").forEach(b => b.onclick = () => {
+    const n = b.dataset.n, a = b.dataset.mg;
+    if(confirm(t(a==="remove" ? "mg_confirm_remove" : "mg_confirm_transfer", {nick:n}))) mDo(a, {target:n});
+  });
+  const conf = $("mgConfirm");
+  if(conf) conf.oninput = () => { $("mgDisband").disabled = normS(conf.value).toLowerCase() !== s.team.toLowerCase(); };
+  on("mgDisband", () => mDo("disband", {confirm: normS($("mgConfirm").value)}));
+  on("mgAddGen", async () => {
+    const nick = normS($("mgAddNick").value); if(!NICK_OK.test(nick)){ mSet("mgMsg", t("lg_badname",{name:nick}), "err"); return; }
+    mSet("mgMsg", t("checking"));
+    const r = await mFetch("/api/manage/add-challenge", {nick});
+    if(!r.ok){ mSet("mgMsg", (r.data.errors||[t("err_generic")]).join(" "), "err"); return; }
+    mAdd = {nick:r.data.nick, code:r.data.code, t:r.data.t}; mSet("mgMsg",""); renderMgPanel();
+  });
+  on("mgAddCancel", () => { mAdd = null; mSet("mgMsg",""); renderMgPanel(); });
+  on("mgAddVerify", async () => {
+    mSet("mgMsg", t("checking"));
+    const r = await mFetch("/api/manage/add-verify", {nick:mAdd.nick, t:mAdd.t});
+    if(!r.ok){ mSet("mgMsg", (r.data.errors||[t("err_generic")]).join(" "), "err"); return; }
+    mAdd = null; mSet("mgMsg", t("mg_ok"), "ok"); renderMgPanel(); mAfterAction();
+  });
+}
+async function initManage(){
+  $("mNick").oninput = mLoginButtons;
+  $("mSend").onclick = async () => {
+    mBusy = true; mLoginButtons(); mSet("mMsg", t("checking"));
+    const r = await mFetch("/api/manage/challenge", {nick:normS($("mNick").value)}, true);
+    mBusy = false; mTsReset();
+    if(!r.ok){ mSet("mMsg", (r.data.errors||[t("err_generic")]).join(" "), "err"); return; }
+    mPending = {nick:r.data.nick, team:r.data.team, world:r.data.world, code:r.data.code, t:r.data.t};
+    mSet("mMsg",""); showManage();
+  };
+  $("mVerify").onclick = async () => {
+    mBusy = true; mLoginButtons(); mSet("mMsg", t("checking"));
+    const r = await mFetch("/api/manage/verify", {nick:mPending.nick, t:mPending.t}, true);
+    mBusy = false; mTsReset();
+    if(!r.ok){ mSet("mMsg", (r.data.errors||[t("err_generic")]).join(" "), "err"); return; }
+    store.set(MG_KEY, JSON.stringify({token:r.data.token, exp:r.data.expiresAt, nick:r.data.nick}));
+    mPending = null; mSet("mMsg",""); mState = {...r.data, isLeader: !!r.data.leader && r.data.leader.toLowerCase()===r.data.nick.toLowerCase()};
+    $("mNick").value = ""; showManage();
+  };
+  $("mReset").onclick = () => { mPending = null; mSet("mMsg",""); showManage(); };
+  manageRefresh = () => { mSet("mMsg",""); showManage(); };
+  await mLoadStatus();
+  showManage();
+}
+
+const TABS = ["przeglad","druzyny","profesje","loot","polowania","dodaj","odzyskaj","zarzadzaj"];
 function showTab(t){
   if(!TABS.includes(t)) t = "przeglad";
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("act", v.id==="v-"+t));
   document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on", b.dataset.tab===t));
-  const noFilters = ["dodaj","odzyskaj","loot"].includes(t), noMeta = noFilters || t==="polowania";
+  const noFilters = ["dodaj","odzyskaj","loot","zarzadzaj"].includes(t), noMeta = noFilters || t==="polowania";
   $("presetsWrap").style.display = noFilters ? "none" : "";
   if(t==="odzyskaj") mountReclaimTs();
   if(t==="loot") mountLootTs();
+  if(t==="zarzadzaj") mountManageTs();
   $("metricWrap").style.display = (t==="przeglad" || t==="druzyny") ? "" : "none";
   $("meta").style.display = noMeta ? "none" : "";
   $("warn").style.display = noMeta ? "none" : "";

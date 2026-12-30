@@ -39,6 +39,16 @@ const MSG = {
     notFound: p => `${p}: nie znaleziono takiej postaci w Tibii.`,
     wrongWorld: (n, w, want) => `${n}: gra na serwerze ${w}, a drużyna ma być z serwera ${want}.`,
     notInTeam: p => `${p}: nie ma w żadnej drużynie.`,
+    notLeader: l => `Tylko lider drużyny może nią zarządzać (lider: ${l}).`,
+    sessionBad: "Sesja zarządzania wygasła albo jest niepoprawna. Zaloguj się ponownie (wygeneruj nowy kod).",
+    hasLeader: l => `Drużyna ma już lidera (${l}).`,
+    notMember: n => `${n}: nie jest członkiem tej drużyny.`,
+    cantRemoveLeader: "Lidera nie można usunąć. Najpierw przekaż rolę lidera albo rozwiąż drużynę.",
+    tooFew: n => `Drużyna musi mieć co najmniej ${n} graczy.`,
+    teamFull: n => `Drużyna ma już maksymalną liczbę graczy (${n}).`,
+    confirmBad: "Wpisz nazwę drużyny, aby potwierdzić rozwiązanie.",
+    badAction: "Nieznana akcja.",
+    selfTarget: "Nie można wybrać siebie.",
     lg: {
       header: "Nie rozpoznano nagłówka sesji. Wklej całą zawartość okna Party Hunt (od linijki „Session data: …”).",
       noplayers: "Nie znaleziono graczy w logu.",
@@ -71,6 +81,16 @@ const MSG = {
     notFound: p => `${p}: no such character found in Tibia.`,
     wrongWorld: (n, w, want) => `${n}: plays on server ${w}, but the team must be from server ${want}.`,
     notInTeam: p => `${p}: is not in any team.`,
+    notLeader: l => `Only the team leader can manage the team (leader: ${l}).`,
+    sessionBad: "The management session has expired or is invalid. Log in again (generate a new code).",
+    hasLeader: l => `The team already has a leader (${l}).`,
+    notMember: n => `${n}: is not a member of this team.`,
+    cantRemoveLeader: "The leader cannot be removed. First transfer leadership or disband the team.",
+    tooFew: n => `A team must have at least ${n} players.`,
+    teamFull: n => `The team already has the maximum number of players (${n}).`,
+    confirmBad: "Type the team name to confirm disbanding.",
+    badAction: "Unknown action.",
+    selfTarget: "You cannot choose yourself.",
     lg: {
       header: "The session header was not recognised. Paste the whole content of the Party Hunt window (starting from the “Session data: …” line).",
       noplayers: "No players found in the log.",
@@ -103,7 +123,9 @@ export default {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/api/")) return new Response("Not found", { status: 404 });
     if (request.method !== "POST") return json({ errors: ["Niedozwolona metoda."] }, 405);
-    const ROUTES = { "/api/challenge": challenge, "/api/verify": verify, "/api/reclaim/challenge": reclaimChallenge, "/api/reclaim/verify": reclaimVerify, "/api/hunt/add": huntAdd };
+    const ROUTES = { "/api/challenge": challenge, "/api/verify": verify, "/api/reclaim/challenge": reclaimChallenge, "/api/reclaim/verify": reclaimVerify, "/api/hunt/add": huntAdd,
+      "/api/manage/challenge": manageChallenge, "/api/manage/verify": manageVerify, "/api/manage/status": manageStatus,
+      "/api/manage/action": manageAction, "/api/manage/add-challenge": addChallenge, "/api/manage/add-verify": addVerify };
     if (!ROUTES[url.pathname]) return json({ errors: ["Nie znaleziono."] }, 404);
     if ((+request.headers.get("content-length") || 0) > (url.pathname === "/api/hunt/add" ? 16384 : 4096)) return json({ errors: ["Zbyt duże zapytanie."] }, 413);
     let body;
@@ -324,8 +346,9 @@ async function verify(b, env, request) {
   const ch = await checkCharacters(inp.players, inp.world, m, env);
   if (ch.errors.length) return json({ errors: ch.errors }, 422);
   const code = await makeCode(env.CODE_SECRET, inp.world, inp.team, inp.players, t);
-  const found = ch.chars.some(c => (c.comment || "").replace(/\s+/g, "").toUpperCase().includes(code));
-  const data = JSON.stringify({ team: inp.team, world: ch.world, players: ch.names });
+  const idx = ch.chars.findIndex(c => (c.comment || "").replace(/\s+/g, "").toUpperCase().includes(code));
+  const found = idx >= 0;
+  const data = JSON.stringify({ team: inp.team, world: ch.world, players: ch.names, leader: found ? ch.names[idx] : "" });
   if (!found) {
     if (!ch.unavailable) return json({ errors: [m.noCode] }, 422);
     // API postaci Tibii niedostępne: komentarza nie da się sprawdzić automatycznie -> ręczna weryfikacja przez administratora
@@ -355,7 +378,7 @@ function findInConfig(cfg, nick) {
   for (const [team, v] of Object.entries(cfg.groups || {})) {
     const list = Array.isArray(v) ? v : v.players || [];
     const hit = list.find(n => n.toLowerCase() === nick.toLowerCase());
-    if (hit) return { team, nick: hit, world: Array.isArray(v) ? cfg.world : v.world || cfg.world };
+    if (hit) return { team, nick: hit, world: Array.isArray(v) ? cfg.world : v.world || cfg.world, leader: Array.isArray(v) ? "" : v.leader || "", players: list };
   }
   return null;
 }
@@ -496,4 +519,158 @@ async function huntAdd(b, env, request) {
   };
   await createIssue(env, `[HUNT] ${team} – ${spot}`, "Sesja polowania zweryfikowana przez Workera.\n\n```json\n" + JSON.stringify(session) + "\n```");
   return json({ ok: true, team, world, spot });
+}
+
+// ---------- zarządzanie drużyną (tylko lider) ----------
+const SESSION_TTL_MS = 30 * 24 * 3600e3;   // jak długo lider zostaje zalogowany w przeglądarce po jednej weryfikacji kodem
+const b64u = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const b64uDecode = str => Uint8Array.from(atob(str.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+async function hmacKey(secret, usage) {
+  return crypto.subtle.importKey("raw", enc(secret), { name: "HMAC", hash: "SHA-256" }, false, [usage]);
+}
+async function signSession(secret, nick) {
+  const payload = b64u(enc(JSON.stringify({ n: nick, e: Date.now() + SESSION_TTL_MS })));
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", await hmacKey(secret, "sign"), enc("mgmt|" + payload)));
+  return payload + "." + b64u(sig);
+}
+async function readSession(secret, token) {
+  try {
+    if (!secret || typeof token !== "string") return null;
+    const [payload, sig] = token.split(".");
+    if (!payload || !sig) return null;
+    if (!(await crypto.subtle.verify("HMAC", await hmacKey(secret, "verify"), b64uDecode(sig), enc("mgmt|" + payload)))) return null;
+    const d = JSON.parse(new TextDecoder().decode(b64uDecode(payload)));
+    return d && typeof d.n === "string" && d.e > Date.now() ? d : null;
+  } catch { return null; }
+}
+const eq = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
+const MIN_TEAM_SIZE = MIN_TEAM, MAX_TEAM_SIZE = MAX_TEAM;
+
+// zalogowany użytkownik: token musi być ważny, a nick nadal w drużynie (zmiana lidera lub usunięcie z drużyny unieważnia uprawnienia)
+async function authSession(b, env, m) {
+  const sess = await readSession(env.CODE_SECRET, b.token);
+  if (!sess) return { err: json({ errors: [m.sessionBad] }, 401) };
+  const cfg = await loadConfig(env);
+  const f = findInConfig(cfg, sess.n);
+  if (!f) return { err: json({ errors: [m.sessionBad] }, 401) };
+  return { cfg, f, isLeader: !!f.leader && eq(f.leader, f.nick) };
+}
+const teamView = f => ({ nick: f.nick, team: f.team, world: f.world, leader: f.leader, players: f.players });
+
+async function manageChallenge(b, env, request) {
+  const m = pickMsg(b);
+  if (!(await turnstileOk(b.turnstileToken, env, request))) return json({ errors: [m.bot] }, 403);
+  const nick = norm(b.nick);
+  if (!NICK_RE.test(nick)) return json({ errors: [m.badNick(nick)] }, 400);
+  const f = findInConfig(await loadConfig(env), nick);
+  if (!f) return json({ errors: [m.notInTeam(nick)] }, 404);
+  if (f.leader && !eq(f.leader, f.nick)) return json({ errors: [m.notLeader(f.leader)] }, 403);
+  const t = Date.now();
+  const code = await makeCode(env.CODE_SECRET, "manage", f.team, [f.nick], t, "MG-");
+  return json({ code, t, expiresAt: t + CODE_TTL_MS, nick: f.nick, team: f.team, world: f.world, leader: f.leader });
+}
+
+async function manageVerify(b, env, request) {
+  const m = pickMsg(b);
+  if (!(await turnstileOk(b.turnstileToken, env, request))) return json({ errors: [m.bot] }, 403);
+  const nick = norm(b.nick);
+  if (!NICK_RE.test(nick)) return json({ errors: [m.badNick(nick)] }, 400);
+  const t = Number(b.t), now = Date.now();
+  if (!Number.isFinite(t) || t > now + 60e3 || now - t > CODE_TTL_MS) return json({ errors: [m.expired] }, 400);
+  const f = findInConfig(await loadConfig(env), nick);
+  if (!f) return json({ errors: [m.notInTeam(nick)] }, 404);
+  if (f.leader && !eq(f.leader, f.nick)) return json({ errors: [m.notLeader(f.leader)] }, 403);
+  const code = await makeCode(env.CODE_SECRET, "manage", f.team, [f.nick], t, "MG-");
+  const c = await lookupCharacter(f.nick, env);
+  if (c.error) return c.transient ? json({ errors: [m.tempDown] }, 503) : json({ errors: [m.charFail(f.nick, c.error)] }, 422);
+  if (!c.name) return json({ errors: [m.notFound(f.nick)] }, 422);
+  if (!eq(c.name, f.nick) || !(c.comment || "").replace(/\s+/g, "").toUpperCase().includes(code)) return json({ errors: [m.noCode] }, 422);
+  return json({ ok: true, token: await signSession(env.CODE_SECRET, f.nick), expiresAt: Date.now() + SESSION_TTL_MS, ...teamView(f) });
+}
+
+async function manageStatus(b, env) {
+  const m = pickMsg(b);
+  const a = await authSession(b, env, m);
+  if (a.err) return a.err;
+  return json({ ok: true, isLeader: a.isLeader, ...teamView(a.f) });
+}
+
+async function manageAction(b, env) {
+  const m = pickMsg(b);
+  const a = await authSession(b, env, m);
+  if (a.err) return a.err;
+  const { cfg, f, isLeader } = a, action = String(b.action || "");
+  const body = { action, team: f.team, actor: f.nick };
+  const target = norm(b.target);
+  const member = () => f.players.find(n => eq(n, target));
+
+  if (action === "claim") {
+    if (f.leader) return json({ errors: [m.hasLeader(f.leader)] }, 409);
+  } else {
+    if (!f.leader) return json({ errors: [m.notLeader("–")] }, 403);
+    if (!isLeader) return json({ errors: [m.notLeader(f.leader)] }, 403);
+    if (action === "rename") {
+      const name = norm(b.name);
+      if (!TEAM_RE.test(name)) return json({ errors: [m.team] }, 400);
+      const taken = Object.keys(cfg.groups).some(g => eq(g, name) && !eq(g, f.team));
+      if (taken) return json({ errors: [m.teamExists(name)] }, 409);
+      body.name = name;
+    } else if (action === "remove") {
+      const mem = member();
+      if (!mem) return json({ errors: [m.notMember(target)] }, 404);
+      if (eq(mem, f.leader)) return json({ errors: [m.cantRemoveLeader] }, 400);
+      if (f.players.length - 1 < MIN_TEAM_SIZE) return json({ errors: [m.tooFew(MIN_TEAM_SIZE)] }, 400);
+      body.target = mem;
+    } else if (action === "transfer") {
+      const mem = member();
+      if (!mem) return json({ errors: [m.notMember(target)] }, 404);
+      if (eq(mem, f.nick)) return json({ errors: [m.selfTarget] }, 400);
+      body.target = mem;
+    } else if (action === "disband") {
+      if (!eq(norm(b.confirm), f.team)) return json({ errors: [m.confirmBad] }, 400);
+    } else return json({ errors: [m.badAction] }, 400);
+  }
+  await createIssue(env, `[MANAGE] ${action} – ${f.team}`, "Zmiana w drużynie zgłoszona przez lidera (sesja zarządzania).\n\n```json\n" + JSON.stringify(body) + "\n```");
+  return json({ ok: true, action });
+}
+
+// dodawanie członka: nowa postać musi potwierdzić się kodem w swoim komentarzu (nikt nie zajmie cudzego nicku)
+async function addCheck(b, env, m) {
+  const a = await authSession(b, env, m);
+  if (a.err) return { err: a.err };
+  if (!a.f.leader || !a.isLeader) return { err: json({ errors: [m.notLeader(a.f.leader || "–")] }, 403) };
+  if (a.f.players.length >= MAX_TEAM_SIZE) return { err: json({ errors: [m.teamFull(MAX_TEAM_SIZE)] }, 400) };
+  const nick = norm(b.nick);
+  if (!NICK_RE.test(nick)) return { err: json({ errors: [m.badNick(nick)] }, 400) };
+  const taken = findInConfig(a.cfg, nick);
+  if (taken) return { err: json({ errors: [m.inDb(nick)] }, 409) };
+  return { ...a, nick };
+}
+async function addChallenge(b, env) {
+  const m = pickMsg(b);
+  const a = await addCheck(b, env, m);
+  if (a.err) return a.err;
+  const c = await lookupCharacter(a.nick, env);
+  if (c.error) return c.transient ? json({ errors: [m.tempDown] }, 503) : json({ errors: [m.charFail(a.nick, c.error)] }, 422);
+  if (!c.name) return json({ errors: [m.notFound(a.nick)] }, 422);
+  if (!eq(c.world, a.f.world)) return json({ errors: [m.wrongWorld(c.name, c.world, a.f.world)] }, 422);
+  const t = Date.now();
+  const code = await makeCode(env.CODE_SECRET, "add|" + a.f.nick, a.f.team, [c.name], t, "AD-");
+  return json({ code, t, expiresAt: t + CODE_TTL_MS, nick: c.name });
+}
+async function addVerify(b, env) {
+  const m = pickMsg(b);
+  const a = await addCheck(b, env, m);
+  if (a.err) return a.err;
+  const t = Number(b.t), now = Date.now();
+  if (!Number.isFinite(t) || t > now + 60e3 || now - t > CODE_TTL_MS) return json({ errors: [m.expired] }, 400);
+  const c = await lookupCharacter(a.nick, env);
+  if (c.error) return c.transient ? json({ errors: [m.tempDown] }, 503) : json({ errors: [m.charFail(a.nick, c.error)] }, 422);
+  if (!c.name) return json({ errors: [m.notFound(a.nick)] }, 422);
+  if (!eq(c.world, a.f.world)) return json({ errors: [m.wrongWorld(c.name, c.world, a.f.world)] }, 422);
+  const code = await makeCode(env.CODE_SECRET, "add|" + a.f.nick, a.f.team, [c.name], t, "AD-");
+  if (!(c.comment || "").replace(/\s+/g, "").toUpperCase().includes(code)) return json({ errors: [m.noCode] }, 422);
+  await createIssue(env, `[MANAGE] add – ${a.f.team}`, "Dodanie członka (potwierdzone kodem w komentarzu nowej postaci).\n\n```json\n" +
+    JSON.stringify({ action: "add", team: a.f.team, actor: a.f.nick, target: c.name }) + "\n```");
+  return json({ ok: true, nick: c.name });
 }

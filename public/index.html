@@ -123,6 +123,23 @@ footer.foot a{color:var(--gold)}
 #rMsg.ok{color:var(--pos)} #rMsg.err{color:var(--neg)}
 #warn{color:var(--warn);font-size:12px;margin:-12px 0 18px}
 #warn:empty{display:none}
+.big{font-size:15px;margin:0 0 10px}
+.transfers{list-style:none;margin:0 0 12px;padding:0}
+.transfers li{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--line)}
+button.mini{min-width:0;padding:4px 10px;font-family:Verdana,Geneva,sans-serif;font-size:12px;letter-spacing:0}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:0 0 16px}
+.statgrid.best{margin:16px 0 0}
+.sc{background:var(--panel2);border:2px solid var(--frame);border-radius:2px;padding:10px 12px}
+.sl{font-size:11px;color:var(--muted)} .sv{font-size:18px;font-weight:700;color:var(--gold)} .ss{font-size:11px;color:var(--muted)}
+.pcell{display:grid;grid-template-columns:46px minmax(80px,1fr) 88px;align-items:center;gap:8px;min-width:240px;text-align:right}
+.pcell span:first-child{text-align:left}
+.pbar{height:8px;background:#0a1020;border:1px solid #000}
+.pbar i{display:block;height:100%}
+.pbar.d i{background:#c0453a} .pbar.h i{background:#3f9a4b} .pbar.s i{background:#3a68b0}
+#lLog{max-width:760px;min-height:210px;font-family:Consolas,Menlo,monospace;font-size:12px}
+#lMsg,#lSaveMsg,#lSaveInfo{min-height:1.4em;font-size:13px}
+#lMsg.err,#lSaveMsg.err,#lSaveInfo.err{color:var(--neg)} #lMsg.ok,#lSaveMsg.ok{color:var(--pos)}
+#hEmpty{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -135,6 +152,8 @@ footer.foot a{color:var(--gold)}
     <button data-tab="przeglad" data-i18n="tab_overview">Przegląd</button>
     <button data-tab="druzyny" data-i18n="tab_teams">Drużyny</button>
     <button data-tab="profesje" data-i18n="tab_voc">Profesje</button>
+    <button data-tab="loot" data-i18n="tab_loot">Loot splitter</button>
+    <button data-tab="polowania" data-i18n="tab_hunts">Statystyki polowań</button>
     <button data-tab="dodaj" data-i18n="tab_add">Dodaj drużynę</button>
     <button data-tab="odzyskaj" data-i18n="tab_reclaim">Odzyskaj nick</button>
   </nav>
@@ -199,6 +218,46 @@ footer.foot a{color:var(--gold)}
       <p class="note" id="vocLegend"></p>
       <div class="scroll"><table id="vocTable"></table></div>
     </section>
+  </div>
+
+  <div class="view" id="v-loot">
+    <section class="card form" id="lootCard">
+      <h2 data-i18n="h_loot">Loot splitter</h2>
+      <p class="note" data-i18n="loot_info"></p>
+      <label><span data-i18n="lab_log">Zawartość okna Party Hunt</span><textarea id="lLog" rows="10" autocomplete="off" spellcheck="false"></textarea></label>
+      <p id="lMsg" role="status"></p>
+      <div class="row">
+        <button id="lCalc" disabled data-i18n="btn_calc">Oblicz podział</button>
+        <button id="lClear" data-i18n="btn_clear">Wyczyść</button>
+      </div>
+    </section>
+    <div id="lResult" hidden>
+      <section class="card" id="lSplit"></section>
+      <section class="card" id="lStats"></section>
+    </div>
+    <section class="card form" id="lSave">
+      <h2 data-i18n="h_save">Zapisz sesję w statystykach</h2>
+      <p id="lSaveInfo"></p>
+      <label><span data-i18n="lab_spot">Nazwa spota</span><input id="lSpot" list="spotList" maxlength="60" autocomplete="off"><datalist id="spotList"></datalist></label>
+      <div id="tsBox3" style="margin:6px 0 12px;min-height:65px"></div>
+      <p id="lSaveMsg" role="status"></p>
+      <button id="lSaveBtn" disabled data-i18n="btn_save">Zapisz sesję</button>
+    </section>
+  </div>
+
+  <div class="view" id="v-polowania">
+    <p class="note" data-i18n="note_hunts"></p>
+    <div class="filters">
+      <div><span class="lab" data-i18n="lab_team">Drużyna</span><select id="hTeam" data-i18n-aria="lab_team" aria-label="Drużyna"></select></div>
+      <div><span class="lab" data-i18n="lab_spot_f">Spot</span><select id="hSpot" data-i18n-aria="lab_spot_f" aria-label="Spot"></select></div>
+      <div><span class="lab" data-i18n="lab_hmetric">Wskaźnik</span>
+        <div class="seg"><button data-hm="damage" data-i18n="hm_damage">Obrażenia</button><button data-hm="healing" data-i18n="hm_healing">Leczenie</button><button data-hm="profit" data-i18n="hm_profit">Profit</button></div></div>
+    </div>
+    <p id="hEmpty" hidden></p>
+    <div class="statgrid" id="hCards"></div>
+    <section class="card"><h2 data-i18n="h_hplayers">Gracze w okresie</h2><div class="scroll"><table id="hPlayers"></table></div></section>
+    <section class="card"><h2 id="ttlHDaily"></h2><div class="chartbox"><canvas id="cHunt"></canvas></div><div class="scroll" style="margin-top:12px"><table id="hDaily"></table></div></section>
+    <section class="card"><h2 data-i18n="h_hspots">Spoty</h2><div class="scroll"><table id="hSpots"></table></div></section>
   </div>
 
   <div class="view" id="v-dodaj">
@@ -394,6 +453,33 @@ pl: {
   warn_start:"Uwaga: pierwszy snapshot tego okresu pochodzi z {time}, czyli {late} po server save, więc exp zdobyty wcześniej nie jest wliczony i wynik jest zaniżony.",
   warn_end:"Uwaga: ostatni snapshot kończący okres pochodzi z {time}, czyli {late} po server save, więc wynik zawiera exp z początku następnej doby.",
   dur_hm:"{h} h {m} min", dur_m:"{m} min",
+  tab_loot:"Loot splitter", tab_hunts:"Statystyki polowań", h_loot:"Loot splitter",
+  loot_info:"Wklej zawartość okna Party Hunt z gry (Party Hunt Analyser: skopiuj log do schowka). Strona policzy, kto komu ma przekazać gp, żeby wszyscy mieli po równo, i pokaże statystyki polowania. Sesję możesz też zapisać w statystykach swojej drużyny.",
+  lab_log:"Zawartość okna Party Hunt", btn_calc:"Oblicz podział", btn_clear:"Wyczyść",
+  lg_header:"Nie rozpoznano nagłówka sesji. Wklej całą zawartość okna Party Hunt (od linijki „Session data: …”).",
+  lg_noplayers:"Nie znaleziono graczy w logu.", lg_incomplete:"Brak danych gracza {name}. Wklej log w całości.",
+  lg_badname:"Niepoprawny nick w logu: {name}.",
+  lg_sums:"Sumy graczy nie zgadzają się z podsumowaniem sesji. Log mógł zostać skopiowany niepełny lub zmieniony.",
+  lg_duration:"Niepoprawny czas sesji (musi być dodatni i krótszy niż 24 godziny).",
+  h_split:"Podział lootu", res_balance:"Bilans polowania: {total} gp, co oznacza {each} gp dla każdego gracza.",
+  res_even:"Wszyscy mają już po równo, nikt nikomu nic nie przekazuje.", res_transfer:"{from} przekazuje {amount} gp graczowi {to}.",
+  res_copy:"Kopiuj", res_copied:"Skopiowano", res_copy_all:"Kopiuj rozliczenie",
+  h_hstats:"Statystyki polowania", st_time:"Czas polowania", st_team_h:"Zysk drużyny / h", st_player_h:"Zysk na gracza / h",
+  st_loot_gp:"Loot z 1 gp supplies", st_payback:"zwrot po ok. {m} min", st_dmg_s:"Obrażenia / s", st_heal_s:"Leczenie / s",
+  st_sup_h:"Supplies / h", st_loot_h:"Loot / h", th_dmg:"Obrażenia", th_heal:"Leczenie", th_sup:"Supplies", th_dmg_gp:"Obrażenia / gp", th_total:"Razem",
+  best_dmg:"Najwięcej obrażeń", best_heal:"Najwięcej leczenia", best_thrifty:"Najoszczędniejszy gracz", best_thrifty_v:"{n} obrażeń za 1 gp supplies",
+  h_save:"Zapisz sesję w statystykach", lab_spot:"Nazwa spota", btn_save:"Zapisz sesję",
+  save_info:"Drużyna: {team} (serwer {world}). Zapisana sesja trafi do zakładki „Statystyki polowań”.",
+  save_noteam:"Nie można zapisać sesji: wszyscy gracze z logu muszą należeć do jednej drużyny w bazie. Nie znaleziono: {list}.",
+  save_teams:"Nie można zapisać sesji: gracze z logu należą do różnych drużyn.", save_few:"Do zapisania potrzeba co najmniej 2 graczy.",
+  save_ok:"Sesja została zapisana. Pojawi się w statystykach w ciągu kilku minut.", save_wait:"Najpierw wklej log i kliknij „Oblicz podział”.",
+  note_hunts:"Dane z zapisanych sesji Party Hunt w okresie wybranym u góry (doby od server save). Profit to udział gracza po równym podziale lootu w danej sesji.",
+  lab_team:"Drużyna", lab_spot_f:"Spot", all_spots:"Wszystkie spoty", lab_hmetric:"Wskaźnik w tabeli i na wykresie",
+  hm_damage:"Obrażenia", hm_healing:"Leczenie", hm_profit:"Profit",
+  hs_sessions:"Sesje", hs_time:"Czas polowania", hs_profit:"Profit drużyn", hs_profit_h:"Profit / h",
+  h_hplayers:"Gracze w okresie", h_hdaily:"Dzień po dniu", h_hspots:"Spoty",
+  th_sessions:"Sesje", th_hours:"Czas", th_dmg_h:"Obr. / h", th_heal_h:"Lecz. / h", th_profit:"Profit", th_profit_h:"Profit / h",
+  th_profit_hp:"Profit / h / gracz", th_spot:"Spot", th_day:"Doba", no_hunts:"Brak zapisanych sesji w tym okresie.",
   dow:["PN","WT","ŚR","CZ","PT","SB","ND"]
 },
 en: {
@@ -457,6 +543,33 @@ en: {
   warn_start:"Note: the first snapshot of this period is from {time}, which is {late} after server save, so exp gained earlier is not included and the result is understated.",
   warn_end:"Note: the last snapshot closing this period is from {time}, which is {late} after server save, so the result includes exp from the start of the next day.",
   dur_hm:"{h} h {m} min", dur_m:"{m} min",
+  tab_loot:"Loot splitter", tab_hunts:"Hunt stats", h_loot:"Loot splitter",
+  loot_info:"Paste the content of the Party Hunt window from the game (Party Hunt Analyser: copy the log to the clipboard). The site calculates who should transfer gp to whom so everyone ends up with an equal share, and shows hunt statistics. You can also save the session in your team’s statistics.",
+  lab_log:"Party Hunt window content", btn_calc:"Calculate split", btn_clear:"Clear",
+  lg_header:"The session header was not recognised. Paste the whole content of the Party Hunt window (starting from the “Session data: …” line).",
+  lg_noplayers:"No players found in the log.", lg_incomplete:"Missing data for player {name}. Paste the whole log.",
+  lg_badname:"Invalid nickname in the log: {name}.",
+  lg_sums:"The player totals do not match the session summary. The log may be incomplete or edited.",
+  lg_duration:"Invalid session time (must be positive and shorter than 24 hours).",
+  h_split:"Loot split", res_balance:"Hunt balance: {total} gp, which means {each} gp for each player.",
+  res_even:"Everyone already has an equal share, nobody needs to transfer anything.", res_transfer:"{from} transfers {amount} gp to {to}.",
+  res_copy:"Copy", res_copied:"Copied", res_copy_all:"Copy settlement",
+  h_hstats:"Hunt statistics", st_time:"Hunt time", st_team_h:"Team profit / h", st_player_h:"Profit per player / h",
+  st_loot_gp:"Loot per 1 gp of supplies", st_payback:"pays back after approx. {m} min", st_dmg_s:"Damage / s", st_heal_s:"Healing / s",
+  st_sup_h:"Supplies / h", st_loot_h:"Loot / h", th_dmg:"Damage", th_heal:"Healing", th_sup:"Supplies", th_dmg_gp:"Damage / gp", th_total:"Total",
+  best_dmg:"Most damage", best_heal:"Most healing", best_thrifty:"Most economical player", best_thrifty_v:"{n} damage per 1 gp of supplies",
+  h_save:"Save the session in the statistics", lab_spot:"Spot name", btn_save:"Save session",
+  save_info:"Team: {team} (server {world}). The saved session goes to the “Hunt stats” tab.",
+  save_noteam:"Cannot save the session: all players from the log must belong to one team in the database. Not found: {list}.",
+  save_teams:"Cannot save the session: the players from the log belong to different teams.", save_few:"At least 2 players are needed to save.",
+  save_ok:"The session has been saved. It will appear in the statistics within a few minutes.", save_wait:"First paste the log and click “Calculate split”.",
+  note_hunts:"Data from saved Party Hunt sessions in the period selected at the top (days from server save). Profit is the player’s share after an equal loot split in each session.",
+  lab_team:"Team", lab_spot_f:"Spot", all_spots:"All spots", lab_hmetric:"Metric in the table and chart",
+  hm_damage:"Damage", hm_healing:"Healing", hm_profit:"Profit",
+  hs_sessions:"Sessions", hs_time:"Hunt time", hs_profit:"Team profit", hs_profit_h:"Profit / h",
+  h_hplayers:"Players in the period", h_hdaily:"Day by day", h_hspots:"Spots",
+  th_sessions:"Sessions", th_hours:"Time", th_dmg_h:"Dmg / h", th_heal_h:"Heal / h", th_profit:"Profit", th_profit_h:"Profit / h",
+  th_profit_hp:"Profit / h / player", th_spot:"Spot", th_day:"Day", no_hunts:"No saved sessions in this period.",
   dow:["MON","TUE","WED","THU","FRI","SAT","SUN"]
 }};
 let lang = (()=>{ const s = store.get("lang"); if(s==="pl"||s==="en") return s; return (navigator.language||"").toLowerCase().startsWith("pl") ? "pl" : "en"; })();
@@ -476,6 +589,7 @@ function refreshLang(){
   buildWf(); buildMy(); buildChips(); render();
   if(formRefresh) formRefresh();
   if(reclaimRefresh) reclaimRefresh();
+  if(lootRefresh) lootRefresh();
 }
 // ========================================
 
@@ -525,10 +639,10 @@ function initFilters(){
 }
 
 async function load(){
-  const t = Date.now();
+  const ts = Date.now();
   const get = async p => {
-    try{ const r = await fetch(RAW+p+"?t="+t); if(r.ok) return await r.json(); }catch(e){}
-    const r = await fetch(p+"?t="+t); if(!r.ok) throw new Error(p+" – "+r.status); return r.json();
+    try{ const r = await fetch(RAW+p+"?t="+ts); if(r.ok) return await r.json(); }catch(e){}
+    const r = await fetch(p+"?t="+ts); if(!r.ok) throw new Error(p+" – "+r.status); return r.json();
   };
   cfg = await get("config.json");
   cfg.worldOf = {};
@@ -543,6 +657,8 @@ async function load(){
     .map(k=>{ const date=new Date(k); return {key:k, date, day:dayOf(date), data:hist[k]}; });
   if(snaps.length<1) throw new Error(t("err_nosnaps"));
   snaps.forEach((s,i)=>{ if(!(s.day in firstIdx)){ firstIdx[s.day]=i; days.push(s.day); } });
+  try{ const r = await fetch(RAW+"data/hunts.json?t="+ts); if(r.ok) hunts = (await r.json()).sessions || []; }catch(e){}
+  try{ const r = await fetch("spots.json"); if(r.ok) spotNames = ((await r.json()).spots || []).map(x=>x.name).filter(Boolean); }catch(e){}
   allWorlds = await fetchWorlds();
   initPicker();
   metric = store.get("metric")==="sum" ? "sum" : "avg";
@@ -551,6 +667,8 @@ async function load(){
   render();
   initForm();
   initReclaim();
+  initLoot();
+  initHunts();
 }
 
 const fmtDay = d => `${d.slice(8)}.${d.slice(5,7)}.${d.slice(0,4)}`;
@@ -679,6 +797,7 @@ function render(){
   drawDaily();
   drawLine(a,b);
   drawVocations(a,b);
+  drawHunts();
 }
 
 function themeColors(){
@@ -948,17 +1067,262 @@ function initReclaim(){
   showRStage();
 }
 
-const TABS = ["przeglad","druzyny","profesje","dodaj","odzyskaj"];
+// ---- parser logu Party Hunt (ta sama funkcja jest w index.html i w src/worker.js) ----
+const HUNT_NAME_RE = /^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ' -]{1,28}$/;
+function parseHuntLog(text){
+  const num = s => { const n = Number(String(s).replace(/[,\s]/g, "")); return Number.isFinite(n) ? n : NaN; };
+  const lines = String(text || "").replace(/\r/g, "").split("\n").map(l => l.trim()).filter(Boolean);
+  const head = lines.find(l => /^Session data:/i.test(l));
+  const m = head && head.match(/From\s+(\d{4})-(\d{2})-(\d{2}),?\s+(\d{1,2}):(\d{2}):(\d{2})\s+to\s+(\d{4})-(\d{2})-(\d{2}),?\s+(\d{1,2}):(\d{2}):(\d{2})/i);
+  if (!m) return { error: { code: "header" } };
+  const a = m.slice(1, 7).map(Number), b = m.slice(7, 13).map(Number);
+  const durationSec = Math.round((Date.UTC(b[0], b[1] - 1, b[2], b[3], b[4], b[5]) - Date.UTC(a[0], a[1] - 1, a[2], a[3], a[4], a[5])) / 1000);
+  if (!(durationSec > 0 && durationSec <= 24 * 3600)) return { error: { code: "duration" } };
+  const top = {}; let lootType = "", i = 0;
+  for (; i < lines.length; i++) {
+    const l = lines[i]; let k;
+    if (/^Session data:/i.test(l) || /^Session:/i.test(l)) continue;
+    if ((k = l.match(/^Loot Type:\s*(.+)$/i))) { lootType = k[1].trim(); continue; }
+    if ((k = l.match(/^(Loot|Supplies|Balance):\s*(-?[\d,]+)$/i)) && !(k[1].toLowerCase() in top)) { top[k[1].toLowerCase()] = num(k[2]); continue; }
+    break;
+  }
+  if (!["loot", "supplies", "balance"].every(x => Number.isFinite(top[x]))) return { error: { code: "header" } };
+  const players = []; let cur = null;
+  for (; i < lines.length; i++) {
+    const l = lines[i], k = l.match(/^(Loot|Supplies|Balance|Damage|Healing):\s*(-?[\d,]+)$/i);
+    if (k) { if (!cur) return { error: { code: "incomplete", name: "?" } }; cur[k[1].toLowerCase()] = num(k[2]); continue; }
+    const name = l.replace(/\s*\((?:Leader)\)\s*$/i, "").trim();
+    if (!HUNT_NAME_RE.test(name)) return { error: { code: "badname", name: l.slice(0, 40) } };
+    cur = { name, leader: /\(Leader\)\s*$/i.test(l) }; players.push(cur);
+  }
+  if (!players.length) return { error: { code: "noplayers" } };
+  for (const p of players) if (!["loot", "supplies", "balance", "damage", "healing"].every(x => Number.isFinite(p[x]))) return { error: { code: "incomplete", name: p.name } };
+  const sum = f => players.reduce((t, p) => t + p[f], 0);
+  if (sum("loot") !== top.loot || sum("supplies") !== top.supplies || top.balance !== top.loot - top.supplies || players.some(p => p.balance !== p.loot - p.supplies))
+    return { error: { code: "sums" } };
+  return { start: a, end: b, durationSec, lootType, loot: top.loot, supplies: top.supplies, balance: top.balance, players };
+}
+
+// ---- podział lootu: kto komu przekazuje gp, żeby wszyscy mieli po równo ----
+function splitLoot(s){
+  const n = s.players.length, target = s.balance / n;
+  const d = s.players.map(p => ({ name: p.name, d: Math.round(p.balance - target) }));
+  const drift = d.reduce((t, x) => t + x.d, 0); if (drift) d[0].d -= drift;
+  const pay = d.filter(x => x.d > 0).sort((p, q) => q.d - p.d).map(x => ({ ...x }));
+  const rec = d.filter(x => x.d < 0).map(x => ({ name: x.name, d: -x.d })).sort((p, q) => q.d - p.d);
+  const transfers = []; let i = 0, j = 0;
+  while (i < pay.length && j < rec.length) {
+    const amt = Math.min(pay[i].d, rec[j].d);
+    if (amt > 0) transfers.push({ from: pay[i].name, to: rec[j].name, amount: amt });
+    pay[i].d -= amt; rec[j].d -= amt;
+    if (pay[i].d === 0) i++; if (rec[j].d === 0) j++;
+  }
+  return { each: Math.round(target), transfers };
+}
+
+// ---- statystyki jednej sesji ----
+function huntStats(s){
+  const h = s.durationSec / 3600, n = s.players.length;
+  const dmg = s.players.reduce((t, p) => t + p.damage, 0), heal = s.players.reduce((t, p) => t + p.healing, 0);
+  const rows = s.players.map(p => ({ name: p.name, damage: p.damage, healing: p.healing, supplies: p.supplies,
+    dmgPct: dmg ? p.damage / dmg * 100 : 0, healPct: heal ? p.healing / heal * 100 : 0, supPct: s.supplies ? p.supplies / s.supplies * 100 : 0,
+    dmgPerGp: p.supplies > 0 ? p.damage / p.supplies : 0 }));
+  return { hours: h, teamProfitH: s.balance / h, playerProfitH: s.balance / h / n, lootPerGp: s.supplies ? s.loot / s.supplies : 0,
+    paybackMin: s.loot ? s.supplies / s.loot * s.durationSec / 60 : 0, dmgPerSec: dmg / s.durationSec, healPerSec: heal / s.durationSec,
+    suppliesH: s.supplies / h, lootH: s.loot / h, totalDamage: dmg, totalHealing: heal, rows,
+    topDamage: [...rows].sort((p, q) => q.damage - p.damage)[0], topHealing: [...rows].sort((p, q) => q.healing - p.healing)[0],
+    thrifty: [...rows].sort((p, q) => q.dmgPerGp - p.dmgPerGp)[0] };
+}
+
+// ----- Loot splitter + statystyki polowań -----
+const SPOT_OK = /^[\p{L}\p{N}][\p{L}\p{N} '’.,()\/&+-]{1,59}$/u;
+let hunts = [], spotNames = [], hTeam = "", hSpot = "", hMetric = "profit";
+let lParsed = null, lToken = null, lTsId = null, lTsMounted = false, lBusy = false, lootRefresh = null;
+const hms = s => { s = Math.round(s); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60; return `${h}:${String(m).padStart(2,"0")}:${String(x).padStart(2,"0")}`; };
+const fmt1 = n => n.toLocaleString(LOC(), {minimumFractionDigits:1, maximumFractionDigits:1});
+const fmt2 = n => n.toLocaleString(LOC(), {minimumFractionDigits:2, maximumFractionDigits:2});
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function teamOfPlayers(names){
+  if(!cfg) return {error:"noteam", list:names.join(", ")};
+  const found = names.map(n => Object.keys(cfg.groups).find(g => cfg.groups[g].some(x => x.toLowerCase()===n.toLowerCase())) || null);
+  const missing = names.filter((_,i)=>!found[i]);
+  if(missing.length) return {error:"noteam", list:missing.join(", ")};
+  if(new Set(found).size>1) return {error:"teams"};
+  return {team:found[0], world:cfg.worldOf[found[0]]};
+}
+function lSetMsg(id, text, kind){ $(id).textContent = text || ""; $(id).className = kind || ""; }
+
+function renderLoot(){
+  const s = lParsed;
+  if(!s){ $("lResult").hidden = true; return; }
+  const sp = splitLoot(s), st = huntStats(s);
+  const lines = sp.transfers.map(x => t("res_transfer",{from:x.from, amount:fmtAbs(x.amount), to:x.to}));
+  $("lSplit").innerHTML = `<h2>${t("h_split")}</h2>
+    <p class="big">${esc(t("res_balance",{total:fmtAbs(s.balance), each:fmtAbs(sp.each)}))}</p>`+
+    (sp.transfers.length ? `<ul class="transfers">${sp.transfers.map((x,i)=>`<li><span>${esc(lines[i])}</span>
+      <button class="mini" data-copy="transfer ${x.amount} to ${esc(x.to)}">${t("res_copy")}</button></li>`).join("")}</ul>
+      <button id="lCopyAll" class="mini">${t("res_copy_all")}</button>` : `<p class="note">${t("res_even")}</p>`);
+  document.querySelectorAll("#lSplit [data-copy]").forEach(b=>b.onclick=()=>copyText(b.dataset.copy, b));
+  if($("lCopyAll")) $("lCopyAll").onclick = () => copyText(t("res_balance",{total:fmtAbs(s.balance), each:fmtAbs(sp.each)})+"\n"+lines.join("\n"), $("lCopyAll"));
+
+  const card = (label, value, sub) => `<div class="sc"><div class="sl">${label}</div><div class="sv">${value}</div>${sub?`<div class="ss">${sub}</div>`:""}</div>`;
+  const bar = (pct, cls2, val) => `<div class="pcell"><span>${fmt1(pct)}%</span><div class="pbar ${cls2}"><i style="width:${Math.min(100,pct)}%"></i></div><span>${fmtAbs(val)}</span></div>`;
+  const dmgGp = s.supplies ? st.totalDamage / s.supplies : 0;
+  $("lStats").innerHTML = `<h2>${t("h_hstats")}</h2><div class="statgrid">
+    ${card(t("st_time"), hms(s.durationSec))}
+    ${card(t("st_team_h"), fmtAbs(st.teamProfitH)+" gp")}
+    ${card(t("st_player_h"), fmtAbs(st.playerProfitH)+" gp")}
+    ${card(t("st_loot_gp"), fmt2(st.lootPerGp)+" gp", t("st_payback",{m:Math.round(st.paybackMin)}))}
+    ${card(t("st_dmg_s"), fmtAbs(st.dmgPerSec))}
+    ${card(t("st_heal_s"), fmtAbs(st.healPerSec))}
+    ${card(t("st_sup_h"), fmtAbs(st.suppliesH)+" gp")}
+    ${card(t("st_loot_h"), fmtAbs(st.lootH)+" gp")}</div>
+    <div class="scroll"><table class="ptable"><thead><tr><th class="l">${t("th_player")}</th><th>${t("th_dmg")}</th><th>${t("th_heal")}</th><th>${t("th_sup")}</th><th class="r">${t("th_dmg_gp")}</th></tr></thead><tbody>
+    ${st.rows.map(r=>`<tr><td class="l">${esc(r.name)}</td><td>${bar(r.dmgPct,"d",r.damage)}</td><td>${bar(r.healPct,"h",r.healing)}</td><td>${bar(r.supPct,"s",r.supplies)}</td><td class="r">${fmt1(r.dmgPerGp)}</td></tr>`).join("")}
+    </tbody><tfoot><tr><td class="l">${t("th_total")}</td><td class="r">${fmtAbs(st.totalDamage)}</td><td class="r">${fmtAbs(st.totalHealing)}</td><td class="r">${fmtAbs(s.supplies)}</td><td class="r">${fmt1(dmgGp)}</td></tr></tfoot></table></div>
+    <div class="statgrid best">
+    ${card(t("best_dmg"), esc(st.topDamage.name), fmtAbs(st.topDamage.damage))}
+    ${card(t("best_heal"), esc(st.topHealing.name), fmtAbs(st.topHealing.healing))}
+    ${card(t("best_thrifty"), esc(st.thrifty.name), t("best_thrifty_v",{n:fmt1(st.thrifty.dmgPerGp)}))}</div>`;
+  $("lResult").hidden = false;
+}
+async function copyText(text, btn){
+  try{ await navigator.clipboard.writeText(text); const old = btn.textContent; btn.textContent = t("res_copied"); setTimeout(()=>{ btn.textContent = old; }, 1200); }catch(e){}
+}
+function lSaveInfo(){
+  const s = lParsed;
+  if(!s){ lSetMsg("lSaveInfo", t("save_wait")); return null; }
+  const names = s.players.map(p=>p.name), info = teamOfPlayers(names);
+  if(s.players.length < 2){ lSetMsg("lSaveInfo", t("save_few"), "err"); return null; }
+  if(info.error==="noteam"){ lSetMsg("lSaveInfo", t("save_noteam",{list:info.list}), "err"); return null; }
+  if(info.error==="teams"){ lSetMsg("lSaveInfo", t("save_teams"), "err"); return null; }
+  lSetMsg("lSaveInfo", t("save_info",{team:info.team, world:info.world}));
+  return info;
+}
+function lButtons(){
+  const spotOk = SPOT_OK.test(normS($("lSpot").value));
+  const info = lSaveInfo();   // zawsze odświeża komunikat o drużynie, także gdy spot jeszcze nie wpisany
+  $("lCalc").disabled = !$("lLog").value.trim();
+  $("lSaveBtn").disabled = lBusy || !lToken || !spotOk || !lParsed || !info;
+}
+function mountLootTs(){
+  if(lTsMounted) return;
+  if(TURNSTILE_SITEKEY.startsWith("WKLEJ")){ lSetMsg("lSaveMsg", t("err_ts_conf"), "err"); return; }
+  lTsMounted = true;
+  let tries = 0;
+  const mount = () => {
+    if(window.turnstile){
+      lTsId = turnstile.render("#tsBox3", {sitekey:TURNSTILE_SITEKEY, theme:"dark", language:lang,
+        callback:x=>{ lToken=x; lButtons(); }, "expired-callback":()=>{ lToken=null; lButtons(); }, "error-callback":()=>{ lToken=null; lButtons(); }});
+    } else if(tries++ < 50) setTimeout(mount, 200);
+    else lSetMsg("lSaveMsg", t("err_ts_load"), "err");
+  };
+  mount();
+}
+function initLoot(){
+  $("spotList").innerHTML = spotNames.map(n=>`<option value="${esc(n)}">`).join("");
+  $("lLog").oninput = lButtons; $("lSpot").oninput = lButtons;
+  $("lCalc").onclick = () => {
+    const r = parseHuntLog($("lLog").value);
+    if(r.error){ lParsed = null; lSetMsg("lMsg", t("lg_"+r.error.code, {name:r.error.name||""}), "err"); renderLoot(); lButtons(); return; }
+    lParsed = r; lSetMsg("lMsg", ""); renderLoot(); lButtons();
+  };
+  $("lClear").onclick = () => { $("lLog").value = ""; lParsed = null; lSetMsg("lMsg",""); lSetMsg("lSaveMsg",""); renderLoot(); lButtons(); };
+  $("lSaveBtn").onclick = async () => {
+    lBusy = true; lButtons(); lSetMsg("lSaveMsg", t("checking"));
+    try{
+      const r = await fetch("/api/hunt/add", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({log:$("lLog").value, spot:normS($("lSpot").value), turnstileToken:lToken, lang})});
+      let d = {}; try{ d = await r.json(); }catch(e){}
+      if(r.ok) lSetMsg("lSaveMsg", t("save_ok"), "ok"); else lSetMsg("lSaveMsg", (d.errors||[t("err_generic")]).join(" "), "err");
+    }catch(e){ lSetMsg("lSaveMsg", t("err_conn"), "err"); }
+    finally{ lBusy = false; lToken = null; try{ if(window.turnstile && lTsId!==null) turnstile.reset(lTsId); }catch(e){} lButtons(); }
+  };
+  lootRefresh = () => { lSetMsg("lSaveMsg",""); if(!lParsed) lSetMsg("lMsg",""); renderLoot(); lButtons(); };
+  lButtons();
+}
+
+// ----- statystyki polowań (zakładka "Polowania") -----
+const huntDay = s => dayOf(new Date(s.start));
+function huntsInPeriod(){
+  if(!days.length) return [];
+  const [d1,d2] = dayRange();
+  return hunts.filter(s => { const d = huntDay(s); return d>=d1 && d<=d2 && inWorld(s.team) && (!hTeam || s.team===hTeam) && (!hSpot || s.spot===hSpot); });
+}
+function buildHuntFilters(){
+  const teams = Object.keys(cfg.groups).filter(inWorld);
+  if(!teams.includes(hTeam)) hTeam = "";
+  $("hTeam").innerHTML = '<option value="">'+t("all_teams")+'</option>' + teams.map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join("");
+  $("hTeam").value = hTeam;
+  const spots = [...new Set(hunts.filter(s=>inWorld(s.team)).map(s=>s.spot))].sort((a,b)=>a.localeCompare(b));
+  if(!spots.includes(hSpot)) hSpot = "";
+  $("hSpot").innerHTML = '<option value="">'+t("all_spots")+'</option>' + spots.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");
+  $("hSpot").value = hSpot;
+}
+function drawHunts(){
+  buildHuntFilters();
+  document.querySelectorAll("[data-hm]").forEach(b=>b.classList.toggle("on", b.dataset.hm===hMetric));
+  const list = huntsInPeriod();
+  const metricKey = hMetric;   // damage | healing | profit
+  const mval = (p, share) => metricKey==="profit" ? share : p[metricKey];
+  const mName = t("hm_"+metricKey);
+  $("ttlHDaily").textContent = t("h_hdaily") + ": " + mName;
+  if(!list.length){
+    $("hCards").innerHTML = ""; $("hPlayers").innerHTML = ""; $("hDaily").innerHTML = ""; $("hSpots").innerHTML = "";
+    $("hEmpty").textContent = t("no_hunts"); $("hEmpty").hidden = false;
+    if(charts.hunt){ charts.hunt.destroy(); charts.hunt = null; }
+    return;
+  }
+  $("hEmpty").hidden = true;
+  // sumy i agregaty
+  const totalSec = list.reduce((x,s)=>x+s.durationSec,0), totalBal = list.reduce((x,s)=>x+s.balance,0);
+  const card = (l,v) => `<div class="sc"><div class="sl">${l}</div><div class="sv">${v}</div></div>`;
+  $("hCards").innerHTML = card(t("hs_sessions"), list.length) + card(t("hs_time"), fmtDur(Math.round(totalSec/60))) +
+    card(t("hs_profit"), fmtAbs(totalBal)+" gp") + card(t("hs_profit_h"), fmtAbs(totalBal/(totalSec/3600))+" gp");
+  const pl = new Map();
+  list.forEach(s=>{ const share = s.balance/s.players.length;
+    s.players.forEach(p=>{ const a = pl.get(p.name) || {name:p.name, team:s.team, sessions:0, sec:0, damage:0, healing:0, profit:0};
+      a.sessions++; a.sec += s.durationSec; a.damage += p.damage; a.healing += p.healing; a.profit += share; pl.set(p.name, a); }); });
+  const players = [...pl.values()].sort((a,b)=>b[metricKey]-a[metricKey]);
+  const perH = (v,sec) => sec ? v/(sec/3600) : 0;
+  $("hPlayers").innerHTML = `<thead><tr><th class="l">${t("th_player")}</th><th class="l">${t("th_team")}</th><th class="r">${t("th_sessions")}</th><th class="r">${t("th_hours")}</th><th class="r">${t("th_dmg")}</th><th class="r">${t("th_dmg_h")}</th><th class="r">${t("th_heal")}</th><th class="r">${t("th_heal_h")}</th><th class="r">${t("th_profit")}</th><th class="r">${t("th_profit_h")}</th></tr></thead><tbody>`+
+    players.map(a=>`<tr><td class="l">${esc(a.name)}</td><td class="l">${esc(a.team)}</td><td class="r">${a.sessions}</td><td class="r">${fmtDur(Math.round(a.sec/60))}</td><td class="r">${fmtAbs(a.damage)}</td><td class="r">${fmtAbs(perH(a.damage,a.sec))}</td><td class="r">${fmtAbs(a.healing)}</td><td class="r">${fmtAbs(perH(a.healing,a.sec))}</td><td class="r ${cls(a.profit)}">${fmt(a.profit)}</td><td class="r ${cls(a.profit)}">${fmt(perH(a.profit,a.sec))}</td></tr>`).join("")+`</tbody>`;
+  // dzień po dniu
+  const dayMap = new Map();   // doba -> nick -> wartość
+  list.forEach(s=>{ const d = huntDay(s), share = s.balance/s.players.length; const row = dayMap.get(d) || new Map();
+    s.players.forEach(p=>row.set(p.name, (row.get(p.name)||0) + mval(p, share))); dayMap.set(d, row); });
+  const dayList = [...dayMap.keys()].sort(), names = players.map(p=>p.name);
+  $("hDaily").innerHTML = `<thead><tr><th class="l">${t("th_day")}</th>${names.map(n=>`<th class="r">${esc(n)}</th>`).join("")}<th class="r">${t("th_total")}</th></tr></thead><tbody>`+
+    dayList.map(d=>{ const row = dayMap.get(d); const tot = [...row.values()].reduce((x,y)=>x+y,0);
+      return `<tr><td class="l">${fmtDay(d)}</td>${names.map(n=>`<td class="r ${metricKey==="profit"?cls(row.get(n)||0):""}">${row.has(n)?(metricKey==="profit"?fmt(row.get(n)):fmtAbs(row.get(n))):"–"}</td>`).join("")}<td class="r ${metricKey==="profit"?cls(tot):""}">${metricKey==="profit"?fmt(tot):fmtAbs(tot)}</td></tr>`; }).join("")+`</tbody>`;
+  if(charts.hunt) charts.hunt.destroy();
+  charts.hunt = new Chart($("cHunt"), {type:"bar", data:{labels:dayList.map(d=>d.slice(8)+"."+d.slice(5,7)),
+    datasets:names.map((n,i)=>({label:n, backgroundColor:COLORS[i%COLORS.length], data:dayList.map(d=>Math.round(dayMap.get(d).get(n)||0))}))}, options:baseOpts(themeColors())});
+  // spoty
+  const sp = new Map();
+  list.forEach(s=>{ const a = sp.get(s.spot) || {spot:s.spot, n:0, sec:0, bal:0, pl:0}; a.n++; a.sec += s.durationSec; a.bal += s.balance; a.pl += s.players.length; sp.set(s.spot, a); });
+  const spots = [...sp.values()].map(a=>({...a, h:a.bal/(a.sec/3600), hp:a.bal/(a.sec/3600)/(a.pl/a.n)})).sort((a,b)=>b.h-a.h);
+  $("hSpots").innerHTML = `<thead><tr><th class="l">${t("th_spot")}</th><th class="r">${t("th_sessions")}</th><th class="r">${t("th_hours")}</th><th class="r">${t("th_profit")}</th><th class="r">${t("th_profit_h")}</th><th class="r">${t("th_profit_hp")}</th></tr></thead><tbody>`+
+    spots.map(a=>`<tr><td class="l">${esc(a.spot)}</td><td class="r">${a.n}</td><td class="r">${fmtDur(Math.round(a.sec/60))}</td><td class="r ${cls(a.bal)}">${fmt(a.bal)}</td><td class="r ${cls(a.h)}">${fmt(a.h)}</td><td class="r ${cls(a.hp)}">${fmt(a.hp)}</td></tr>`).join("")+`</tbody>`;
+}
+function initHunts(){
+  $("hTeam").onchange = () => { hTeam = $("hTeam").value; drawHunts(); };
+  $("hSpot").onchange = () => { hSpot = $("hSpot").value; drawHunts(); };
+  document.querySelectorAll("[data-hm]").forEach(b=>b.onclick=()=>{ hMetric = b.dataset.hm; drawHunts(); });
+}
+
+const TABS = ["przeglad","druzyny","profesje","loot","polowania","dodaj","odzyskaj"];
 function showTab(t){
   if(!TABS.includes(t)) t = "przeglad";
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("act", v.id==="v-"+t));
   document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on", b.dataset.tab===t));
-  const noFilters = (t==="dodaj" || t==="odzyskaj");
+  const noFilters = ["dodaj","odzyskaj","loot"].includes(t), noMeta = noFilters || t==="polowania";
   $("presetsWrap").style.display = noFilters ? "none" : "";
   if(t==="odzyskaj") mountReclaimTs();
+  if(t==="loot") mountLootTs();
   $("metricWrap").style.display = (t==="przeglad" || t==="druzyny") ? "" : "none";
-  $("meta").style.display = noFilters ? "none" : "";
-  $("warn").style.display = noFilters ? "none" : "";
+  $("meta").style.display = noMeta ? "none" : "";
+  $("warn").style.display = noMeta ? "none" : "";
   Object.values(charts).forEach(c=>c.resize());
 }
 document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{ location.hash = b.dataset.tab; });

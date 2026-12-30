@@ -144,6 +144,8 @@ h3.sub2{font-size:13px;color:var(--gold);margin:18px 0 6px}
 #mMsg,#mgMsg{min-height:1.4em;font-size:13px}
 #mMsg.err,#mgMsg.err,#mgNotLeader{color:var(--neg)} #mMsg.ok,#mgMsg.ok{color:var(--pos)}
 #mgBody .row input{max-width:320px}
+.chg{display:block;font-size:10px;line-height:1.2;font-weight:400}
+.chg.z{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -262,7 +264,7 @@ h3.sub2{font-size:13px;color:var(--gold);margin:18px 0 6px}
     <p id="hEmpty" hidden></p>
     <div class="statgrid" id="hCards"></div>
     <section class="card"><h2 data-i18n="h_hplayers">Gracze w okresie</h2><div class="scroll"><table id="hPlayers"></table></div></section>
-    <section class="card"><h2 id="ttlHDaily"></h2><div class="chartbox"><canvas id="cHunt"></canvas></div><div class="scroll" style="margin-top:12px"><table id="hDaily"></table></div></section>
+    <section class="card"><h2 id="ttlHDaily"></h2><div class="chartbox"><canvas id="cHunt"></canvas></div><div class="scroll" style="margin-top:12px"><table id="hDaily"></table></div><p class="note" data-i18n="note_chg"></p></section>
     <section class="card"><h2 data-i18n="h_hspots">Spoty</h2><div class="scroll"><table id="hSpots"></table></div></section>
   </div>
 
@@ -511,6 +513,7 @@ pl: {
   save_info:"Drużyna: {team} (serwer {world}). Zapisana sesja trafi do zakładki „Statystyki polowań”.",
   save_noteam:"Nie można zapisać sesji: wszyscy gracze z logu muszą należeć do jednej drużyny w bazie. Nie znaleziono: {list}.",
   save_teams:"Nie można zapisać sesji: gracze z logu należą do różnych drużyn.", save_few:"Do zapisania potrzeba co najmniej 2 graczy.",
+  note_chg:"Procent pod wartością to zmiana względem poprzedniego dnia w tabeli (dnia z zapisanymi sesjami).", chg_title:"Zmiana względem poprzedniego dnia",
   save_ok:"Sesja została zapisana. Pojawi się w statystykach w ciągu kilku minut.", save_wait:"Najpierw wklej log i kliknij „Oblicz podział”.",
   save_nobody:"Tych graczy nie ma jeszcze w żadnej drużynie w bazie. Załóż drużynę, żeby zapisywać sesje do statystyk.", btn_maketeam:"Załóż drużynę z tych graczy",
   note_hunts:"Dane z zapisanych sesji Party Hunt w okresie wybranym u góry (doby od server save). Profit to udział gracza po równym podziale lootu w danej sesji.",
@@ -619,6 +622,7 @@ en: {
   save_info:"Team: {team} (server {world}). The saved session goes to the “Hunt stats” tab.",
   save_noteam:"Cannot save the session: all players from the log must belong to one team in the database. Not found: {list}.",
   save_teams:"Cannot save the session: the players from the log belong to different teams.", save_few:"At least 2 players are needed to save.",
+  note_chg:"The percentage under each value is the change compared with the previous day in the table (a day with saved sessions).", chg_title:"Change vs the previous day",
   save_ok:"The session has been saved. It will appear in the statistics within a few minutes.", save_wait:"First paste the log and click “Calculate split”.",
   save_nobody:"These players are not in any team in the database yet. Create a team to save sessions to the statistics.", btn_maketeam:"Create a team from these players",
   note_hunts:"Data from saved Party Hunt sessions in the period selected at the top (days from server save). Profit is the player’s share after an equal loot split in each session.",
@@ -1382,8 +1386,18 @@ function drawHunts(){
     s.players.forEach(p=>row.set(p.name, (row.get(p.name)||0) + mval(p, share))); dayMap.set(d, row); });
   const dayList = [...dayMap.keys()].sort(), names = players.map(p=>p.name);
   $("hDaily").innerHTML = `<thead><tr><th class="l">${t("th_day")}</th>${names.map(n=>`<th class="r">${esc(n)}</th>`).join("")}<th class="r">${t("th_total")}</th></tr></thead><tbody>`+
-    dayList.map(d=>{ const row = dayMap.get(d); const tot = [...row.values()].reduce((x,y)=>x+y,0);
-      return `<tr><td class="l">${fmtDay(d)}</td>${names.map(n=>`<td class="r ${metricKey==="profit"?cls(row.get(n)||0):""}">${row.has(n)?(metricKey==="profit"?fmt(row.get(n)):fmtAbs(row.get(n))):"–"}</td>`).join("")}<td class="r ${metricKey==="profit"?cls(tot):""}">${metricKey==="profit"?fmt(tot):fmtAbs(tot)}</td></tr>`; }).join("")+`</tbody>`;
+    dayList.map((d,i)=>{
+      const row = dayMap.get(d), prev = i>0 ? dayMap.get(dayList[i-1]) : null;
+      const tot = [...row.values()].reduce((x,y)=>x+y,0), prevTot = prev ? [...prev.values()].reduce((x,y)=>x+y,0) : null;
+      const isP = metricKey==="profit", show = v => isP ? fmt(v) : fmtAbs(v);
+      // zmiana % względem poprzedniego dnia w tabeli (przy ujemnej lub zerowej poprzedniej wartości pomijamy)
+      const chg = (cur, old) => {
+        if(old==null || cur==null || old===0) return "";
+        const pc = (cur-old)/Math.abs(old)*100, r = Math.round(pc*10)/10;
+        return `<span class="chg ${r>0?"pos":r<0?"neg":"z"}" title="${esc(t("chg_title"))}">${r>0?"+":r<0?"−":""}${fmt1(Math.abs(r))}%</span>`;
+      };
+      return `<tr><td class="l">${fmtDay(d)}</td>${names.map(n=>{ const v = row.get(n);
+        return `<td class="r ${isP?cls(v||0):""}">${row.has(n)?show(v):"–"}${row.has(n)&&prev?chg(v,prev.get(n)):""}</td>`; }).join("")}<td class="r ${isP?cls(tot):""}">${show(tot)}${chg(tot,prevTot)}</td></tr>`; }).join("")+`</tbody>`;
   if(charts.hunt) charts.hunt.destroy();
   charts.hunt = new Chart($("cHunt"), {type:"bar", data:{labels:dayList.map(d=>d.slice(8)+"."+d.slice(5,7)),
     datasets:names.map((n,i)=>({label:n, backgroundColor:COLORS[i%COLORS.length], data:dayList.map(d=>Math.round(dayMap.get(d).get(n)||0))}))}, options:baseOpts(themeColors())});

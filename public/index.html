@@ -238,6 +238,7 @@ button.mini{min-width:0;padding:4px 10px;font-family:Verdana,Geneva,sans-serif;f
     <section class="card form" id="lSave">
       <h2 data-i18n="h_save">Zapisz sesję w statystykach</h2>
       <p id="lSaveInfo"></p>
+      <button id="lMakeTeam" class="mini" hidden data-i18n="btn_maketeam">Załóż drużynę z tych graczy</button>
       <label><span data-i18n="lab_spot">Nazwa spota</span><input id="lSpot" list="spotList" maxlength="60" autocomplete="off"><datalist id="spotList"></datalist></label>
       <div id="tsBox3" style="margin:6px 0 12px;min-height:65px"></div>
       <p id="lSaveMsg" role="status"></p>
@@ -473,6 +474,7 @@ pl: {
   save_noteam:"Nie można zapisać sesji: wszyscy gracze z logu muszą należeć do jednej drużyny w bazie. Nie znaleziono: {list}.",
   save_teams:"Nie można zapisać sesji: gracze z logu należą do różnych drużyn.", save_few:"Do zapisania potrzeba co najmniej 2 graczy.",
   save_ok:"Sesja została zapisana. Pojawi się w statystykach w ciągu kilku minut.", save_wait:"Najpierw wklej log i kliknij „Oblicz podział”.",
+  save_nobody:"Tych graczy nie ma jeszcze w żadnej drużynie w bazie. Załóż drużynę, żeby zapisywać sesje do statystyk.", btn_maketeam:"Załóż drużynę z tych graczy",
   note_hunts:"Dane z zapisanych sesji Party Hunt w okresie wybranym u góry (doby od server save). Profit to udział gracza po równym podziale lootu w danej sesji.",
   lab_team:"Drużyna", lab_spot_f:"Spot", all_spots:"Wszystkie spoty", lab_hmetric:"Wskaźnik w tabeli i na wykresie",
   hm_damage:"Obrażenia", hm_healing:"Leczenie", hm_profit:"Profit",
@@ -563,6 +565,7 @@ en: {
   save_noteam:"Cannot save the session: all players from the log must belong to one team in the database. Not found: {list}.",
   save_teams:"Cannot save the session: the players from the log belong to different teams.", save_few:"At least 2 players are needed to save.",
   save_ok:"The session has been saved. It will appear in the statistics within a few minutes.", save_wait:"First paste the log and click “Calculate split”.",
+  save_nobody:"These players are not in any team in the database yet. Create a team to save sessions to the statistics.", btn_maketeam:"Create a team from these players",
   note_hunts:"Data from saved Party Hunt sessions in the period selected at the top (days from server save). Profit is the player’s share after an equal loot split in each session.",
   lab_team:"Team", lab_spot_f:"Spot", all_spots:"All spots", lab_hmetric:"Metric in the table and chart",
   hm_damage:"Damage", hm_healing:"Healing", hm_profit:"Profit",
@@ -1147,7 +1150,7 @@ function teamOfPlayers(names){
   if(!cfg) return {error:"noteam", list:names.join(", ")};
   const found = names.map(n => Object.keys(cfg.groups).find(g => cfg.groups[g].some(x => x.toLowerCase()===n.toLowerCase())) || null);
   const missing = names.filter((_,i)=>!found[i]);
-  if(missing.length) return {error:"noteam", list:missing.join(", ")};
+  if(missing.length) return {error:"noteam", list:missing.join(", "), allMissing: missing.length===names.length};
   if(new Set(found).size>1) return {error:"teams"};
   return {team:found[0], world:cfg.worldOf[found[0]]};
 }
@@ -1192,10 +1195,16 @@ async function copyText(text, btn){
 }
 function lSaveInfo(){
   const s = lParsed;
+  $("lMakeTeam").hidden = true;
   if(!s){ lSetMsg("lSaveInfo", t("save_wait")); return null; }
   const names = s.players.map(p=>p.name), info = teamOfPlayers(names);
   if(s.players.length < 2){ lSetMsg("lSaveInfo", t("save_few"), "err"); return null; }
-  if(info.error==="noteam"){ lSetMsg("lSaveInfo", t("save_noteam",{list:info.list}), "err"); return null; }
+  if(info.error==="noteam"){
+    const suggest = info.allMissing && s.players.length>=MIN_TEAM && s.players.length<=MAX_TEAM;   // da się założyć drużynę z tych graczy
+    $("lMakeTeam").hidden = !suggest;
+    lSetMsg("lSaveInfo", suggest ? t("save_nobody") : t("save_noteam",{list:info.list}), "err");
+    return null;
+  }
   if(info.error==="teams"){ lSetMsg("lSaveInfo", t("save_teams"), "err"); return null; }
   lSetMsg("lSaveInfo", t("save_info",{team:info.team, world:info.world}));
   return info;
@@ -1223,6 +1232,11 @@ function mountLootTs(){
 function initLoot(){
   $("spotList").innerHTML = spotNames.map(n=>`<option value="${esc(n)}">`).join("");
   $("lLog").oninput = lButtons; $("lSpot").oninput = lButtons;
+  $("lMakeTeam").onclick = () => {
+    if(!lParsed) return;
+    if(!pending){ $("tNicks").value = lParsed.players.map(p=>p.name).join("\n"); $("tNicks").dispatchEvent(new Event("input")); }
+    location.hash = "dodaj"; window.scrollTo({top:0});
+  };
   $("lCalc").onclick = () => {
     const r = parseHuntLog($("lLog").value);
     if(r.error){ lParsed = null; lSetMsg("lMsg", t("lg_"+r.error.code, {name:r.error.name||""}), "err"); renderLoot(); lButtons(); return; }

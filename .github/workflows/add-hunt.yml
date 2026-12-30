@@ -1,12 +1,12 @@
 name: add-hunt
 on:
   issues:
-    types: [opened]
+    types: [opened, reopened]   # zamknięcie i ponowne otwarcie zgłoszenia uruchamia przetwarzanie jeszcze raz
 permissions:
   contents: write
   issues: write
 concurrency:
-  group: add-team
+  group: add-hunt-${{ github.event.issue.number }}
   cancel-in-progress: false
 jobs:
   add:

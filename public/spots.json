@@ -1,0 +1,1797 @@
+{
+ "spots": [
+  {
+   "id": "abdendriel-elf-cave",
+   "name": "Ab'Dendriel Elf Cave",
+   "monsters": [
+    "Elf",
+    "Elf Arcanist",
+    "Elf Scout",
+    "Snake"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "abandoned-sewers",
+   "name": "Abandoned Sewers",
+   "monsters": [
+    "Demon",
+    "Grim Reaper",
+    "Metal Gargoyle"
+   ],
+   "vocations": [
+    "EK",
+    "RP"
+   ]
+  },
+  {
+   "id": "amazon-camp",
+   "name": "Amazon Camp",
+   "monsters": [
+    "Amazon",
+    "Valkyrie",
+    "Witch"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "amazon-tower",
+   "name": "Amazon Tower",
+   "monsters": [
+    "Amazon",
+    "Valkyrie",
+    "Witch"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "ankrahmun-forbidden-temple",
+   "name": "Ankrahmun Forbidden Temple",
+   "monsters": [
+    "Acolyte of the Cult",
+    "Adept of the Cult",
+    "Cobra",
+    "Enlightened of the Cult",
+    "Lizard Sentinel",
+    "Lizard Snakecharmer",
+    "Lizard Templar",
+    "Novice of the Cult"
+   ],
+   "vocations": [
+    "MK",
+    "RP"
+   ]
+  },
+  {
+   "id": "ankrahmun-north-larvas",
+   "name": "Ankrahmun North Larvas",
+   "monsters": [
+    "Larva"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "antrum-of-the-fallen-wz7",
+   "name": "Antrum of the Fallen - WZ7",
+   "monsters": [
+    "Afflicted Strider",
+    "Blemished Spawn",
+    "Eyeless Devourer"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "asura-mirror",
+   "name": "Asura Mirror",
+   "monsters": [
+    "Dawnfire Asura",
+    "Frost Flower Asura",
+    "Hellspawn",
+    "Midnight Asura"
+   ],
+   "vocations": [
+    "EK",
+    "MK",
+    "RP"
+   ]
+  },
+  {
+   "id": "asura-palace",
+   "name": "Asura Palace",
+   "monsters": [
+    "Dawnfire Asura",
+    "Frost Flower Asura",
+    "Hellspawn",
+    "Midnight Asura"
+   ],
+   "vocations": [
+    "EK",
+    "MK",
+    "RP"
+   ]
+  },
+  {
+   "id": "azzilon-walls",
+   "name": "Azzilon Walls",
+   "monsters": [
+    "Broodrider Inferniarch",
+    "Gorger Inferniarch",
+    "Sineater Inferniarch"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "banuta-apes-1",
+   "name": "Banuta Apes -1",
+   "monsters": [
+    "Kongra",
+    "Merlkin",
+    "Sibang"
+   ],
+   "vocations": [
+    "ED",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "barbarian-camp",
+   "name": "Barbarian Camp",
+   "monsters": [
+    "Barbarian Bloodwalker",
+    "Barbarian Brutetamer",
+    "Barbarian Headsplitter",
+    "Barbarian Skullhunter"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "barkless",
+   "name": "Barkless",
+   "monsters": [
+    "Barkless Devotee",
+    "Barkless Fanatic"
+   ],
+   "vocations": [
+    "EK",
+    "MK"
+   ]
+  },
+  {
+   "id": "bashmu",
+   "name": "Bashmu",
+   "monsters": [
+    "Bashmu",
+    "Juvenile Bashmu"
+   ],
+   "vocations": [
+    "ED",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "black-market",
+   "name": "Black Market",
+   "monsters": [
+    "Corym Charlatan",
+    "Corym Skirmisher",
+    "Corym Vanguard",
+    "Minotaur Guard",
+    "Orc Berserker"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "bog-raiders",
+   "name": "Bog Raiders",
+   "monsters": [
+    "Bog Raider",
+    "Death Blob",
+    "Mutated Tiger"
+   ],
+   "vocations": [
+    "EK",
+    "MK",
+    "RP"
+   ]
+  },
+  {
+   "id": "buried-cathedral",
+   "name": "Buried Cathedral",
+   "monsters": [
+    "Arachnophobica",
+    "Burster Spectre",
+    "Gazer Spectre",
+    "Ripper Spectre"
+   ],
+   "vocations": [
+    "ED",
+    "MS"
+   ]
+  },
+  {
+   "id": "burster-spectres",
+   "name": "Burster Spectres",
+   "monsters": [
+    "Burster Spectre"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "candia-mines-2",
+   "name": "Candia Mines -2",
+   "monsters": [
+    "Candy Horror",
+    "Honey Elemental",
+    "Nibblemaw"
+   ],
+   "vocations": [
+    "MK",
+    "RP"
+   ]
+  },
+  {
+   "id": "carlin-forest-fury",
+   "name": "Carlin Forest Fury",
+   "monsters": [
+    "Forest Fury",
+    "Wilting Leaf Golem"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "carnisylvans",
+   "name": "Carnisylvans",
+   "monsters": [
+    "Carnisylvan Sapling",
+    "Dark Carnisylvan",
+    "Hulking Carnisylvan",
+    "Poisonous Carnisylvan"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "carnivoras",
+   "name": "Carnivoras",
+   "monsters": [
+    "Lumbering Carnivor",
+    "Menacing Carnivor",
+    "Spiky Carnivor"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MK",
+    "MS"
+   ]
+  },
+  {
+   "id": "cemetery-quarter",
+   "name": "Cemetery Quarter",
+   "monsters": [
+    "Crypt Shambler",
+    "Demon Skeleton",
+    "Ghoul",
+    "Skeleton"
+   ],
+   "vocations": [
+    "RP"
+   ]
+  },
+  {
+   "id": "cobra-bastion-1",
+   "name": "Cobra Bastion -1",
+   "monsters": [
+    "Cobra Assassin",
+    "Cobra Scout",
+    "Cobra Vizier"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "coryms-port-hope",
+   "name": "Corym's Port Hope",
+   "monsters": [
+    "Corym Charlatan",
+    "Corym Skirmisher",
+    "Corym Vanguard"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "crypt-warriors-yselda",
+   "name": "Crypt Warriors Yselda",
+   "monsters": [
+    "Crypt Warrior"
+   ],
+   "vocations": [
+    "ED",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "darashia-dragon-lair",
+   "name": "Darashia Dragon Lair",
+   "monsters": [
+    "Dragon"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "darashia-rotworm-caves",
+   "name": "Darashia Rotworm Caves",
+   "monsters": [
+    "Carrion Worm",
+    "Rotworm"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "dark-pyramid",
+   "name": "Dark Pyramid",
+   "monsters": [
+    "Minotaur",
+    "Minotaur Archer",
+    "Minotaur Guard",
+    "Minotaur Mage",
+    "Mummy"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "deeper-banuta-6",
+   "name": "Deeper Banuta -6",
+   "monsters": [
+    "Eternal Guardian",
+    "Hydra",
+    "Medusa",
+    "Serpent Spawn"
+   ],
+   "vocations": [
+    "EK",
+    "MK"
+   ]
+  },
+  {
+   "id": "deeper-banuta-8",
+   "name": "Deeper Banuta -8",
+   "monsters": [
+    "Eternal Guardian",
+    "Hydra",
+    "Medusa",
+    "Serpent Spawn",
+    "Souleater"
+   ],
+   "vocations": [
+    "EK",
+    "MK",
+    "RP"
+   ]
+  },
+  {
+   "id": "demonwar-crypt-lower-floors",
+   "name": "Demonwar Crypt - Lower Floors",
+   "monsters": [
+    "Askarak Demon",
+    "Shaburak Demon"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "diremaw-task-area",
+   "name": "Diremaw Task Area",
+   "monsters": [
+    "Deepworm",
+    "Diremaw"
+   ],
+   "vocations": [
+    "EK",
+    "RP"
+   ]
+  },
+  {
+   "id": "drefia-wyrms-lair",
+   "name": "Drefia Wyrm's Lair",
+   "monsters": [
+    "Elder Wyrm",
+    "Wyrm"
+   ],
+   "vocations": [
+    "EK",
+    "MK",
+    "RP"
+   ]
+  },
+  {
+   "id": "drillworm-cave",
+   "name": "Drillworm Cave",
+   "monsters": [
+    "Carrion Worm",
+    "Drillworm",
+    "Earth Elemental",
+    "Giant Spider",
+    "Stone Golem",
+    "Wyvern"
+   ],
+   "vocations": [
+    "EK",
+    "MK",
+    "RP"
+   ]
+  },
+  {
+   "id": "dt-seal-inq",
+   "name": "DT Seal INQ",
+   "monsters": [
+    "Betrayed Wraith",
+    "Dark Torturer",
+    "Hand of Cursed Fate",
+    "Lost Soul"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "east-bounac",
+   "name": "East Bounac",
+   "monsters": [
+    "Ancient Lion Knight",
+    "Usurper Archer",
+    "Usurper Knight",
+    "Usurper Warlock"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "edron-mini-otherworld",
+   "name": "Edron Mini Otherworld",
+   "monsters": [
+    "Stabilizing Dread Intruder",
+    "Stabilizing Reality Reaver"
+   ],
+   "vocations": [
+    "RP"
+   ]
+  },
+  {
+   "id": "edron-vampires",
+   "name": "Edron Vampires",
+   "monsters": [
+    "Vampire",
+    "Vampire Bride",
+    "Vampire Viscount"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "edron-were-mobs",
+   "name": "Edron Were Mobs",
+   "monsters": [
+    "Werebadger",
+    "Werebear",
+    "Wereboar",
+    "Werefox",
+    "Werewolf"
+   ],
+   "vocations": [
+    "ED",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "elves-yalahar",
+   "name": "Elves Yalahar",
+   "monsters": [
+    "Elf",
+    "Elf Arcanist",
+    "Elf Scout"
+   ],
+   "vocations": [
+    "EK",
+    "MK",
+    "RP"
+   ]
+  },
+  {
+   "id": "exotic-cave",
+   "name": "Exotic Cave",
+   "monsters": [
+    "Exotic Bat",
+    "Exotic Cave Spider"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "fenrock-dragon-lords",
+   "name": "Fenrock Dragon Lords",
+   "monsters": [
+    "Dragon Lord",
+    "Dragon Lord Hatchling"
+   ],
+   "vocations": [
+    "EK",
+    "MK",
+    "RP"
+   ]
+  },
+  {
+   "id": "feru-way",
+   "name": "Feru Way",
+   "monsters": [
+    "Demon",
+    "Grimeleech",
+    "Hellflayer",
+    "Vexclaw"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "fire-dragon-dojo",
+   "name": "Fire Dragon Dojo",
+   "monsters": [
+    "Lizard Chosen"
+   ],
+   "vocations": [
+    "ED",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "flimsy-mean-lost-souls-port-hope",
+   "name": "Flimsy & Mean Lost Souls - Port Hope",
+   "monsters": [
+    "Flimsy Lost Soul",
+    "Freakish Lost Soul",
+    "Mean Lost Soul"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "flimsy-lost-souls-venore",
+   "name": "Flimsy Lost Souls Venore",
+   "monsters": [
+    "Flimsy Lost Soul",
+    "Grim Reaper"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "glooth-bandits-east",
+   "name": "Glooth Bandits East",
+   "monsters": [
+    "Glooth Bandit",
+    "Glooth Brigand"
+   ],
+   "vocations": [
+    "ED",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "glooth-tower",
+   "name": "Glooth Tower",
+   "monsters": [
+    "Devourer",
+    "Glooth Golem",
+    "Rot Elemental",
+    "Rustheap Golem"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "golems-catacombs",
+   "name": "Golems Catacombs",
+   "monsters": [
+    "Glooth Golem",
+    "Rustheap Golem",
+    "War Golem",
+    "Worker Golem"
+   ],
+   "vocations": [
+    "ED",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "grounds-of-undeath",
+   "name": "Grounds of Undeath",
+   "monsters": [
+    "Blightwalker",
+    "Hellflayer",
+    "Undead Dragon"
+   ],
+   "vocations": [
+    "RP"
+   ]
+  },
+  {
+   "id": "haunted-nexus-temple",
+   "name": "Haunted Nexus Temple",
+   "monsters": [
+    "Arachnophobica",
+    "Ripper Spectre"
+   ],
+   "vocations": [
+    "ED",
+    "MS"
+   ]
+  },
+  {
+   "id": "hero-cave-bonebeast",
+   "name": "Hero Cave Bonebeast",
+   "monsters": [
+    "Bonebeast",
+    "Vicious Squire"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "hive-surface",
+   "name": "Hive Surface",
+   "monsters": [
+    "Crawler",
+    "Insectoid Worker",
+    "Swarmer",
+    "Waspoid"
+   ],
+   "vocations": [
+    "EK",
+    "MK",
+    "RP"
+   ]
+  },
+  {
+   "id": "iksupan-last-stand",
+   "name": "Iksupan Last Stand",
+   "monsters": [
+    "Iks Yapunac",
+    "Mitmah Scout",
+    "Mitmah Seer"
+   ],
+   "vocations": [
+    "ED",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "infernatil-seal",
+   "name": "Infernatil Seal",
+   "monsters": [
+    "Fury",
+    "Hellfire Fighter",
+    "Hellflayer",
+    "Hellhound",
+    "Vexclaw"
+   ],
+   "vocations": [
+    "RP"
+   ]
+  },
+  {
+   "id": "iskupan-occupied-sanctuary",
+   "name": "Iskupan Occupied Sanctuary",
+   "monsters": [
+    "Iks Yapunac",
+    "Mitmah Scout",
+    "Mitmah Seer"
+   ],
+   "vocations": [
+    "ED",
+    "MS"
+   ]
+  },
+  {
+   "id": "issavi-sewers",
+   "name": "Issavi Sewers",
+   "monsters": [
+    "Black Sphinx Acolyte",
+    "Burning Gladiator",
+    "Priestess of the Wild Sun"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "kazordoon-mini-otherworld",
+   "name": "Kazordoon Mini Otherworld",
+   "monsters": [
+    "Instable Breach Brood",
+    "Instable Sparkion"
+   ],
+   "vocations": [
+    "RP"
+   ]
+  },
+  {
+   "id": "khalabal-terramites-cave",
+   "name": "Kha'labal Terramites Cave",
+   "monsters": [
+    "Terramite"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "khazeel-scarab-lair",
+   "name": "Kha'zeel Scarab Lair",
+   "monsters": [
+    "Ancient Scarab",
+    "Larva",
+    "Scarab"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "krailos-spiders-cave",
+   "name": "Krailos Spiders Cave",
+   "monsters": [
+    "Brimstone Bug",
+    "Giant Spider",
+    "Wailing Widow"
+   ],
+   "vocations": [
+    "EK",
+    "MK",
+    "RP"
+   ]
+  },
+  {
+   "id": "laguna-blood-crabs",
+   "name": "Laguna Blood Crabs",
+   "monsters": [
+    "Blood Crab",
+    "Thornback Tortoise",
+    "Tortoise"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "lava-lurkers",
+   "name": "Lava Lurkers",
+   "monsters": [
+    "Ravenous Lava Lurker"
+   ],
+   "vocations": [
+    "ED",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "lions-rock",
+   "name": "Lion's Rock",
+   "monsters": [
+    "Ancient Scarab",
+    "Roaring Lion"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "lower-roshamuul",
+   "name": "Lower Roshamuul",
+   "monsters": [
+    "Frazzlemaw",
+    "Shock Head",
+    "Silencer"
+   ],
+   "vocations": [
+    "EK",
+    "MK",
+    "RP"
+   ]
+  },
+  {
+   "id": "marapur-nagas",
+   "name": "Marapur Nagas",
+   "monsters": [
+    "Makara",
+    "Naga Archer",
+    "Naga Warrior"
+   ],
+   "vocations": [
+    "MK"
+   ]
+  },
+  {
+   "id": "marapur-turtles",
+   "name": "Marapur Turtles",
+   "monsters": [
+    "Foam Stalker",
+    "Two-Headed Turtle"
+   ],
+   "vocations": [
+    "EK",
+    "RP"
+   ]
+  },
+  {
+   "id": "medusa-tower",
+   "name": "Medusa Tower",
+   "monsters": [
+    "Behemoth",
+    "Clay Guardian",
+    "Medusa",
+    "Omnivora",
+    "Serpent Spawn"
+   ],
+   "vocations": [
+    "MK",
+    "RP"
+   ]
+  },
+  {
+   "id": "meriana-gargoyle-cave",
+   "name": "Meriana Gargoyle Cave",
+   "monsters": [
+    "Blood Crab",
+    "Gargoyle",
+    "Stone Golem",
+    "Tarantula",
+    "Thornback Tortoise"
+   ],
+   "vocations": [
+    "ED",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "mistrock-cyclops",
+   "name": "Mistrock Cyclops",
+   "monsters": [
+    "Cyclops",
+    "Cyclops Drone",
+    "Cyclops Smith"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "mother-of-scarabs-lair",
+   "name": "Mother of Scarabs Lair",
+   "monsters": [
+    "Ancient Scarab",
+    "Bonebeast",
+    "Scarab"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "mutated-human-yalahar",
+   "name": "Mutated Human Yalahar",
+   "monsters": [
+    "Mutated Human"
+   ],
+   "vocations": [
+    "ED",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "netherworld",
+   "name": "Netherworld",
+   "monsters": [
+    "Flimsy Lost Soul",
+    "Mean Lost Soul"
+   ],
+   "vocations": [
+    "ED",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "nomad-cave",
+   "name": "Nomad Cave",
+   "monsters": [
+    "Carrion Worm",
+    "Nomad",
+    "Rotworm",
+    "Scorpion"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "norcferatu-east",
+   "name": "Norcferatu East",
+   "monsters": [
+    "Dworc Shadowstalker",
+    "Gloom Maw",
+    "Norcferatu Nightweaver",
+    "Orclops Bloodbreaker",
+    "Varg"
+   ],
+   "vocations": [
+    "ED",
+    "RP"
+   ]
+  },
+  {
+   "id": "northport-pirates-cave",
+   "name": "Northport Pirates Cave",
+   "monsters": [
+    "Bandit",
+    "Pirate Buccaneer",
+    "Pirate Cutthroat",
+    "Pirate Marauder",
+    "Smuggler"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "old-fortress-hero-cave",
+   "name": "Old Fortress - Hero Cave",
+   "monsters": [
+    "Hero",
+    "Lich",
+    "Necromancer",
+    "Renegade Knight",
+    "Vicious Squire",
+    "Vile Grandmaster"
+   ],
+   "vocations": [
+    "ED",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "oramond-fury",
+   "name": "Oramond Fury",
+   "monsters": [
+    "Fury",
+    "Nightmare",
+    "Spectre"
+   ],
+   "vocations": [
+    "ED",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "oramond-hydras",
+   "name": "Oramond Hydras",
+   "monsters": [
+    "Bog Raider",
+    "Hydra"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "oramond-mountain-hideout",
+   "name": "Oramond Mountain Hideout",
+   "monsters": [
+    "Betrayed Wraith",
+    "Dark Torturer",
+    "Fury",
+    "Lost Soul",
+    "Undead Dragon"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "oskayaat-weretigers",
+   "name": "Oskayaat Weretigers",
+   "monsters": [
+    "Cunning Werepanther",
+    "Weretiger",
+    "White Weretiger"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "pirats-mine",
+   "name": "Pirats Mine",
+   "monsters": [
+    "Pirat Bombardier",
+    "Pirat Cutthroat",
+    "Pirat Scoundrel"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "pirats-the-wreconing",
+   "name": "Pirats The Wreconing",
+   "monsters": [
+    "Pirat Bombardier",
+    "Pirat Cutthroat",
+    "Pirat Mate",
+    "Pirat Scoundrel"
+   ],
+   "vocations": [
+    "EK",
+    "RP"
+   ]
+  },
+  {
+   "id": "podzilla-quara",
+   "name": "Podzilla Quara",
+   "monsters": [
+    "Quara Looter",
+    "Quara Plunderer",
+    "Quara Raider"
+   ],
+   "vocations": [
+    "ED",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "poi-dragon-lords",
+   "name": "POI Dragon Lords",
+   "monsters": [
+    "Dragon",
+    "Dragon Lord"
+   ],
+   "vocations": [
+    "ED",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "poi-dt-seal",
+   "name": "POI DT Seal",
+   "monsters": [
+    "Banshee",
+    "Dark Torturer",
+    "Demon",
+    "Lost Soul"
+   ],
+   "vocations": [
+    "EK",
+    "RP"
+   ]
+  },
+  {
+   "id": "port-hope-swamp-trolls",
+   "name": "Port Hope Swamp Trolls",
+   "monsters": [
+    "Swamp Troll"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "port-hope-tarantulas-far-east",
+   "name": "Port Hope Tarantulas Far East",
+   "monsters": [
+    "Poison Spider",
+    "Tarantula"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "prison-2",
+   "name": "Prison -2",
+   "monsters": [
+    "Betrayed Wraith",
+    "Dark Torturer",
+    "Demon Outcast",
+    "Hellhound",
+    "Plaguesmith"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "putrid-mummies",
+   "name": "Putrid Mummies",
+   "monsters": [
+    "Bonebeast",
+    "Putrid Mummy"
+   ],
+   "vocations": [
+    "ED",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "ramoa-surface",
+   "name": "Ramoa Surface",
+   "monsters": [
+    "Bonebeast",
+    "Crypt Shambler",
+    "Demon Skeleton",
+    "Ghost",
+    "Giant Spider"
+   ],
+   "vocations": [
+    "ED",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "roshamuul-bones",
+   "name": "Roshamuul Bones",
+   "monsters": [
+    "Frazzlemaw",
+    "Guzzlemaw",
+    "Silencer"
+   ],
+   "vocations": [
+    "RP"
+   ]
+  },
+  {
+   "id": "roshamuul-mines",
+   "name": "Roshamuul Mines",
+   "monsters": [
+    "Feversleep",
+    "Terrorsleep"
+   ],
+   "vocations": [
+    "EK",
+    "RP"
+   ]
+  },
+  {
+   "id": "sea-serpents-north-cave",
+   "name": "Sea Serpents North Cave",
+   "monsters": [
+    "Deepsea Blood Crab",
+    "Sea Serpent",
+    "Young Sea Serpent"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "spike-3",
+   "name": "Spike -3",
+   "monsters": [
+    "Corym Charlatan",
+    "Corym Skirmisher"
+   ],
+   "vocations": [
+    "ED",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "spike-8",
+   "name": "Spike -8",
+   "monsters": [
+    "Behemoth",
+    "Drillworm",
+    "Lost Husher",
+    "Lost Thrower",
+    "Vulcongra",
+    "Wyrm"
+   ],
+   "vocations": [
+    "ED",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "stampor-cave",
+   "name": "Stampor Cave",
+   "monsters": [
+    "Stampor"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "stonerefiner-cave",
+   "name": "Stonerefiner Cave",
+   "monsters": [
+    "Stonerefiner"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "summer-court",
+   "name": "Summer Court",
+   "monsters": [
+    "Arachnophobica",
+    "Crazed Summer Rearguard",
+    "Crazed Summer Vanguard",
+    "Thanatursus"
+   ],
+   "vocations": [
+    "ED"
+   ]
+  },
+  {
+   "id": "temple-of-the-sun-and-sea",
+   "name": "Temple of the Sun and Sea",
+   "monsters": [
+    "Black Sphinx Acolyte",
+    "Burning Gladiator",
+    "Priestess of the Wild Sun"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "terramite-breeding-tunnels",
+   "name": "Terramite Breeding Tunnels",
+   "monsters": [
+    "Terramite"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "the-tainted-souls-cave",
+   "name": "The Tainted Souls Cave",
+   "monsters": [
+    "Gloom Wolf",
+    "Tainted Soul",
+    "Toad",
+    "Witch"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "tiquanda-laboratory",
+   "name": "Tiquanda Laboratory",
+   "monsters": [
+    "Carniphila",
+    "Mutated Human",
+    "Swampling"
+   ],
+   "vocations": [
+    "ED",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "tiquanda-tarantula-caves",
+   "name": "Tiquanda Tarantula Caves",
+   "monsters": [
+    "Centipede",
+    "Poison Spider",
+    "Tarantula",
+    "Toad"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "upper-roshamuul",
+   "name": "Upper Roshamuul",
+   "monsters": [
+    "Choking Fear",
+    "Retching Horror",
+    "Silencer"
+   ],
+   "vocations": [
+    "EK",
+    "RP"
+   ]
+  },
+  {
+   "id": "venore-dragon-lair",
+   "name": "Venore Dragon Lair",
+   "monsters": [
+    "Dragon"
+   ],
+   "vocations": [
+    "EK",
+    "MK",
+    "RP"
+   ]
+  },
+  {
+   "id": "venore-rotworm-cave",
+   "name": "Venore Rotworm Cave",
+   "monsters": [
+    "Rotworm"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "warzone-2",
+   "name": "Warzone 2",
+   "monsters": [
+    "Infected Weeper",
+    "Lava Golem",
+    "Lost Berserker",
+    "Magma Crawler",
+    "Weeper"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "warzone-3",
+   "name": "Warzone 3",
+   "monsters": [
+    "Cliff Strider",
+    "Ironblight",
+    "Lost Berserker",
+    "Orewalker"
+   ],
+   "vocations": [
+    "EK",
+    "RP"
+   ]
+  },
+  {
+   "id": "warzone-4",
+   "name": "Warzone 4",
+   "monsters": [
+    "Chasm Spawn",
+    "Drillworm",
+    "Elder Wyrm",
+    "Lava Lurker",
+    "Mole"
+   ],
+   "vocations": [
+    "MK",
+    "RP"
+   ]
+  },
+  {
+   "id": "warzone-5",
+   "name": "Warzone 5",
+   "monsters": [
+    "Cave Devourer",
+    "High Voltage Elemental",
+    "Tunnel Tyrant"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "warzone-6",
+   "name": "Warzone 6",
+   "monsters": [
+    "Deepworm",
+    "Diremaw",
+    "Humongous Fungus",
+    "Spit Nettle"
+   ],
+   "vocations": [
+    "ED",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "warzone-8",
+   "name": "Warzone 8",
+   "monsters": [
+    "Lavafungus",
+    "Lavaworm",
+    "Streaked Devourer"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "water-elementals-port-hope",
+   "name": "Water Elementals - Port Hope",
+   "monsters": [
+    "Quara Mantassin Scout",
+    "Water Elemental"
+   ],
+   "vocations": [
+    "ED",
+    "MS"
+   ]
+  },
+  {
+   "id": "werecrocodiles",
+   "name": "Werecrocodiles",
+   "monsters": [
+    "Werecrocodile",
+    "Werepanther"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "werehyaenna-north",
+   "name": "Werehyaenna North",
+   "monsters": [
+    "Werehyaena",
+    "Werehyaena Shaman"
+   ],
+   "vocations": [
+    "MK",
+    "RP"
+   ]
+  },
+  {
+   "id": "werelions-1",
+   "name": "Werelions -1",
+   "monsters": [
+    "Werelion",
+    "Werelioness"
+   ],
+   "vocations": [
+    "EK",
+    "MK",
+    "RP"
+   ]
+  },
+  {
+   "id": "west-roshamuul",
+   "name": "West Roshamuul",
+   "monsters": [
+    "Frazzlemaw",
+    "Guzzlemaw",
+    "Silencer"
+   ],
+   "vocations": [
+    "RP"
+   ]
+  },
+  {
+   "id": "wild-life-raid-oramond",
+   "name": "Wild Life Raid - Oramond",
+   "monsters": [
+    "Behemoth",
+    "Devourer",
+    "Drillworm",
+    "Elder Wyrm",
+    "Glooth Anemone",
+    "Wyrm"
+   ],
+   "vocations": [
+    "ED",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "winter-dream-court",
+   "name": "Winter Dream Court",
+   "monsters": [
+    "Arachnophobica",
+    "Crazed Winter Rearguard",
+    "Crazed Winter Vanguard",
+    "Soul-broken Harbinger",
+    "Thanatursus"
+   ],
+   "vocations": [
+    "MK",
+    "MS"
+   ]
+  },
+  {
+   "id": "wyrms-liberty-bay",
+   "name": "Wyrms Liberty Bay",
+   "monsters": [
+    "Wyrm"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "yalahar-arena",
+   "name": "Yalahar Arena",
+   "monsters": [
+    "Gladiator",
+    "Mutated Bat",
+    "Mutated Rat",
+    "Mutated Tiger",
+    "Undead Gladiator"
+   ],
+   "vocations": [
+    "EK",
+    "MK",
+    "RP"
+   ]
+  },
+  {
+   "id": "yalahar-djinns",
+   "name": "Yalahar Djinns",
+   "monsters": [
+    "Efreet",
+    "Green Djinn"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "yalahar-grim-reapers",
+   "name": "Yalahar Grim Reapers",
+   "monsters": [
+    "Grim Reaper"
+   ],
+   "vocations": [
+    "ED",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "yalahar-mutated-tigers",
+   "name": "Yalahar Mutated Tigers",
+   "monsters": [
+    "Mutated Tiger"
+   ],
+   "vocations": [
+    "EK",
+    "MK",
+    "RP"
+   ]
+  },
+  {
+   "id": "yalahar-sunken-quarter",
+   "name": "Yalahar Sunken Quarter",
+   "monsters": [
+    "Quara Constrictor",
+    "Quara Hydromancer",
+    "Quara Mantassin",
+    "Quara Pincher",
+    "Quara Predator"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "yielothax-dimension",
+   "name": "Yielothax Dimension",
+   "monsters": [
+    "Yielothax"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "zaoan-draken-walls",
+   "name": "Zaoan Draken Walls",
+   "monsters": [
+    "Draken Spellweaver",
+    "Draken Warmaster"
+   ],
+   "vocations": [
+    "EK",
+    "MK",
+    "RP"
+   ]
+  }
+ ]
+}

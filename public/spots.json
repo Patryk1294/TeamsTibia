@@ -1792,6 +1792,19 @@
     "MK",
     "RP"
    ]
-  }
+  },
+  ,
+  {
+   "id": "Prehe2-3",
+   "name": "Prehemoths Wagons 2-3",
+   "monsters": [
+    "Hulking Prehemoth",
+    "xxx"
+   ],
+   "vocations": [
+    "EK",
+    "MK",
+    "RP"
+   ]}
  ]
 }

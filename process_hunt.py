@@ -37,6 +37,15 @@ def validate(s, cfg):
         spot = norm(s["spot"])
         if not (2 <= len(spot) <= 60):
             return "Niepoprawna nazwa spota."
+        pers = s.get("personal")
+        if pers is not None:
+            if not isinstance(pers, dict) or not isinstance(pers.get("kills"), dict) or len(pers["kills"]) > 80:
+                return "Niepoprawny log osobisty."
+            for f in ("rawXp", "xp", "killsTotal"):
+                if not isinstance(pers.get(f), int) or isinstance(pers.get(f), bool) or pers[f] < 0:
+                    return "Niepoprawny log osobisty."
+            if any(not isinstance(k, str) or not isinstance(v, int) or v < 0 for k, v in pers["kills"].items()) or sum(pers["kills"].values()) != pers["killsTotal"]:
+                return "Niepoprawny log osobisty."
         raw = "|".join([s["team"].lower(), s["start"], s["end"], str(s["loot"]), str(s["supplies"])])
         if hashlib.sha256(raw.encode()).hexdigest()[:16] != s["id"]:
             return "Niepoprawny identyfikator sesji."
@@ -60,11 +69,27 @@ def main():
         finish(num, "Sesja odrzucona: " + err, False)
         return
     data = json.loads(HUNTS.read_text(encoding="utf-8")) if HUNTS.exists() else {"sessions": []}
-    if any(x["id"] == s["id"] for x in data["sessions"]):
-        finish(num, "Ta sesja jest już zapisana.", False)
-        return
-    s["spot"] = norm(s["spot"])
-    data["sessions"].append(s)
+    existing = next((x for x in data["sessions"] if x["id"] == s["id"]), None)
+    if s.get("merge"):
+        # dopisanie logu osobistego do już zapisanej sesji
+        if existing is None or not s.get("personal"):
+            finish(num, "Nie ma takiej sesji do uzupełnienia.", False)
+            return
+        if existing.get("personal"):
+            finish(num, "Do tej sesji dopisano już log osobisty.", False)
+            return
+        existing["personal"] = {k: s["personal"][k] for k in ("rawXp", "xp", "killsTotal", "kills")}
+        msg = f"Dopisano log osobisty do sesji: {existing['team']}, {existing['spot']}."
+    else:
+        if existing is not None:
+            finish(num, "Ta sesja jest już zapisana.", False)
+            return
+        s["spot"] = norm(s["spot"])
+        s.pop("merge", None)
+        if s.get("personal"):
+            s["personal"] = {k: s["personal"][k] for k in ("rawXp", "xp", "killsTotal", "kills")}
+        data["sessions"].append(s)
+        msg = f"Zapisano sesję: {s['team']}, {s['spot']} ({len(s['players'])} graczy)" + (", z logiem osobistym." if s.get("personal") else ".")
     data["sessions"].sort(key=lambda x: x["start"])
     HUNTS.parent.mkdir(exist_ok=True)
     # jedna sesja w linii: diffy w gicie są czytelne i łatwo się scalają
@@ -76,7 +101,7 @@ def main():
     subprocess.run(["git", "commit", "-m", f"add hunt session (issue #{num})"], check=True)
     subprocess.run(["git", "pull", "--rebase"], check=True)
     subprocess.run(["git", "push"], check=True)
-    finish(num, f"Zapisano sesję: {s['team']}, {s['spot']} ({len(s['players'])} graczy).", True)
+    finish(num, msg, True)
 
 
 if __name__ == "__main__":

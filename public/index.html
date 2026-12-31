@@ -146,6 +146,10 @@ h3.sub2{font-size:13px;color:var(--gold);margin:18px 0 6px}
 #mgBody .row input{max-width:320px}
 .chg{display:inline;margin-left:8px;font-size:12px;font-weight:700}
 .chg.z{color:var(--muted)}
+button.tog{min-width:0;width:24px;height:24px;padding:0;margin-right:8px;font-family:Verdana,Geneva,sans-serif;font-size:15px;line-height:1;letter-spacing:0;vertical-align:middle}
+tr.mday td{background:rgba(255,255,255,.04);font-size:12px;color:var(--muted)}
+tr.mday td.l{padding-left:44px}
+tr.mrow td{font-weight:700}
 </style>
 </head>
 <body>
@@ -295,7 +299,7 @@ h3.sub2{font-size:13px;color:var(--gold);margin:18px 0 6px}
     <div id="myBody" hidden>
       <section class="card"><h2 data-i18n="h_mytrend">Trend</h2><div class="statgrid" id="myTrend"></div><p class="note" data-i18n="trend_note"></p></section>
       <section class="card"><h2 id="ttlMy"></h2><div class="chartbox"><canvas id="cMy"></canvas></div></section>
-      <section class="card"><h2 data-i18n="h_mymon">Zabite potwory</h2><div class="scroll"><table id="myMon"></table></div></section>
+      <section class="card"><h2 data-i18n="h_mymon">Zabite potwory</h2><p><button class="mini" id="myMonAll"></button></p><div class="scroll"><table id="myMon"></table></div></section>
       <section class="card"><h2 data-i18n="h_mysess">Sesje</h2><div class="scroll"><table id="mySess"></table></div></section>
     </div>
   </div>
@@ -589,6 +593,7 @@ pl: {
   ttl_my:"{metric}: dzień po dniu", my_ma:"Średnia krocząca (7 dób)",
   h_mymon:"Zabite potwory", th_monster:"Potwór", th_kills:"Zabici", th_share:"Udział", th_killsH:"Zabici / h",
   h_mysess:"Sesje", th_when:"Początek", th_dur:"Czas", th_rawxph:"Raw XP / h", th_bal:"Balance", btn_del:"Usuń",
+  mon_expand:"Rozwiń wszystkie", mon_collapse:"Zwiń wszystkie", mon_toggle:"Pokaż rozbicie na doby",
   my_confirm_del:"Usunąć tę sesję?", my_empty:"Brak sesji dla tych filtrów. Wklej pierwszy log powyżej.",
   dow:["PN","WT","ŚR","CZ","PT","SB","ND"]
 },
@@ -716,6 +721,7 @@ en: {
   ttl_my:"{metric}: day by day", my_ma:"Moving average (7 days)",
   h_mymon:"Monsters killed", th_monster:"Monster", th_kills:"Kills", th_share:"Share", th_killsH:"Kills / h",
   h_mysess:"Sessions", th_when:"Start", th_dur:"Time", th_rawxph:"Raw XP / h", th_bal:"Balance", btn_del:"Delete",
+  mon_expand:"Expand all", mon_collapse:"Collapse all", mon_toggle:"Show the breakdown by day",
   my_confirm_del:"Delete this session?", my_empty:"No sessions for these filters. Paste your first log above.",
   dow:["MON","TUE","WED","THU","FRI","SAT","SUN"]
 }};
@@ -1687,7 +1693,7 @@ function myPctChange(cur, old){
 
 // ----- moje polowania: prywatny tracker (dane tylko w tej przeglądarce) -----
 const MY_KEY = "myHunts";
-let myHunts = [], myPeriod = "30", mySpotF = "", myMetric = "killsH", myRefresh = null;
+let myOpen = new Set(), myHunts = [], myPeriod = "30", mySpotF = "", myMetric = "killsH", myRefresh = null;
 function myLoad(){ try{ const d = JSON.parse(store.get(MY_KEY)||"[]"); myHunts = Array.isArray(d) ? d : []; }catch(e){ myHunts = []; } }
 function mySave(){ const txt = JSON.stringify(myHunts); store.set(MY_KEY, txt); return store.get(MY_KEY) === txt; }
 const myName = s => s.charAt(0).toUpperCase() + s.slice(1);
@@ -1746,11 +1752,28 @@ function renderMy(){
     {type:"bar", label:t("mm_"+myMetric), data:bars, backgroundColor:COLORS[1]},
     {type:"line", label:t("my_ma"), data:ma, borderColor:COLORS[0], backgroundColor:COLORS[0], pointRadius:2, tension:.25, borderWidth:3}]}, options:baseOpts(themeColors())});
 
-  // potwory
-  const mon = {}; list.forEach(s=>Object.entries(s.kills).forEach(([n,k])=>mon[n]=(mon[n]||0)+k));
+  // potwory: wiersz = potwór, po rozwinięciu (+) rozbicie na doby
+  const mon = {}, md = {}, byDay = {};
+  list.forEach(s=>{
+    const d = byDay[s.day] || (byDay[s.day] = {sec:0, kills:0}); d.sec += s.durationSec; d.kills += s.killsTotal;
+    Object.entries(s.kills).forEach(([n,k])=>{ mon[n] = (mon[n]||0)+k; const m = md[n] || (md[n] = {}); m[s.day] = (m[s.day]||0)+k; });
+  });
   const rows = Object.entries(mon).sort((a,b)=>b[1]-a[1]);
+  const monDays = n => Object.keys(md[n]).sort().reverse();
   $("myMon").innerHTML = `<thead><tr><th class="l">${t("th_monster")}</th><th class="r">${t("th_kills")}</th><th class="r">${t("th_share")}</th><th class="r">${t("th_killsH")}</th></tr></thead><tbody>`+
-    rows.map(([n,k])=>`<tr><td class="l">${esc(myName(n))}</td><td class="r">${fmtAbs(k)}</td><td class="r">${fmt1(A.kills?k/A.kills*100:0)}%</td><td class="r">${fmtAbs(A.h?k/A.h:0)}</td></tr>`).join("")+`</tbody>`;
+    rows.map(([n,k])=>{
+      const open = myOpen.has(n);
+      return `<tr class="mrow"><td class="l"><button class="tog" data-mon="${esc(n)}" aria-expanded="${open}" aria-label="${esc(t("mon_toggle"))}">${open?"−":"+"}</button>${esc(myName(n))}</td><td class="r">${fmtAbs(k)}</td><td class="r">${fmt1(A.kills?k/A.kills*100:0)}%</td><td class="r">${fmtAbs(A.h?k/A.h:0)}</td></tr>` +
+        monDays(n).map(d=>{ const c = md[n][d], dd = byDay[d];
+          return `<tr class="mday" data-p="${esc(n)}"${open?"":" hidden"}><td class="l">${fmtDay(d)}</td><td class="r">${fmtAbs(c)}</td><td class="r">${fmt1(dd.kills?c/dd.kills*100:0)}%</td><td class="r">${fmtAbs(dd.sec?c/(dd.sec/3600):0)}</td></tr>`; }).join("");
+    }).join("")+`</tbody>`;
+  const setOpen = (n, on) => { on ? myOpen.add(n) : myOpen.delete(n);
+    document.querySelectorAll("#myMon tr.mday").forEach(r=>{ if(r.dataset.p===n) r.hidden = !on; });
+    document.querySelectorAll("#myMon .tog").forEach(b=>{ if(b.dataset.mon===n){ b.textContent = on?"−":"+"; b.setAttribute("aria-expanded", on); } });
+    $("myMonAll").textContent = t(rows.every(([x])=>myOpen.has(x)) ? "mon_collapse" : "mon_expand"); };
+  document.querySelectorAll("#myMon .tog").forEach(b=>b.onclick=()=>setOpen(b.dataset.mon, !myOpen.has(b.dataset.mon)));
+  $("myMonAll").textContent = t(rows.every(([x])=>myOpen.has(x)) ? "mon_collapse" : "mon_expand");
+  $("myMonAll").onclick = () => { const all = !rows.every(([x])=>myOpen.has(x)); rows.forEach(([x])=>setOpen(x, all)); };
 
   // sesje
   $("mySess").innerHTML = `<thead><tr><th class="l">${t("th_when")}</th><th class="l">${t("th_spot")}</th><th class="r">${t("th_dur")}</th><th class="r">${t("th_kills")}</th><th class="r">${t("th_killsH")}</th><th class="r">${t("th_rawxph")}</th><th class="r">${t("th_bal")}</th><th></th></tr></thead><tbody>`+

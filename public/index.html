@@ -160,6 +160,7 @@ h3.sub2{font-size:13px;color:var(--gold);margin:18px 0 6px}
     <button data-tab="profesje" data-i18n="tab_voc">Profesje</button>
     <button data-tab="loot" data-i18n="tab_loot">Loot splitter</button>
     <button data-tab="polowania" data-i18n="tab_hunts">Statystyki polowań</button>
+    <button data-tab="moje" data-i18n="tab_my">Moje polowania</button>
     <button data-tab="dodaj" data-i18n="tab_add">Dodaj drużynę</button>
     <button data-tab="odzyskaj" data-i18n="tab_reclaim">Odzyskaj nick</button>
     <button data-tab="zarzadzaj" data-i18n="tab_manage">Zarządzaj drużyną</button>
@@ -266,6 +267,37 @@ h3.sub2{font-size:13px;color:var(--gold);margin:18px 0 6px}
     <section class="card"><h2 data-i18n="h_hplayers">Gracze w okresie</h2><div class="scroll"><table id="hPlayers"></table></div></section>
     <section class="card"><h2 id="ttlHDaily"></h2><div class="chartbox"><canvas id="cHunt"></canvas></div><div class="scroll" style="margin-top:12px"><table id="hDaily"></table></div><p class="note" data-i18n="note_chg"></p></section>
     <section class="card"><h2 data-i18n="h_hspots">Spoty</h2><div class="scroll"><table id="hSpots"></table></div></section>
+  </div>
+
+  <div class="view" id="v-moje">
+    <section class="card form" id="myAdd">
+      <h2 data-i18n="h_my">Moje polowania</h2>
+      <p class="note" data-i18n="my_info"></p>
+      <label><span data-i18n="lab_mylog">Log z Hunt Analysera (solo)</span><textarea id="myLog" rows="8" autocomplete="off" spellcheck="false"></textarea></label>
+      <label><span data-i18n="lab_spot">Nazwa spota</span><input id="mySpot" list="spotList" maxlength="60" autocomplete="off"></label>
+      <p id="myMsg" role="status"></p>
+      <div class="row">
+        <button id="myAddBtn" disabled data-i18n="btn_myadd">Dodaj sesję</button>
+        <button id="myExport" data-i18n="btn_export">Eksportuj dane</button>
+        <button id="myImportBtn" data-i18n="btn_import">Importuj dane</button>
+        <input type="file" id="myImport" accept="application/json,.json" hidden>
+      </div>
+    </section>
+    <div class="filters">
+      <div><span class="lab" data-i18n="lab_mperiod">Okres (do doby ostatniej sesji)</span>
+        <div class="seg"><button data-mp="7" data-i18n="p_7d">7 dni</button><button data-mp="30" data-i18n="p_30d">30 dni</button><button data-mp="90" data-i18n="p_90d">90 dni</button><button data-mp="all" data-i18n="p_all">Wszystko</button></div></div>
+      <div><span class="lab" data-i18n="lab_spot_f">Spot</span><select id="mySpotF" data-i18n-aria="lab_spot_f" aria-label="Spot"></select></div>
+      <div><span class="lab" data-i18n="lab_mmetric">Wskaźnik na wykresie</span>
+        <div class="seg"><button data-mm="killsH" data-i18n="mm_killsH">Zabici / h</button><button data-mm="rawXpH" data-i18n="mm_rawXpH">Raw XP / h</button><button data-mm="balanceH" data-i18n="mm_balanceH">Balance / h</button><button data-mm="kills" data-i18n="mm_kills">Zabici (suma)</button></div></div>
+    </div>
+    <p id="myEmpty" hidden></p>
+    <div class="statgrid" id="myCards"></div>
+    <div id="myBody" hidden>
+      <section class="card"><h2 data-i18n="h_mytrend">Trend</h2><div class="statgrid" id="myTrend"></div><p class="note" data-i18n="trend_note"></p></section>
+      <section class="card"><h2 id="ttlMy"></h2><div class="chartbox"><canvas id="cMy"></canvas></div></section>
+      <section class="card"><h2 data-i18n="h_mymon">Zabite potwory</h2><div class="scroll"><table id="myMon"></table></div></section>
+      <section class="card"><h2 data-i18n="h_mysess">Sesje</h2><div class="scroll"><table id="mySess"></table></div></section>
+    </div>
   </div>
 
   <div class="view" id="v-dodaj">
@@ -540,6 +572,24 @@ pl: {
   mg_full:"Drużyna ma już maksymalną liczbę graczy ({max}).", mg_h_disband:"Rozwiąż drużynę",
   mg_disband_info:"Nicki zostaną zwolnione, a drużyna zniknie ze strony (zapisane sesje polowań zostają w historii). Aby potwierdzić, wpisz nazwę drużyny.",
   mg_disband:"Rozwiąż drużynę", mg_ok:"Zgłoszenie przyjęte. Zmiana pojawi się na stronie w ciągu kilku minut.",
+  tab_my:"Moje polowania", h_my:"Moje polowania",
+  my_info:"Prywatny licznik: po każdym polowaniu wklej log z Hunt Analysera (solo), a strona pokaże, jak zmienia się liczba zabitych potworów, XP i profit w czasie. Dane są zapisywane tylko w tej przeglądarce i nikt inny ich nie widzi, więc co jakiś czas wyeksportuj je do pliku (wyczyszczenie danych przeglądarki je usunie).",
+  lab_mylog:"Log z Hunt Analysera (solo)", btn_myadd:"Dodaj sesję", btn_export:"Eksportuj dane", btn_import:"Importuj dane",
+  pl_party:"To wygląda na log drużynowy (Party Hunt). Użyj zakładki „Loot splitter”.", pl_header:"Nie rozpoznano nagłówka sesji. Wklej całą zawartość okna (od linijki „Session data: …”).",
+  pl_duration:"Niepoprawny czas sesji (musi trwać od 1 minuty do 24 godzin).", pl_missing:"Brakuje w logu pola: {name}. Wklej log w całości.",
+  pl_sums:"Loot minus supplies nie zgadza się z balance. Log mógł zostać zmieniony.", pl_badline:"Nie rozpoznano linijki w sekcji potworów: {line}.",
+  my_added:"Dodano sesję: {kills} zabitych potworów w {time}.", my_dup:"Ta sesja jest już dodana.",
+  my_nostore:"Przeglądarka blokuje zapis danych lokalnych, więc sesje nie zostaną zapamiętane po zamknięciu strony.",
+  my_imported:"Zaimportowano sesji: {n} (pominięte duplikaty: {d}).", my_import_bad:"Nie udało się odczytać pliku. Wybierz plik wyeksportowany z tej strony.",
+  p_90d:"90 dni", p_all:"Wszystko", lab_mperiod:"Okres (do doby ostatniej sesji)", lab_mmetric:"Wskaźnik na wykresie",
+  mm_killsH:"Zabici / h", mm_rawXpH:"Raw XP / h", mm_balanceH:"Balance / h", mm_kills:"Zabici (suma)",
+  mc_sessions:"Sesje", mc_time:"Czas polowania", mc_kills:"Zabite potwory", mc_killsH:"Zabici / h", mc_rawXpH:"Raw XP / h", mc_balanceH:"Balance / h",
+  h_mytrend:"Trend: ostatnie 7 dób wobec poprzednich 7 dób", tr_none:"brak danych do porównania", tr_vs:"poprzednio: {v}", tr_killsDay:"Zabici / dobę",
+  trend_note:"Okna 7 dób liczone są wstecz od doby ostatniej sesji (doba od server save). Porównuj w obrębie jednego spota (filtr powyżej), bo spoty różnią się gęstością potworów.",
+  ttl_my:"{metric}: dzień po dniu", my_ma:"Średnia krocząca (7 dób)",
+  h_mymon:"Zabite potwory", th_monster:"Potwór", th_kills:"Zabici", th_share:"Udział", th_killsH:"Zabici / h",
+  h_mysess:"Sesje", th_when:"Początek", th_dur:"Czas", th_rawxph:"Raw XP / h", th_bal:"Balance", btn_del:"Usuń",
+  my_confirm_del:"Usunąć tę sesję?", my_empty:"Brak sesji dla tych filtrów. Wklej pierwszy log powyżej.",
   dow:["PN","WT","ŚR","CZ","PT","SB","ND"]
 },
 en: {
@@ -649,6 +699,24 @@ en: {
   mg_full:"The team already has the maximum number of players ({max}).", mg_h_disband:"Disband the team",
   mg_disband_info:"The nicknames will be released and the team disappears from the site (saved hunt sessions stay in the history). Type the team name to confirm.",
   mg_disband:"Disband team", mg_ok:"Request accepted. The change will appear on the site within a few minutes.",
+  tab_my:"My hunts", h_my:"My hunts",
+  my_info:"A private counter: after each hunt paste the Hunt Analyser log (solo) and the site shows how your kills, XP and profit change over time. The data is saved only in this browser and nobody else can see it, so export it to a file from time to time (clearing the browser data deletes it).",
+  lab_mylog:"Hunt Analyser log (solo)", btn_myadd:"Add session", btn_export:"Export data", btn_import:"Import data",
+  pl_party:"This looks like a party log (Party Hunt). Use the “Loot splitter” tab.", pl_header:"The session header was not recognised. Paste the whole content of the window (starting from the “Session data: …” line).",
+  pl_duration:"Invalid session time (must last from 1 minute to 24 hours).", pl_missing:"The log is missing the field: {name}. Paste the whole log.",
+  pl_sums:"Loot minus supplies does not match the balance. The log may have been edited.", pl_badline:"Unrecognised line in the monsters section: {line}.",
+  my_added:"Session added: {kills} monsters killed in {time}.", my_dup:"This session has already been added.",
+  my_nostore:"The browser blocks local storage, so the sessions will not be remembered after you close the page.",
+  my_imported:"Sessions imported: {n} (duplicates skipped: {d}).", my_import_bad:"Could not read the file. Choose a file exported from this page.",
+  p_90d:"90 days", p_all:"All", lab_mperiod:"Period (up to the day of the last session)", lab_mmetric:"Metric on the chart",
+  mm_killsH:"Kills / h", mm_rawXpH:"Raw XP / h", mm_balanceH:"Balance / h", mm_kills:"Kills (total)",
+  mc_sessions:"Sessions", mc_time:"Hunt time", mc_kills:"Monsters killed", mc_killsH:"Kills / h", mc_rawXpH:"Raw XP / h", mc_balanceH:"Balance / h",
+  h_mytrend:"Trend: last 7 days vs the previous 7 days", tr_none:"not enough data to compare", tr_vs:"previously: {v}", tr_killsDay:"Kills / day",
+  trend_note:"The 7-day windows are counted back from the day of the last session (days start at server save). Compare within a single spot (filter above), because spots differ in monster density.",
+  ttl_my:"{metric}: day by day", my_ma:"Moving average (7 days)",
+  h_mymon:"Monsters killed", th_monster:"Monster", th_kills:"Kills", th_share:"Share", th_killsH:"Kills / h",
+  h_mysess:"Sessions", th_when:"Start", th_dur:"Time", th_rawxph:"Raw XP / h", th_bal:"Balance", btn_del:"Delete",
+  my_confirm_del:"Delete this session?", my_empty:"No sessions for these filters. Paste your first log above.",
   dow:["MON","TUE","WED","THU","FRI","SAT","SUN"]
 }};
 let lang = (()=>{ const s = store.get("lang"); if(s==="pl"||s==="en") return s; return (navigator.language||"").toLowerCase().startsWith("pl") ? "pl" : "en"; })();
@@ -670,6 +738,7 @@ function refreshLang(){
   if(reclaimRefresh) reclaimRefresh();
   if(lootRefresh) lootRefresh();
   if(manageRefresh) manageRefresh();
+  if(myRefresh) myRefresh();
 }
 // ========================================
 
@@ -750,6 +819,7 @@ async function load(){
   initLoot();
   initHunts();
   initManage();
+  initMy();
 }
 
 const fmtDay = d => `${d.slice(8)}.${d.slice(5,7)}.${d.slice(0,4)}`;
@@ -1566,12 +1636,186 @@ async function initManage(){
   showManage();
 }
 
-const TABS = ["przeglad","druzyny","profesje","loot","polowania","dodaj","odzyskaj","zarzadzaj"];
+// ----- parser osobistego logu Hunt Analysera (solo) -----
+const MY_LINE = /^(Raw XP Gain|XP Gain|Raw XP\/h|XP\/h|Loot|Supplies|Balance|Damage|Damage\/h|Healing|Healing\/h):\s*(-?[\d,]+)$/i;
+function parsePersonalLog(text){
+  const num = s => { const n = Number(String(s).replace(/[,\s]/g, "")); return Number.isFinite(n) ? n : NaN; };
+  const lines = String(text || "").replace(/\r/g, "").split("\n").map(l => l.trim()).filter(Boolean);
+  if (lines.some(l => /^Loot Type:/i.test(l))) return { error: { code: "party" } };
+  const head = lines.find(l => /^Session data:/i.test(l));
+  const m = head && head.match(/From\s+(\d{4})-(\d{2})-(\d{2}),?\s+(\d{1,2}):(\d{2}):(\d{2})\s+to\s+(\d{4})-(\d{2})-(\d{2}),?\s+(\d{1,2}):(\d{2}):(\d{2})/i);
+  if (!m) return { error: { code: "header" } };
+  const a = m.slice(1, 7).map(Number), b = m.slice(7, 13).map(Number);
+  const durationSec = Math.round((Date.UTC(b[0], b[1] - 1, b[2], b[3], b[4], b[5]) - Date.UTC(a[0], a[1] - 1, a[2], a[3], a[4], a[5])) / 1000);
+  if (!(durationSec >= 60 && durationSec <= 24 * 3600)) return { error: { code: "duration" } };
+  const kv = {}, kills = {}; let mode = "top";
+  for (const l of lines) {
+    if (/^Killed Monsters:?$/i.test(l)) { mode = "kills"; continue; }
+    if (/^Looted Items:?$/i.test(l)) { mode = "items"; continue; }
+    if (mode === "top") { const k = l.match(MY_LINE); if (k && !(k[1].toLowerCase() in kv)) kv[k[1].toLowerCase()] = num(k[2]); }
+    else if (mode === "kills") {
+      const k = l.match(/^(\d[\d,]*)x\s+(.+)$/i);
+      if (!k) return { error: { code: "badline", line: l.slice(0, 40) } };
+      const name = k[2].trim().toLowerCase(); kills[name] = (kills[name] || 0) + num(k[1]);
+    }
+  }
+  for (const f of ["raw xp gain", "xp gain", "loot", "supplies", "balance", "damage", "healing"])
+    if (!Number.isFinite(kv[f])) return { error: { code: "missing", name: f } };
+  if (kv.balance !== kv.loot - kv.supplies) return { error: { code: "sums" } };
+  return { start: a, end: b, durationSec, rawXp: kv["raw xp gain"], xp: kv["xp gain"], loot: kv.loot, supplies: kv.supplies, balance: kv.balance,
+           damage: kv.damage, healing: kv.healing, kills };
+}
+const myPad = n => String(n).padStart(2, "0");
+const myNaiveIso = a => `${a[0]}-${myPad(a[1])}-${myPad(a[2])}T${myPad(a[3])}:${myPad(a[4])}:${myPad(a[5])}`;
+// doba tibijska z czasu z logu (od server save), niezależnie od strefy przeglądarki
+const myNaiveDay = (a, ssHour) => new Date(Date.UTC(a[0], a[1] - 1, a[2], a[3] - ssHour, a[4], a[5])).toISOString().slice(0, 10);
+function myMakeSession(p, spot, ssHour){
+  const start = myNaiveIso(p.start), end = myNaiveIso(p.end);
+  return { id: `${start}|${end}|${p.rawXp}`, spot, day: myNaiveDay(p.start, ssHour), start, durationSec: p.durationSec, rawXp: p.rawXp, xp: p.xp,
+           loot: p.loot, supplies: p.supplies, balance: p.balance, damage: p.damage, healing: p.healing, kills: p.kills,
+           killsTotal: Object.values(p.kills).reduce((x, y) => x + y, 0), added: Date.now() };
+}
+function myAgg(list){
+  const sec = list.reduce((t, s) => t + s.durationSec, 0), h = sec / 3600, sum = f => list.reduce((t, s) => t + s[f], 0);
+  return { n: list.length, sec, h, kills: sum("killsTotal"), rawXp: sum("rawXp"), xp: sum("xp"), balance: sum("balance"),
+           killsH: h ? sum("killsTotal") / h : 0, rawXpH: h ? sum("rawXp") / h : 0, balanceH: h ? sum("balance") / h : 0 };
+}
+function myPctChange(cur, old){
+  if (old == null || cur == null || old === 0) return null;
+  return Math.round((cur - old) / Math.abs(old) * 1000) / 10;
+}
+
+// ----- moje polowania: prywatny tracker (dane tylko w tej przeglądarce) -----
+const MY_KEY = "myHunts";
+let myHunts = [], myPeriod = "30", mySpotF = "", myMetric = "killsH", myRefresh = null;
+function myLoad(){ try{ const d = JSON.parse(store.get(MY_KEY)||"[]"); myHunts = Array.isArray(d) ? d : []; }catch(e){ myHunts = []; } }
+function mySave(){ const txt = JSON.stringify(myHunts); store.set(MY_KEY, txt); return store.get(MY_KEY) === txt; }
+const myName = s => s.charAt(0).toUpperCase() + s.slice(1);
+const myMetrics = ["killsH","rawXpH","balanceH","kills"];
+const myRate = (a, m) => m==="kills" ? a.kills : a[m];
+
+function myView(){
+  const all = myHunts.filter(s => !mySpotF || s.spot===mySpotF);
+  if(!all.length) return {all, list:[], last:null};
+  const last = all.map(s=>s.day).sort().at(-1);
+  const from = myPeriod==="all" ? "0000-00-00" : shiftDay(last, -(+myPeriod - 1));
+  return {all, list: all.filter(s => s.day>=from), last};
+}
+function myBuildFilters(){
+  const spots = [...new Set(myHunts.map(s=>s.spot))].sort((a,b)=>a.localeCompare(b));
+  if(!spots.includes(mySpotF)) mySpotF = "";
+  $("mySpotF").innerHTML = '<option value="">'+t("all_spots")+'</option>' + spots.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join("");
+  $("mySpotF").value = mySpotF;
+  document.querySelectorAll("[data-mp]").forEach(b=>b.classList.toggle("on", b.dataset.mp===myPeriod));
+  document.querySelectorAll("[data-mm]").forEach(b=>b.classList.toggle("on", b.dataset.mm===myMetric));
+}
+function renderMy(){
+  myBuildFilters();
+  const {all, list, last} = myView();
+  const card = (l,v,sub) => `<div class="sc"><div class="sl">${l}</div><div class="sv">${v}</div>${sub?`<div class="ss">${sub}</div>`:""}</div>`;
+  if(!list.length){
+    $("myEmpty").hidden = false; $("myEmpty").textContent = t("my_empty"); $("myBody").hidden = true;
+    ["myCards","myTrend","myMon","mySess"].forEach(id=>$(id).innerHTML = "");
+    if(charts.my){ charts.my.destroy(); charts.my = null; }
+    return;
+  }
+  $("myEmpty").hidden = true; $("myEmpty").textContent = ""; $("myBody").hidden = false;
+  const A = myAgg(list);
+  $("myCards").innerHTML = card(t("mc_sessions"), A.n) + card(t("mc_time"), fmtDur(Math.round(A.sec/60))) + card(t("mc_kills"), fmtAbs(A.kills)) +
+    card(t("mc_killsH"), fmtAbs(A.killsH)) + card(t("mc_rawXpH"), fmtAbs(A.rawXpH)) + card(t("mc_balanceH"), fmt(A.balanceH)+" gp");
+
+  // trend: ostatnie 7 dób vs poprzednie 7 dób (od doby ostatniej sesji, w obrębie wybranego spota)
+  const win = (a,b) => all.filter(s => s.day>=shiftDay(last,-a) && s.day<=shiftDay(last,-b));
+  const cur = win(6,0), prev = win(13,7), C = myAgg(cur), P = myAgg(prev);
+  const tr = (label, c, p, f, unit) => {
+    const pc = prev.length ? myPctChange(c, p) : null;
+    const chg = pc==null ? `<span class="chg z">${t("tr_none")}</span>` : `<span class="chg ${pc>0?"pos":pc<0?"neg":"z"}">${pc>0?"▲ +":pc<0?"▼ −":"= "}${fmt1(Math.abs(pc))}%</span>`;
+    return card(label, f(c)+(unit||""), chg + (pc==null ? "" : ` <span class="ss">${t("tr_vs",{v:f(p)+(unit||"")})}</span>`));
+  };
+  $("myTrend").innerHTML = tr(t("mc_killsH"), C.killsH, P.killsH, fmtAbs) + tr(t("mc_rawXpH"), C.rawXpH, P.rawXpH, fmtAbs) +
+    tr(t("mc_balanceH"), C.balanceH, P.balanceH, fmt, " gp") + tr(t("tr_killsDay"), C.kills/7, P.kills/7, fmtAbs);
+
+  // wykres dzień po dniu + średnia krocząca 7 dób
+  const dayList = [...new Set(list.map(s=>s.day))].sort();
+  const val = (items, d) => { const a = myAgg(items); return myMetric==="kills" ? (d ? a.kills/7 : a.kills) : a[myMetric]; };
+  const bars = dayList.map(d => Math.round(val(list.filter(s=>s.day===d), 0)));
+  const ma = dayList.map(d => Math.round(val(all.filter(s => s.day>=shiftDay(d,-6) && s.day<=d), 1)));
+  $("ttlMy").textContent = t("ttl_my",{metric:t("mm_"+myMetric)});
+  if(charts.my) charts.my.destroy();
+  charts.my = new Chart($("cMy"), {type:"bar", data:{labels:dayList.map(d=>d.slice(8)+"."+d.slice(5,7)), datasets:[
+    {type:"bar", label:t("mm_"+myMetric), data:bars, backgroundColor:COLORS[1]},
+    {type:"line", label:t("my_ma"), data:ma, borderColor:COLORS[0], backgroundColor:COLORS[0], pointRadius:2, tension:.25, borderWidth:3}]}, options:baseOpts(themeColors())});
+
+  // potwory
+  const mon = {}; list.forEach(s=>Object.entries(s.kills).forEach(([n,k])=>mon[n]=(mon[n]||0)+k));
+  const rows = Object.entries(mon).sort((a,b)=>b[1]-a[1]);
+  $("myMon").innerHTML = `<thead><tr><th class="l">${t("th_monster")}</th><th class="r">${t("th_kills")}</th><th class="r">${t("th_share")}</th><th class="r">${t("th_killsH")}</th></tr></thead><tbody>`+
+    rows.map(([n,k])=>`<tr><td class="l">${esc(myName(n))}</td><td class="r">${fmtAbs(k)}</td><td class="r">${fmt1(A.kills?k/A.kills*100:0)}%</td><td class="r">${fmtAbs(A.h?k/A.h:0)}</td></tr>`).join("")+`</tbody>`;
+
+  // sesje
+  $("mySess").innerHTML = `<thead><tr><th class="l">${t("th_when")}</th><th class="l">${t("th_spot")}</th><th class="r">${t("th_dur")}</th><th class="r">${t("th_kills")}</th><th class="r">${t("th_killsH")}</th><th class="r">${t("th_rawxph")}</th><th class="r">${t("th_bal")}</th><th></th></tr></thead><tbody>`+
+    [...list].sort((a,b)=>b.start.localeCompare(a.start)).map(s=>{ const h = s.durationSec/3600;
+      return `<tr><td class="l">${esc(s.start.replace("T"," ").slice(0,16))}</td><td class="l">${esc(s.spot)}</td><td class="r">${hms(s.durationSec)}</td><td class="r">${fmtAbs(s.killsTotal)}</td><td class="r">${fmtAbs(s.killsTotal/h)}</td><td class="r">${fmtAbs(s.rawXp/h)}</td><td class="r ${cls(s.balance)}">${fmt(s.balance)}</td><td class="r"><button class="mini" data-del="${esc(s.id)}">${t("btn_del")}</button></td></tr>`; }).join("")+`</tbody>`;
+  document.querySelectorAll("#mySess [data-del]").forEach(b=>b.onclick=()=>{
+    if(!confirm(t("my_confirm_del"))) return;
+    myHunts = myHunts.filter(s=>s.id!==b.dataset.del); mySave(); renderMy();
+  });
+}
+function myButtons(){ $("myAddBtn").disabled = !$("myLog").value.trim() || !SPOT_OK.test(normS($("mySpot").value)); }
+function mySetMsg(text, kind){ $("myMsg").textContent = text||""; $("myMsg").className = kind||""; }
+function initMy(){
+  myLoad();
+  $("myLog").oninput = myButtons; $("mySpot").oninput = myButtons;
+  $("myAddBtn").onclick = () => {
+    const p = parsePersonalLog($("myLog").value);
+    if(p.error){ mySetMsg(t("pl_"+p.error.code, {name:p.error.name||"", line:p.error.line||""}), "err"); return; }
+    const s = myMakeSession(p, normS($("mySpot").value), SS_HOUR);
+    if(myHunts.some(x=>x.id===s.id)){ mySetMsg(t("my_dup"), "err"); return; }
+    myHunts.push(s);
+    if(!mySave()){ mySetMsg(t("my_nostore"), "err"); }
+    else mySetMsg(t("my_added",{kills:fmtAbs(s.killsTotal), time:hms(s.durationSec)}), "ok");
+    $("myLog").value = ""; myButtons(); renderMy();
+  };
+  document.querySelectorAll("[data-mp]").forEach(b=>b.onclick=()=>{ myPeriod = b.dataset.mp; renderMy(); });
+  document.querySelectorAll("[data-mm]").forEach(b=>b.onclick=()=>{ myMetric = b.dataset.mm; renderMy(); });
+  $("mySpotF").onchange = () => { mySpotF = $("mySpotF").value; renderMy(); };
+  $("myExport").onclick = () => {
+    const blob = new Blob([JSON.stringify({version:1, sessions:myHunts}, null, 1)], {type:"application/json"});
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "moje-polowania.json"; a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+  };
+  $("myImportBtn").onclick = () => $("myImport").click();
+  $("myImport").onchange = async e => {
+    const f = e.target.files[0]; if(!f) return;
+    const text = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => res(""); r.readAsText(f); });
+    e.target.value = "";
+    try{
+      const d = JSON.parse(text), arr = Array.isArray(d) ? d : d.sessions;
+      if(!Array.isArray(arr)) throw new Error("format");
+      let added = 0, dup = 0;
+      for(const s of arr){
+        const ok = s && typeof s.id==="string" && /^\d{4}-\d\d-\d\dT/.test(s.start||"") && typeof s.spot==="string" && s.kills && typeof s.kills==="object" &&
+          ["durationSec","rawXp","xp","loot","supplies","balance","damage","healing","killsTotal"].every(k=>Number.isFinite(s[k])) && s.durationSec>0;
+        if(!ok) continue;
+        if(myHunts.some(x=>x.id===s.id)){ dup++; continue; }
+        myHunts.push({id:s.id, spot:normS(s.spot).slice(0,60), day:myNaiveDay(s.start.slice(0,19).split(/[-T:]/).map(Number), SS_HOUR), start:s.start.slice(0,19),
+          durationSec:s.durationSec, rawXp:s.rawXp, xp:s.xp, loot:s.loot, supplies:s.supplies, balance:s.balance, damage:s.damage, healing:s.healing,
+          kills:Object.fromEntries(Object.entries(s.kills).filter(([k,v])=>Number.isFinite(v)).map(([k,v])=>[String(k).toLowerCase().slice(0,60), v])), killsTotal:s.killsTotal, added:Date.now()});
+        added++;
+      }
+      mySave(); mySetMsg(t("my_imported",{n:added, d:dup}), "ok"); renderMy();
+    }catch(err){ mySetMsg(t("my_import_bad"), "err"); }
+  };
+  myRefresh = () => { mySetMsg(""); renderMy(); };
+  myButtons(); renderMy();
+}
+
+const TABS = ["przeglad","druzyny","profesje","loot","polowania","moje","dodaj","odzyskaj","zarzadzaj"];
 function showTab(t){
   if(!TABS.includes(t)) t = "przeglad";
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("act", v.id==="v-"+t));
   document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on", b.dataset.tab===t));
-  const noFilters = ["dodaj","odzyskaj","loot","zarzadzaj"].includes(t), noMeta = noFilters || t==="polowania";
+  const noFilters = ["dodaj","odzyskaj","loot","zarzadzaj","moje"].includes(t), noMeta = noFilters || t==="polowania";
   $("presetsWrap").style.display = noFilters ? "none" : "";
   if(t==="odzyskaj") mountReclaimTs();
   if(t==="loot") mountLootTs();

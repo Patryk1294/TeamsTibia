@@ -63,6 +63,16 @@ const MSG = {
     huntTeams: "Gracze z logu należą do różnych drużyn.",
     huntTime: "Sesja jest zbyt stara (maks. 30 dni) albo z przyszłości.",
     huntDup: "Ta sesja została już zapisana.",
+    plogTime: "Log osobisty nie pasuje czasem do sesji party (różnica większa niż 15 minut). Sprawdź, czy to log z tego samego polowania.",
+    plogHas: "Do tej sesji dopisano już log osobisty.",
+    plg: {
+      party: "To jest log drużynowy (Party Hunt), a w polu „log osobisty” powinien być log z Hunt Analysera gracza.",
+      header: "Log osobisty: nie rozpoznano nagłówka sesji.",
+      duration: "Log osobisty: niepoprawny czas sesji (od 1 minuty do 24 godzin).",
+      missing: n => `Log osobisty: brakuje pola ${n}.`,
+      sums: "Log osobisty: loot minus supplies nie zgadza się z balance.",
+      badline: l => `Log osobisty: nie rozpoznano linijki w sekcji potworów: ${l}.`,
+    },
     tempDown: "Dane postaci z Tibii są chwilowo niedostępne. Spróbuj ponownie za jakiś czas.",
     expired: "Kod wygasł albo jest niepoprawny. Wygeneruj nowy.",
     noCode: "Nie znaleziono kodu w komentarzu żadnej z postaci. Zapisz komentarz na tibia.com, odczekaj kilka minut (dane w TibiaData odświeżają się z opóźnieniem) i spróbuj ponownie.",
@@ -105,6 +115,16 @@ const MSG = {
     huntTeams: "The players from the log belong to different teams.",
     huntTime: "The session is too old (max 30 days) or from the future.",
     huntDup: "This session has already been saved.",
+    plogTime: "The personal log does not match the party session in time (difference of more than 15 minutes). Check that it is from the same hunt.",
+    plogHas: "A personal log has already been added to this session.",
+    plg: {
+      party: "This is a party log (Party Hunt), but the “personal log” field needs a Hunt Analyser log of a player.",
+      header: "Personal log: the session header was not recognised.",
+      duration: "Personal log: invalid session time (1 minute to 24 hours).",
+      missing: n => `Personal log: the field ${n} is missing.`,
+      sums: "Personal log: loot minus supplies does not match the balance.",
+      badline: l => `Personal log: unrecognised line in the monsters section: ${l}.`,
+    },
     tempDown: "Tibia character data is temporarily unavailable. Please try again later.",
     expired: "The code has expired or is invalid. Generate a new one.",
     noCode: "The code was not found in the comment of any character. Save the comment on tibia.com, wait a few minutes (TibiaData refreshes with a delay) and try again.",
@@ -457,6 +477,35 @@ function parseHuntLog(text){
 }
 
 
+const MY_LINE = /^(Raw XP Gain|XP Gain|Raw XP\/h|XP\/h|Loot|Supplies|Balance|Damage|Damage\/h|Healing|Healing\/h):\s*(-?[\d,]+)$/i;
+function parsePersonalLog(text){
+  const num = s => { const n = Number(String(s).replace(/[,\s]/g, "")); return Number.isFinite(n) ? n : NaN; };
+  const lines = String(text || "").replace(/\r/g, "").split("\n").map(l => l.trim()).filter(Boolean);
+  if (lines.some(l => /^Loot Type:/i.test(l))) return { error: { code: "party" } };
+  const head = lines.find(l => /^Session data:/i.test(l));
+  const m = head && head.match(/From\s+(\d{4})-(\d{2})-(\d{2}),?\s+(\d{1,2}):(\d{2}):(\d{2})\s+to\s+(\d{4})-(\d{2})-(\d{2}),?\s+(\d{1,2}):(\d{2}):(\d{2})/i);
+  if (!m) return { error: { code: "header" } };
+  const a = m.slice(1, 7).map(Number), b = m.slice(7, 13).map(Number);
+  const durationSec = Math.round((Date.UTC(b[0], b[1] - 1, b[2], b[3], b[4], b[5]) - Date.UTC(a[0], a[1] - 1, a[2], a[3], a[4], a[5])) / 1000);
+  if (!(durationSec >= 60 && durationSec <= 24 * 3600)) return { error: { code: "duration" } };
+  const kv = {}, kills = {}; let mode = "top";
+  for (const l of lines) {
+    if (/^Killed Monsters:?$/i.test(l)) { mode = "kills"; continue; }
+    if (/^Looted Items:?$/i.test(l)) { mode = "items"; continue; }
+    if (mode === "top") { const k = l.match(MY_LINE); if (k && !(k[1].toLowerCase() in kv)) kv[k[1].toLowerCase()] = num(k[2]); }
+    else if (mode === "kills") {
+      const k = l.match(/^(\d[\d,]*)x\s+(.+)$/i);
+      if (!k) return { error: { code: "badline", line: l.slice(0, 40) } };
+      const name = k[2].trim().toLowerCase(); kills[name] = (kills[name] || 0) + num(k[1]);
+    }
+  }
+  for (const f of ["raw xp gain", "xp gain", "loot", "supplies", "balance", "damage", "healing"])
+    if (!Number.isFinite(kv[f])) return { error: { code: "missing", name: f } };
+  if (kv.balance !== kv.loot - kv.supplies) return { error: { code: "sums" } };
+  return { start: a, end: b, durationSec, rawXp: kv["raw xp gain"], xp: kv["xp gain"], loot: kv.loot, supplies: kv.supplies, balance: kv.balance,
+           damage: kv.damage, healing: kv.healing, kills };
+}
+
 const SPOT_RE = /^[\p{L}\p{N}][\p{L}\p{N} '’.,()\/&+-]{1,59}$/u;
 
 // czas lokalny Warszawy (jak w logu z gry) -> ISO UTC
@@ -508,17 +557,36 @@ async function huntAdd(b, env, request) {
   const start = warsawToUtcIso(p.start), end = warsawToUtcIso(p.end), now = Date.now();
   if (Date.parse(end) > now + 24 * 3600e3 || Date.parse(end) < now - 30 * 24 * 3600e3) return json({ errors: [m.huntTime] }, 422);
 
+  // opcjonalny log osobisty (Raw XP i zabite potwory) osoby, która robi loot split; bez nicku, wspólny dla całej sesji
+  let personal = null;
+  const pText = typeof b.personal === "string" ? b.personal.trim() : "";
+  if (pText) {
+    const pp = parsePersonalLog(pText);
+    if (pp.error) { const e = pp.error, f = m.plg[e.code]; return json({ errors: [typeof f === "function" ? f(e.name || e.line) : f] }, 400); }
+    const near = (a, c) => Math.abs(Date.parse(warsawToUtcIso(a)) - Date.parse(c)) <= 15 * 60e3;
+    if (!near(pp.start, start) || !near(pp.end, end)) return json({ errors: [m.plogTime] }, 422);
+    personal = { rawXp: pp.rawXp, xp: pp.xp, kills: pp.kills, killsTotal: Object.values(pp.kills).reduce((x, y) => x + y, 0) };
+  }
+
   const id = await huntId(team, start, end, p.loot, p.supplies);
   const existing = (await loadHunts(env)).sessions || [];
-  if (existing.some(x => x.id === id)) return json({ errors: [m.huntDup] }, 409);
+  const ex = existing.find(x => x.id === id);
+  let merge = false;
+  if (ex) {
+    if (!personal) return json({ errors: [m.huntDup] }, 409);          // ta sama sesja bez nowych danych
+    if (ex.personal) return json({ errors: [m.plogHas] }, 409);        // log osobisty już dopisany
+    merge = true;                                                       // dopisujemy log osobisty do zapisanej sesji
+  }
 
   const session = {
     id, team, world, spot, start, end, durationSec: p.durationSec, lootType: p.lootType,
     loot: p.loot, supplies: p.supplies, balance: p.balance,
     players: p.players.map((pl, i) => ({ name: found[i].nick, leader: pl.leader, loot: pl.loot, supplies: pl.supplies, balance: pl.balance, damage: pl.damage, healing: pl.healing })),
   };
+  if (personal) session.personal = personal;
+  if (merge) session.merge = true;
   await createIssue(env, `[HUNT] ${team} – ${spot}`, "Sesja polowania zweryfikowana przez Workera.\n\n```json\n" + JSON.stringify(session) + "\n```");
-  return json({ ok: true, team, world, spot });
+  return json({ ok: true, team, world, spot, merged: merge });
 }
 
 // ---------- zarządzanie drużyną (tylko lider) ----------

@@ -137,8 +137,9 @@ button.mini{min-width:0;padding:4px 10px;font-family:Verdana,Geneva,sans-serif;f
 .pbar i{display:block;height:100%}
 .pbar.d i{background:#c0453a} .pbar.h i{background:#3f9a4b} .pbar.s i{background:#3a68b0}
 #lLog{max-width:760px;min-height:210px;font-family:Consolas,Menlo,monospace;font-size:12px}
-#lMsg,#lSaveMsg,#lSaveInfo{min-height:1.4em;font-size:13px}
-#lMsg.err,#lSaveMsg.err,#lSaveInfo.err{color:var(--neg)} #lMsg.ok,#lSaveMsg.ok{color:var(--pos)}
+#lMsg,#lSaveMsg,#lSaveInfo,#lPInfo{min-height:1.4em;font-size:13px}
+#lPLog{max-width:760px;font-family:Consolas,Menlo,monospace;font-size:12px}
+#lMsg.err,#lSaveMsg.err,#lSaveInfo.err,#lPInfo.err{color:var(--neg)} #lMsg.ok,#lSaveMsg.ok,#lPInfo.ok{color:var(--pos)}
 #hEmpty{color:var(--muted)}
 h3.sub2{font-size:13px;color:var(--gold);margin:18px 0 6px}
 #mMsg,#mgMsg{min-height:1.4em;font-size:13px}
@@ -150,6 +151,7 @@ button.tog{min-width:0;width:24px;height:24px;padding:0;margin-right:8px;font-fa
 tr.mday td{background:rgba(255,255,255,.04);font-size:12px;color:var(--muted)}
 tr.mday td.l{padding-left:44px}
 tr.mrow td{font-weight:700}
+h2.sec{margin:22px 0 8px;font-size:17px}
 </style>
 </head>
 <body>
@@ -256,6 +258,9 @@ tr.mrow td{font-weight:700}
       <p id="lSaveInfo"></p>
       <button id="lMakeTeam" class="mini" hidden data-i18n="btn_maketeam">Załóż drużynę z tych graczy</button>
       <label><span data-i18n="lab_spot">Nazwa spota</span><input id="lSpot" list="spotList" maxlength="60" autocomplete="off"><datalist id="spotList"></datalist></label>
+      <label><span data-i18n="lab_plog">Log osobisty (opcjonalnie): Raw XP i zabite potwory</span><textarea id="lPLog" rows="5" autocomplete="off" spellcheck="false"></textarea></label>
+      <p class="note" data-i18n="plog_hint"></p>
+      <p id="lPInfo"></p>
       <div id="tsBox3" style="margin:6px 0 12px;min-height:65px"></div>
       <p id="lSaveMsg" role="status"></p>
       <button id="lSaveBtn" disabled data-i18n="btn_save">Zapisz sesję</button>
@@ -275,6 +280,14 @@ tr.mrow td{font-weight:700}
     <section class="card"><h2 data-i18n="h_hplayers">Gracze w okresie</h2><div class="scroll"><table id="hPlayers"></table></div></section>
     <section class="card"><h2 id="ttlHDaily"></h2><div class="chartbox"><canvas id="cHunt"></canvas></div><div class="scroll" style="margin-top:12px"><table id="hDaily"></table></div><p class="note" data-i18n="note_chg"></p></section>
     <section class="card"><h2 data-i18n="h_hspots">Spoty</h2><div class="scroll"><table id="hSpots"></table></div></section>
+    <div id="hRawBody" hidden>
+      <h2 class="sec" data-i18n="h_hraw">Raw XP i zabite potwory (z logów osobistych)</h2>
+      <p class="note" id="hRawNote"></p>
+      <div class="statgrid" id="hRawCards"></div>
+      <section class="card"><h2 data-i18n="h_records">Rekordy Raw XP / h według spotów</h2><div class="scroll"><table id="hRec"></table></div><p class="note" data-i18n="note_rec"></p></section>
+      <section class="card"><h2 data-i18n="h_hrawchart">Raw XP / h dzień po dniu</h2><div class="chartbox"><canvas id="cHRaw"></canvas></div></section>
+      <section class="card"><h2 data-i18n="h_mymon">Zabite potwory</h2><p><button class="mini" id="hMonAll"></button></p><div class="scroll"><table id="hMon"></table></div></section>
+    </div>
   </div>
 
   <div class="view" id="v-moje">
@@ -602,6 +615,12 @@ pl: {
   h_records:"Rekordy Raw XP / h według spotów", mc_record:"Rekord Raw XP / h", th_record:"Rekord Raw XP / h", th_recdate:"Kiedy", th_reckills:"Zabici / h wtedy",
   th_avgraw:"Średnio w okresie", th_lastraw:"Ostatnia sesja", th_pctrec:"% rekordu", rec_tag:"rekord", rec_none:"Brak sesji trwających co najmniej 20 minut.",
   note_rec:"Rekord liczony jest z wybranego okresu i tylko z sesji trwających co najmniej 20 minut (krótsze dają przypadkowe wartości). Każdy spot ma własny rekord. Wybierz okres „Wszystko”, żeby zobaczyć rekord ogólny.",
+  lab_plog:"Log osobisty (opcjonalnie): Raw XP i zabite potwory", plog_ok:"Log osobisty rozpoznany: Raw XP {raw}, zabite potwory {kills}.",
+  plog_hint:"Log z Hunt Analysera osoby, która robi loot split. Raw XP i zabite potwory (wspólne dla całej drużyny) dojdą do statystyk drużyny, bez przypisywania do nicku. Możesz też dopisać go później do zapisanej już sesji: wklej ponownie log party i log osobisty.",
+  plog_time:"Log osobisty nie pasuje czasem do logu party (różnica większa niż 15 minut). Sprawdź, czy to to samo polowanie.",
+  save_merged:"Dopisano log osobisty do zapisanej sesji. Zmiana pojawi się w statystykach w ciągu kilku minut.",
+  h_hraw:"Raw XP i zabite potwory (z logów osobistych)", h_hrawchart:"Raw XP / h dzień po dniu", hs_rawxp:"Raw XP",
+  note_pdata:"Dane z logów osobistych dopisanych do sesji (sesji z danymi: {n} z {m} w tym okresie).",
   th_daymon:"Doba / potwór", mon_total:"Razem w okresie", mon_expand:"Rozwiń wszystkie", mon_collapse:"Zwiń wszystkie", mon_toggle:"Pokaż rozbicie na doby",
   my_confirm_del:"Usunąć tę sesję?", my_empty:"Brak sesji dla tych filtrów. Wklej pierwszy log powyżej.",
   dow:["PN","WT","ŚR","CZ","PT","SB","ND"]
@@ -734,6 +753,12 @@ en: {
   h_records:"Raw XP / h records by spot", mc_record:"Raw XP / h record", th_record:"Raw XP / h record", th_recdate:"When", th_reckills:"Kills / h then",
   th_avgraw:"Average in period", th_lastraw:"Latest session", th_pctrec:"% of record", rec_tag:"record", rec_none:"No sessions lasting at least 20 minutes.",
   note_rec:"The record is taken from the selected period and only from sessions lasting at least 20 minutes (shorter ones give random values). Every spot has its own record. Choose the period “All” to see the all-time record.",
+  lab_plog:"Personal log (optional): Raw XP and killed monsters", plog_ok:"Personal log recognised: Raw XP {raw}, monsters killed {kills}.",
+  plog_hint:"The Hunt Analyser log of the person doing the loot split. Raw XP and killed monsters (shared by the whole team) are added to the team statistics, without being assigned to a nickname. You can also add it later to an already saved session: paste the party log and the personal log again.",
+  plog_time:"The personal log does not match the party log in time (difference of more than 15 minutes). Check that it is the same hunt.",
+  save_merged:"The personal log has been added to the saved session. The change will appear in the statistics within a few minutes.",
+  h_hraw:"Raw XP and killed monsters (from personal logs)", h_hrawchart:"Raw XP / h day by day", hs_rawxp:"Raw XP",
+  note_pdata:"Data from personal logs added to sessions (sessions with data: {n} of {m} in this period).",
   th_daymon:"Day / monster", mon_total:"Total in period", mon_expand:"Expand all", mon_collapse:"Collapse all", mon_toggle:"Show the breakdown by day",
   my_confirm_del:"Delete this session?", my_empty:"No sessions for these filters. Paste your first log above.",
   dow:["MON","TUE","WED","THU","FRI","SAT","SUN"]
@@ -1392,11 +1417,26 @@ function lSaveInfo(){
   lSetMsg("lSaveInfo", t("save_info",{team:info.team, world:info.world}));
   return info;
 }
+// stan opcjonalnego logu osobistego: poprawny, pusty albo błędny (z komunikatem)
+function lPersonal(){
+  const txt = $("lPLog").value.trim();
+  if(!txt){ lSetMsg("lPInfo", ""); return {ok:true}; }
+  const p = parsePersonalLog(txt);
+  if(p.error){ lSetMsg("lPInfo", t("pl_"+p.error.code, {name:p.error.name||"", line:p.error.line||""}), "err"); return {ok:false}; }
+  if(lParsed){
+    const gap = (a,b) => Math.abs(Date.UTC(...a) - Date.UTC(...b)) / 60000;
+    if(gap(p.start, lParsed.start) > 15 || gap(p.end, lParsed.end) > 15){ lSetMsg("lPInfo", t("plog_time"), "err"); return {ok:false}; }
+  }
+  const kills = Object.values(p.kills).reduce((x,y)=>x+y,0);
+  lSetMsg("lPInfo", t("plog_ok",{raw:fmtAbs(p.rawXp), kills:fmtAbs(kills)}), "ok");
+  return {ok:true};
+}
 function lButtons(){
+  const pers = lPersonal();
   const spotOk = SPOT_OK.test(normS($("lSpot").value));
   const info = lSaveInfo();   // zawsze odświeża komunikat o drużynie, także gdy spot jeszcze nie wpisany
   $("lCalc").disabled = !$("lLog").value.trim();
-  $("lSaveBtn").disabled = lBusy || !lToken || !spotOk || !lParsed || !info;
+  $("lSaveBtn").disabled = lBusy || !lToken || !spotOk || !lParsed || !info || !pers.ok;
 }
 function mountLootTs(){
   if(lTsMounted) return;
@@ -1414,7 +1454,7 @@ function mountLootTs(){
 }
 function initLoot(){
   $("spotList").innerHTML = spotNames.map(n=>`<option value="${esc(n)}">`).join("");
-  $("lLog").oninput = lButtons; $("lSpot").oninput = lButtons;
+  $("lLog").oninput = lButtons; $("lSpot").oninput = lButtons; $("lPLog").oninput = lButtons;
   $("lMakeTeam").onclick = () => {
     if(!lParsed) return;
     if(!pending){ $("tNicks").value = lParsed.players.map(p=>p.name).join("\n"); $("tNicks").dispatchEvent(new Event("input")); }
@@ -1425,13 +1465,13 @@ function initLoot(){
     if(r.error){ lParsed = null; lSetMsg("lMsg", t("lg_"+r.error.code, {name:r.error.name||""}), "err"); renderLoot(); lButtons(); return; }
     lParsed = r; lSetMsg("lMsg", ""); renderLoot(); lButtons();
   };
-  $("lClear").onclick = () => { $("lLog").value = ""; lParsed = null; lSetMsg("lMsg",""); lSetMsg("lSaveMsg",""); renderLoot(); lButtons(); };
+  $("lClear").onclick = () => { $("lLog").value = ""; $("lPLog").value = ""; lParsed = null; lSetMsg("lMsg",""); lSetMsg("lSaveMsg",""); renderLoot(); lButtons(); };
   $("lSaveBtn").onclick = async () => {
     lBusy = true; lButtons(); lSetMsg("lSaveMsg", t("checking"));
     try{
-      const r = await fetch("/api/hunt/add", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({log:$("lLog").value, spot:normS($("lSpot").value), turnstileToken:lToken, lang})});
+      const r = await fetch("/api/hunt/add", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({log:$("lLog").value, personal:$("lPLog").value, spot:normS($("lSpot").value), turnstileToken:lToken, lang})});
       let d = {}; try{ d = await r.json(); }catch(e){}
-      if(r.ok) lSetMsg("lSaveMsg", t("save_ok"), "ok"); else lSetMsg("lSaveMsg", (d.errors||[t("err_generic")]).join(" "), "err");
+      if(r.ok) lSetMsg("lSaveMsg", t(d.merged ? "save_merged" : "save_ok"), "ok"); else lSetMsg("lSaveMsg", (d.errors||[t("err_generic")]).join(" "), "err");
     }catch(e){ lSetMsg("lSaveMsg", t("err_conn"), "err"); }
     finally{ lBusy = false; lToken = null; try{ if(window.turnstile && lTsId!==null) turnstile.reset(lTsId); }catch(e){} lButtons(); }
   };
@@ -1441,10 +1481,33 @@ function initLoot(){
 
 // ----- statystyki polowań (zakładka "Polowania") -----
 const huntDay = s => dayOf(new Date(s.start));
+const huntsBase = () => hunts.filter(s => inWorld(s.team) && (!hTeam || s.team===hTeam) && (!hSpot || s.spot===hSpot));
 function huntsInPeriod(){
   if(!days.length) return [];
   const [d1,d2] = dayRange();
-  return hunts.filter(s => { const d = huntDay(s); return d>=d1 && d<=d2 && inWorld(s.team) && (!hTeam || s.team===hTeam) && (!hSpot || s.spot===hSpot); });
+  return huntsBase().filter(s => { const d = huntDay(s); return d>=d1 && d<=d2; });
+}
+let hOpen = new Set();
+// sesje drużyny, do których dopisano log osobisty (Raw XP i zabite potwory), w kształcie jak w zakładce "Moje polowania"
+const teamPersonal = l => l.filter(s=>s.personal).map(s=>({id:s.id, spot:s.spot, day:huntDay(s), start:s.start, durationSec:s.durationSec,
+  rawXp:s.personal.rawXp, xp:s.personal.xp, balance:s.balance, kills:s.personal.kills, killsTotal:s.personal.killsTotal}));
+function drawRawSection(list){
+  const P = teamPersonal(list), Pall = teamPersonal(huntsBase());
+  $("hRawBody").hidden = !P.length;
+  if(!P.length){ if(charts.hraw){ charts.hraw.destroy(); charts.hraw = null; } return; }
+  const A = myAgg(P), card = (l,v) => `<div class="sc"><div class="sl">${l}</div><div class="sv">${v}</div></div>`;
+  $("hRawNote").textContent = t("note_pdata",{n:P.length, m:list.length});
+  $("hRawCards").innerHTML = card(t("hs_rawxp"), fmtAbs(A.rawXp)) + card(t("mc_rawXpH"), fmtAbs(A.rawXpH)) + card(t("mc_kills"), fmtAbs(A.kills)) + card(t("mc_killsH"), fmtAbs(A.killsH));
+  const top = renderRecordsTable("hRec", P);
+  renderMonsterTree("hMon", "hMonAll", P, hOpen);
+  // Raw XP/h drużyny dzień po dniu + średnia krocząca 7 dób
+  const dl = [...new Set(P.map(s=>s.day))].sort();
+  const bars = dl.map(d=>Math.round(myAgg(P.filter(s=>s.day===d)).rawXpH));
+  const ma = dl.map(d=>Math.round(myAgg(Pall.filter(s=>s.day>=shiftDay(d,-6) && s.day<=d)).rawXpH));
+  if(charts.hraw) charts.hraw.destroy();
+  charts.hraw = new Chart($("cHRaw"), {type:"bar", data:{labels:dl.map(d=>d.slice(8)+"."+d.slice(5,7)), datasets:[
+    {type:"bar", label:t("mc_rawXpH"), data:bars, backgroundColor:COLORS[1]},
+    {type:"line", label:t("my_ma"), data:ma, borderColor:COLORS[0], backgroundColor:COLORS[0], pointRadius:2, tension:.25, borderWidth:3}]}, options:fitY(baseOpts(themeColors()), [bars, ma])});
 }
 function buildHuntFilters(){
   const teams = Object.keys(cfg.groups).filter(inWorld);
@@ -1465,7 +1528,7 @@ function drawHunts(){
   const mName = t("hm_"+metricKey);
   $("ttlHDaily").textContent = t("h_hdaily") + ": " + mName;
   if(!list.length){
-    $("hCards").innerHTML = ""; $("hPlayers").innerHTML = ""; $("hDaily").innerHTML = ""; $("hSpots").innerHTML = "";
+    $("hCards").innerHTML = ""; $("hPlayers").innerHTML = ""; $("hDaily").innerHTML = ""; $("hSpots").innerHTML = ""; $("hRawBody").hidden = true;
     $("hEmpty").textContent = t("no_hunts"); $("hEmpty").hidden = false;
     if(charts.hunt){ charts.hunt.destroy(); charts.hunt = null; }
     return;
@@ -1506,13 +1569,16 @@ function drawHunts(){
   if(charts.hunt) charts.hunt.destroy();
   charts.hunt = new Chart($("cHunt"), {type:"bar", data:{labels:dayList.map(d=>d.slice(8)+"."+d.slice(5,7)),
     datasets:names.map((n,i)=>({label:n, backgroundColor:COLORS[i%COLORS.length], data:dayList.map(d=>Math.round(dayMap.get(d).get(n)||0))}))}, options:fitY(baseOpts(themeColors()), hData)});
-  // spoty
-  const sp = new Map();
+  // spoty (kolumny Raw XP/h i zabici/h tylko z sesji z logiem osobistym)
+  const sp = new Map(), P2 = teamPersonal(list);
   list.forEach(s=>{ const a = sp.get(s.spot) || {spot:s.spot, n:0, sec:0, bal:0, pl:0}; a.n++; a.sec += s.durationSec; a.bal += s.balance; a.pl += s.players.length; sp.set(s.spot, a); });
-  const spots = [...sp.values()].map(a=>({...a, h:a.bal/(a.sec/3600), hp:a.bal/(a.sec/3600)/(a.pl/a.n)})).sort((a,b)=>b.h-a.h);
-  $("hSpots").innerHTML = `<thead><tr><th class="l">${t("th_spot")}</th><th class="r">${t("th_sessions")}</th><th class="r">${t("th_hours")}</th><th class="r">${t("th_profit")}</th><th class="r">${t("th_profit_h")}</th><th class="r">${t("th_profit_hp")}</th></tr></thead><tbody>`+
-    spots.map(a=>`<tr><td class="l">${esc(a.spot)}</td><td class="r">${a.n}</td><td class="r">${fmtDur(Math.round(a.sec/60))}</td><td class="r ${cls(a.bal)}">${fmt(a.bal)}</td><td class="r ${cls(a.h)}">${fmt(a.h)}</td><td class="r ${cls(a.hp)}">${fmt(a.hp)}</td></tr>`).join("")+`</tbody>`;
+  const spots = [...sp.values()].map(a=>({...a, h:a.bal/(a.sec/3600), hp:a.bal/(a.sec/3600)/(a.pl/a.n), pa: P2.filter(x=>x.spot===a.spot)})).sort((a,b)=>b.h-a.h);
+  $("hSpots").innerHTML = `<thead><tr><th class="l">${t("th_spot")}</th><th class="r">${t("th_sessions")}</th><th class="r">${t("th_hours")}</th><th class="r">${t("th_profit")}</th><th class="r">${t("th_profit_h")}</th><th class="r">${t("th_profit_hp")}</th><th class="r">${t("th_rawxph")}</th><th class="r">${t("th_killsH")}</th></tr></thead><tbody>`+
+    spots.map(a=>{ const q = a.pa.length ? myAgg(a.pa) : null;
+      return `<tr><td class="l">${esc(a.spot)}</td><td class="r">${a.n}</td><td class="r">${fmtDur(Math.round(a.sec/60))}</td><td class="r ${cls(a.bal)}">${fmt(a.bal)}</td><td class="r ${cls(a.h)}">${fmt(a.h)}</td><td class="r ${cls(a.hp)}">${fmt(a.hp)}</td><td class="r">${q?fmtAbs(q.rawXpH):"–"}</td><td class="r">${q?fmtAbs(q.killsH):"–"}</td></tr>`; }).join("")+`</tbody>`;
+  drawRawSection(list);
 }
+
 function initHunts(){
   $("hTeam").onchange = () => { hTeam = $("hTeam").value; drawHunts(); };
   $("hSpot").onchange = () => { hSpot = $("hSpot").value; drawHunts(); };
@@ -1744,6 +1810,50 @@ function myBuildFilters(){
   document.querySelectorAll("[data-mp]").forEach(b=>b.classList.toggle("on", b.dataset.mp===myPeriod));
   document.querySelectorAll("[data-mm]").forEach(b=>b.classList.toggle("on", b.dataset.mm===myMetric));
 }
+// czas startu sesji do wyświetlenia: sesje drużyny mają czas UTC (Z), osobiste lokalny z logu
+const showStart = st => st.endsWith("Z") ? fmtTime(new Date(st)) : st.replace("T"," ").slice(0,16);
+const showDate = st => showStart(st).slice(0,10).split("-").reverse().join(".");
+
+// rekordy Raw XP/h osobno dla każdego spota; zwraca najlepszy rekord (albo null)
+function renderRecordsTable(tableId, list){
+  const REC_MIN = 20*60, recs = {};
+  list.forEach(s=>{ const r = recs[s.spot] || (recs[s.spot] = {sessions:[], best:null, bestV:0}); r.sessions.push(s);
+    if(s.durationSec >= REC_MIN){ const v = s.rawXp/(s.durationSec/3600); if(!r.best || v > r.bestV){ r.best = s; r.bestV = v; } } });
+  const recRows = Object.entries(recs).filter(([,r])=>r.best).sort((a,b)=>b[1].bestV-a[1].bestV);
+  $(tableId).innerHTML = recRows.length ? `<thead><tr><th class="l">${t("th_spot")}</th><th class="r">${t("th_record")}</th><th class="l">${t("th_recdate")}</th><th class="r">${t("th_reckills")}</th><th class="r">${t("th_avgraw")}</th><th class="r">${t("th_lastraw")}</th><th class="r">${t("th_pctrec")}</th></tr></thead><tbody>`+
+    recRows.map(([spot,r])=>{
+      const last = [...r.sessions].sort((a,b)=>b.start.localeCompare(a.start))[0], lastV = last.rawXp/(last.durationSec/3600), isRec = last.id===r.best.id;
+      return `<tr><td class="l">${esc(spot)}</td><td class="r"><strong>${fmtAbs(r.bestV)}</strong></td><td class="l">${esc(showStart(r.best.start))}</td><td class="r">${fmtAbs(r.best.killsTotal/(r.best.durationSec/3600))}</td><td class="r">${fmtAbs(myAgg(r.sessions).rawXpH)}</td><td class="r">${fmtAbs(lastV)}${isRec?` <span class="chg pos">★ ${t("rec_tag")}</span>`:""}</td><td class="r">${fmt1(lastV/r.bestV*100)}%</td></tr>`; }).join("")+`</tbody>`
+    : `<tbody><tr><td class="l">${t("rec_none")}</td></tr></tbody>`;
+  if(!recRows.length) return null;
+  const [spot,r] = recRows[0]; return {spot, v:r.bestV, best:r.best};
+}
+
+// zabite potwory: wiersz = doba (rozwijany plusem do potworów z tej doby), na dole suma okresu z rozbiciem na potwory
+function renderMonsterTree(tableId, btnId, list, open){
+  const A = myAgg(list), byDay = {}, mon = {};
+  list.forEach(s=>{
+    const d = byDay[s.day] || (byDay[s.day] = {sec:0, kills:0, mon:{}}); d.sec += s.durationSec; d.kills += s.killsTotal;
+    Object.entries(s.kills).forEach(([n,k])=>{ d.mon[n] = (d.mon[n]||0)+k; mon[n] = (mon[n]||0)+k; });
+  });
+  const monDays = Object.keys(byDay).sort().reverse(), keys = monDays.map(d=>"d:"+d).concat("t:all");
+  const kids = (key, mons, total, sec) => Object.entries(mons).sort((a,b)=>b[1]-a[1]).map(([n,c]) =>
+    `<tr class="mday" data-p="${key}"${open.has(key)?"":" hidden"}><td class="l">${esc(myName(n))}</td><td class="r">${fmtAbs(c)}</td><td class="r">${fmt1(total?c/total*100:0)}%</td><td class="r">${fmtAbs(sec?c/(sec/3600):0)}</td></tr>`).join("");
+  const head = (key, label, kills, pct, rate) => `<tr class="mrow"><td class="l"><button class="tog" data-key="${key}" aria-expanded="${open.has(key)}" aria-label="${esc(t("mon_toggle"))}">${open.has(key)?"−":"+"}</button>${label}</td><td class="r">${fmtAbs(kills)}</td><td class="r">${pct}</td><td class="r">${fmtAbs(rate)}</td></tr>`;
+  $(tableId).innerHTML = `<thead><tr><th class="l">${t("th_daymon")}</th><th class="r">${t("th_kills")}</th><th class="r">${t("th_share")}</th><th class="r">${t("th_killsH")}</th></tr></thead><tbody>`+
+    monDays.map(d=>{ const dd = byDay[d];
+      return head("d:"+d, fmtDay(d), dd.kills, fmt1(A.kills?dd.kills/A.kills*100:0)+"%", dd.sec?dd.kills/(dd.sec/3600):0) + kids("d:"+d, dd.mon, dd.kills, dd.sec); }).join("")+
+    `</tbody><tfoot>`+head("t:all", t("mon_total"), A.kills, fmt1(100)+"%", A.killsH) + kids("t:all", mon, A.kills, A.sec) + `</tfoot>`;
+  const label = () => t(keys.every(k=>open.has(k)) ? "mon_collapse" : "mon_expand");
+  const setOpen = (key, on) => { on ? open.add(key) : open.delete(key);
+    $(tableId).querySelectorAll("tr.mday").forEach(r=>{ if(r.dataset.p===key) r.hidden = !on; });
+    $(tableId).querySelectorAll(".tog").forEach(b=>{ if(b.dataset.key===key){ b.textContent = on?"−":"+"; b.setAttribute("aria-expanded", on); } });
+    $(btnId).textContent = label(); };
+  $(tableId).querySelectorAll(".tog").forEach(b=>b.onclick=()=>setOpen(b.dataset.key, !open.has(b.dataset.key)));
+  $(btnId).textContent = label();
+  $(btnId).onclick = () => { const all = !keys.every(k=>open.has(k)); keys.forEach(k=>setOpen(k, all)); };
+}
+
 function renderMy(){
   myBuildFilters();
   const {all, list, last} = myView();
@@ -1771,17 +1881,8 @@ function renderMy(){
     tr(t("mc_balanceH"), C.balanceH, P.balanceH, fmt, " gp") + tr(t("tr_killsDay"), C.kills/7, P.kills/7, fmtAbs);
 
   // rekordy Raw XP/h osobno dla każdego spota (z wybranego okresu, tylko sesje od 20 minut)
-  const REC_MIN = 20*60, recs = {};
-  list.forEach(s=>{ const r = recs[s.spot] || (recs[s.spot] = {sessions:[], best:null, bestV:0}); r.sessions.push(s);
-    if(s.durationSec >= REC_MIN){ const v = s.rawXp/(s.durationSec/3600); if(!r.best || v > r.bestV){ r.best = s; r.bestV = v; } } });
-  const recRows = Object.entries(recs).filter(([,r])=>r.best).sort((a,b)=>b[1].bestV-a[1].bestV);
-  $("myRec").innerHTML = recRows.length ? `<thead><tr><th class="l">${t("th_spot")}</th><th class="r">${t("th_record")}</th><th class="l">${t("th_recdate")}</th><th class="r">${t("th_reckills")}</th><th class="r">${t("th_avgraw")}</th><th class="r">${t("th_lastraw")}</th><th class="r">${t("th_pctrec")}</th></tr></thead><tbody>`+
-    recRows.map(([spot,r])=>{
-      const last = [...r.sessions].sort((a,b)=>b.start.localeCompare(a.start))[0], lastV = last.rawXp/(last.durationSec/3600), isRec = last.id===r.best.id;
-      return `<tr><td class="l">${esc(spot)}</td><td class="r"><strong>${fmtAbs(r.bestV)}</strong></td><td class="l">${esc(r.best.start.replace("T"," ").slice(0,16))}</td><td class="r">${fmtAbs(r.best.killsTotal/(r.best.durationSec/3600))}</td><td class="r">${fmtAbs(myAgg(r.sessions).rawXpH)}</td><td class="r">${fmtAbs(lastV)}${isRec?` <span class="chg pos">★ ${t("rec_tag")}</span>`:""}</td><td class="r">${fmt1(lastV/r.bestV*100)}%</td></tr>`; }).join("")+`</tbody>`
-    : `<tbody><tr><td class="l">${t("rec_none")}</td></tr></tbody>`;
-  if(recRows.length){ const [spot,r] = recRows[0];
-    $("myCards").innerHTML += card(t("mc_record"), fmtAbs(r.bestV), esc(spot)+" · "+esc(r.best.start.slice(0,10).split("-").reverse().join("."))); }
+  const topRec = renderRecordsTable("myRec", list);
+  if(topRec) $("myCards").innerHTML += card(t("mc_record"), fmtAbs(topRec.v), esc(topRec.spot)+" · "+esc(showDate(topRec.best.start)));
 
   // wykres dzień po dniu + średnia krocząca 7 dób
   const dayList = [...new Set(list.map(s=>s.day))].sort();
@@ -1794,28 +1895,8 @@ function renderMy(){
     {type:"bar", label:t("mm_"+myMetric), data:bars, backgroundColor:COLORS[1]},
     {type:"line", label:t("my_ma"), data:ma, borderColor:COLORS[0], backgroundColor:COLORS[0], pointRadius:2, tension:.25, borderWidth:3}]}, options:fitY(baseOpts(themeColors()), [bars, ma])});
 
-  // zabite potwory: wiersz = doba, po rozwinięciu (+) potwory z tej doby; na dole suma okresu z rozbiciem na potwory
-  const byDay = {}, mon = {};
-  list.forEach(s=>{
-    const d = byDay[s.day] || (byDay[s.day] = {sec:0, kills:0, mon:{}}); d.sec += s.durationSec; d.kills += s.killsTotal;
-    Object.entries(s.kills).forEach(([n,k])=>{ d.mon[n] = (d.mon[n]||0)+k; mon[n] = (mon[n]||0)+k; });
-  });
-  const monDays = Object.keys(byDay).sort().reverse(), keys = monDays.map(d=>"d:"+d).concat("t:all");
-  const kids = (key, mons, total, sec) => Object.entries(mons).sort((a,b)=>b[1]-a[1]).map(([n,c]) =>
-    `<tr class="mday" data-p="${key}"${myOpen.has(key)?"":" hidden"}><td class="l">${esc(myName(n))}</td><td class="r">${fmtAbs(c)}</td><td class="r">${fmt1(total?c/total*100:0)}%</td><td class="r">${fmtAbs(sec?c/(sec/3600):0)}</td></tr>`).join("");
-  const head = (key, label, kills, pct, rate) => `<tr class="mrow"><td class="l"><button class="tog" data-key="${key}" aria-expanded="${myOpen.has(key)}" aria-label="${esc(t("mon_toggle"))}">${myOpen.has(key)?"−":"+"}</button>${label}</td><td class="r">${fmtAbs(kills)}</td><td class="r">${pct}</td><td class="r">${fmtAbs(rate)}</td></tr>`;
-  $("myMon").innerHTML = `<thead><tr><th class="l">${t("th_daymon")}</th><th class="r">${t("th_kills")}</th><th class="r">${t("th_share")}</th><th class="r">${t("th_killsH")}</th></tr></thead><tbody>`+
-    monDays.map(d=>{ const dd = byDay[d];
-      return head("d:"+d, fmtDay(d), dd.kills, fmt1(A.kills?dd.kills/A.kills*100:0)+"%", dd.sec?dd.kills/(dd.sec/3600):0) + kids("d:"+d, dd.mon, dd.kills, dd.sec); }).join("")+
-    `</tbody><tfoot>`+head("t:all", t("mon_total"), A.kills, fmt1(100)+"%", A.killsH) + kids("t:all", mon, A.kills, A.sec) + `</tfoot>`;
-  const label = () => t(keys.every(k=>myOpen.has(k)) ? "mon_collapse" : "mon_expand");
-  const setOpen = (key, on) => { on ? myOpen.add(key) : myOpen.delete(key);
-    document.querySelectorAll("#myMon tr.mday").forEach(r=>{ if(r.dataset.p===key) r.hidden = !on; });
-    document.querySelectorAll("#myMon .tog").forEach(b=>{ if(b.dataset.key===key){ b.textContent = on?"−":"+"; b.setAttribute("aria-expanded", on); } });
-    $("myMonAll").textContent = label(); };
-  document.querySelectorAll("#myMon .tog").forEach(b=>b.onclick=()=>setOpen(b.dataset.key, !myOpen.has(b.dataset.key)));
-  $("myMonAll").textContent = label();
-  $("myMonAll").onclick = () => { const all = !keys.every(k=>myOpen.has(k)); keys.forEach(k=>setOpen(k, all)); };
+  // zabite potwory: wiersz = doba, po rozwinięciu (+) potwory z tej doby
+  renderMonsterTree("myMon", "myMonAll", list, myOpen);
 
   // sesje
   $("mySess").innerHTML = `<thead><tr><th class="l">${t("th_when")}</th><th class="l">${t("th_spot")}</th><th class="r">${t("th_dur")}</th><th class="r">${t("th_kills")}</th><th class="r">${t("th_killsH")}</th><th class="r">${t("th_rawxph")}</th><th class="r">${t("th_bal")}</th><th></th></tr></thead><tbody>`+

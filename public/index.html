@@ -192,6 +192,10 @@ tr.mrow td{font-weight:700}
       </div>
       <p class="hint" data-i18n="hint_level">Level w dolnym wierszu tabel to zawsze średnia drużyny.</p>
     </div>
+    <div id="axisWrap"><span class="lab" data-i18n="lab_axis">Skala wykresów</span>
+      <div class="seg"><button data-ax="fit" data-i18n="ax_fit">Dopasowana</button><button data-ax="zero" data-i18n="ax_zero">Od zera</button></div>
+      <p class="hint" data-i18n="hint_axis">Dopasowana skala powiększa różnice, więc oś nie zaczyna się od zera.</p>
+    </div>
     <div id="wfWrap" style="display:none"><span class="lab" data-i18n="lab_server">Serwer</span><select id="wf" data-i18n-aria="lab_server" aria-label="Serwer"></select></div>
   </div>
   <p class="sub" id="meta" data-i18n="meta_loading">Ładowanie danych…</p>
@@ -593,6 +597,7 @@ pl: {
   ttl_my:"{metric}: dzień po dniu", my_ma:"Średnia krocząca (7 dób)",
   h_mymon:"Zabite potwory", th_monster:"Potwór", th_kills:"Zabici", th_share:"Udział", th_killsH:"Zabici / h",
   h_mysess:"Sesje", th_when:"Początek", th_dur:"Czas", th_rawxph:"Raw XP / h", th_bal:"Balance", btn_del:"Usuń",
+  lab_axis:"Skala wykresów", ax_fit:"Dopasowana", ax_zero:"Od zera", hint_axis:"Dopasowana skala powiększa różnice, więc oś nie zaczyna się od zera.",
   th_daymon:"Doba / potwór", mon_total:"Razem w okresie", mon_expand:"Rozwiń wszystkie", mon_collapse:"Zwiń wszystkie", mon_toggle:"Pokaż rozbicie na doby",
   my_confirm_del:"Usunąć tę sesję?", my_empty:"Brak sesji dla tych filtrów. Wklej pierwszy log powyżej.",
   dow:["PN","WT","ŚR","CZ","PT","SB","ND"]
@@ -721,6 +726,7 @@ en: {
   ttl_my:"{metric}: day by day", my_ma:"Moving average (7 days)",
   h_mymon:"Monsters killed", th_monster:"Monster", th_kills:"Kills", th_share:"Share", th_killsH:"Kills / h",
   h_mysess:"Sessions", th_when:"Start", th_dur:"Time", th_rawxph:"Raw XP / h", th_bal:"Balance", btn_del:"Delete",
+  lab_axis:"Chart scale", ax_fit:"Fitted", ax_zero:"From zero", hint_axis:"The fitted scale magnifies differences, so the axis does not start at zero.",
   th_daymon:"Day / monster", mon_total:"Total in period", mon_expand:"Expand all", mon_collapse:"Collapse all", mon_toggle:"Show the breakdown by day",
   my_confirm_del:"Delete this session?", my_empty:"No sessions for these filters. Paste your first log above.",
   dow:["MON","TUE","WED","THU","FRI","SAT","SUN"]
@@ -817,6 +823,8 @@ async function load(){
   allWorlds = await fetchWorlds();
   initPicker();
   metric = store.get("metric")==="sum" ? "sum" : "avg";
+  axisFit = store.get("axis")!=="zero";
+  document.querySelectorAll("[data-ax]").forEach(b=>b.onclick=()=>{ axisFit = b.dataset.ax==="fit"; store.set("axis", axisFit?"fit":"zero"); render(); renderMy(); });
   document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{ metric=b.dataset.m; store.set("metric",metric); render(); });
   initFilters();
   render();
@@ -949,6 +957,7 @@ function render(){
   $("groups").innerHTML = html || noTeams();
 
   document.querySelectorAll("[data-m]").forEach(b=>b.classList.toggle("on", b.dataset.m===metric));
+  document.querySelectorAll("[data-ax]").forEach(b=>b.classList.toggle("on", b.dataset.ax===(axisFit?"fit":"zero")));
   $("ttlDaily").textContent = t(metric==="sum" ? "ttl_daily_sum" : "ttl_daily_avg");
   $("ttlTeams").textContent = t(metric==="sum" ? "ttl_teams_sum" : "ttl_teams_avg");
   $("noteTeams").textContent = t(metric==="sum" ? "note_sum" : "note_avg");
@@ -961,6 +970,18 @@ function render(){
 function themeColors(){
   const s=getComputedStyle(document.documentElement);
   return {ink:s.getPropertyValue("--ink").trim(), line:s.getPropertyValue("--line").trim(), muted:s.getPropertyValue("--muted").trim()};
+}
+let axisFit = true;   // oś Y dopasowana do danych (nie zaczyna się od zera), żeby małe różnice były widoczne
+function fitY(o, series){
+  if(!axisFit) return o;
+  const v = series.flat().filter(Number.isFinite);
+  if(v.length < 2) return o;
+  const lo = Math.min(...v), hi = Math.max(...v), span = hi - lo;
+  if(!span) return o;
+  const y = o.scales.y; y.beginAtZero = false;
+  if(lo >= 0){ y.min = Math.max(0, lo - span*0.6); y.max = hi + span*0.15; }
+  else if(hi <= 0){ y.max = Math.min(0, hi + span*0.6); y.min = lo - span*0.15; }
+  return o;
 }
 function baseOpts(c){
   return {responsive:true,maintainAspectRatio:false,
@@ -989,14 +1010,14 @@ function dayGains(entries, dayList){
 function drawDaily(){
   const {labels,ds} = dayGains(visibleEntries(false), days.slice(-30));
   if(charts.daily) charts.daily.destroy();
-  charts.daily=new Chart($("cDaily"),{type:"bar",data:{labels,datasets:ds},options:baseOpts(themeColors())});
+  charts.daily=new Chart($("cDaily"),{type:"bar",data:{labels,datasets:ds},options:fitY(baseOpts(themeColors()), ds.map(x=>x.data))});
 }
 
 function drawLine(){
   const [d1,d2] = dayRange();
   const {labels,ds} = dayGains(visibleEntries(true), days.filter(d=>d>=d1 && d<=d2));
   if(charts.line) charts.line.destroy();
-  charts.line=new Chart($("cLine"),{type:"bar",data:{labels,datasets:ds},options:baseOpts(themeColors())});
+  charts.line=new Chart($("cLine"),{type:"bar",data:{labels,datasets:ds},options:fitY(baseOpts(themeColors()), ds.map(x=>x.data))});
 }
 
 let vocSel = "";
@@ -1474,9 +1495,10 @@ function drawHunts(){
       };
       return `<tr><td class="l">${fmtDay(d)}</td>${names.map(n=>{ const v = row.get(n);
         return `<td class="r ${isP?cls(v||0):""}">${row.has(n)?show(v):"–"}${row.has(n)&&prev?chg(v,prev.get(n)):""}</td>`; }).join("")}<td class="r ${isP?cls(tot):""}">${show(tot)}${chg(tot,prevTot)}</td></tr>`; }).join("")+`</tbody>`;
+  const hData = names.map(n=>dayList.map(d=>Math.round(dayMap.get(d).get(n)||0)));
   if(charts.hunt) charts.hunt.destroy();
   charts.hunt = new Chart($("cHunt"), {type:"bar", data:{labels:dayList.map(d=>d.slice(8)+"."+d.slice(5,7)),
-    datasets:names.map((n,i)=>({label:n, backgroundColor:COLORS[i%COLORS.length], data:dayList.map(d=>Math.round(dayMap.get(d).get(n)||0))}))}, options:baseOpts(themeColors())});
+    datasets:names.map((n,i)=>({label:n, backgroundColor:COLORS[i%COLORS.length], data:dayList.map(d=>Math.round(dayMap.get(d).get(n)||0))}))}, options:fitY(baseOpts(themeColors()), hData)});
   // spoty
   const sp = new Map();
   list.forEach(s=>{ const a = sp.get(s.spot) || {spot:s.spot, n:0, sec:0, bal:0, pl:0}; a.n++; a.sec += s.durationSec; a.bal += s.balance; a.pl += s.players.length; sp.set(s.spot, a); });
@@ -1743,14 +1765,14 @@ function renderMy(){
 
   // wykres dzień po dniu + średnia krocząca 7 dób
   const dayList = [...new Set(list.map(s=>s.day))].sort();
-  const val = (items, d) => { const a = myAgg(items); return myMetric==="kills" ? (d ? a.kills/7 : a.kills) : a[myMetric]; };
+  const val = (items, d) => { const a = myAgg(items); return myMetric==="kills" ? (d ? a.kills/Math.max(1, new Set(items.map(s=>s.day)).size) : a.kills) : a[myMetric]; };   // dla sumy: średnia na dobę z polowaniem
   const bars = dayList.map(d => Math.round(val(list.filter(s=>s.day===d), 0)));
   const ma = dayList.map(d => Math.round(val(all.filter(s => s.day>=shiftDay(d,-6) && s.day<=d), 1)));
   $("ttlMy").textContent = t("ttl_my",{metric:t("mm_"+myMetric)});
   if(charts.my) charts.my.destroy();
   charts.my = new Chart($("cMy"), {type:"bar", data:{labels:dayList.map(d=>d.slice(8)+"."+d.slice(5,7)), datasets:[
     {type:"bar", label:t("mm_"+myMetric), data:bars, backgroundColor:COLORS[1]},
-    {type:"line", label:t("my_ma"), data:ma, borderColor:COLORS[0], backgroundColor:COLORS[0], pointRadius:2, tension:.25, borderWidth:3}]}, options:baseOpts(themeColors())});
+    {type:"line", label:t("my_ma"), data:ma, borderColor:COLORS[0], backgroundColor:COLORS[0], pointRadius:2, tension:.25, borderWidth:3}]}, options:fitY(baseOpts(themeColors()), [bars, ma])});
 
   // zabite potwory: wiersz = doba, po rozwinięciu (+) potwory z tej doby; na dole suma okresu z rozbiciem na potwory
   const byDay = {}, mon = {};
@@ -1844,6 +1866,7 @@ function showTab(t){
   if(t==="loot") mountLootTs();
   if(t==="zarzadzaj") mountManageTs();
   $("metricWrap").style.display = (t==="przeglad" || t==="druzyny") ? "" : "none";
+  $("axisWrap").style.display = ["przeglad","druzyny","polowania","moje"].includes(t) ? "" : "none";
   $("meta").style.display = noMeta ? "none" : "";
   $("warn").style.display = noMeta ? "none" : "";
   Object.values(charts).forEach(c=>c.resize());

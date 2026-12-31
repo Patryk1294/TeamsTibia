@@ -302,6 +302,7 @@ tr.mrow td{font-weight:700}
     <div class="statgrid" id="myCards"></div>
     <div id="myBody" hidden>
       <section class="card"><h2 data-i18n="h_mytrend">Trend</h2><div class="statgrid" id="myTrend"></div><p class="note" data-i18n="trend_note"></p></section>
+      <section class="card"><h2 data-i18n="h_records">Rekordy Raw XP / h według spotów</h2><div class="scroll"><table id="myRec"></table></div><p class="note" data-i18n="note_rec"></p></section>
       <section class="card"><h2 id="ttlMy"></h2><div class="chartbox"><canvas id="cMy"></canvas></div></section>
       <section class="card"><h2 data-i18n="h_mymon">Zabite potwory</h2><p><button class="mini" id="myMonAll"></button></p><div class="scroll"><table id="myMon"></table></div></section>
       <section class="card"><h2 data-i18n="h_mysess">Sesje</h2><div class="scroll"><table id="mySess"></table></div></section>
@@ -598,6 +599,9 @@ pl: {
   h_mymon:"Zabite potwory", th_monster:"Potwór", th_kills:"Zabici", th_share:"Udział", th_killsH:"Zabici / h",
   h_mysess:"Sesje", th_when:"Początek", th_dur:"Czas", th_rawxph:"Raw XP / h", th_bal:"Balance", btn_del:"Usuń",
   lab_axis:"Skala wykresów", ax_fit:"Dopasowana", ax_zero:"Od zera", hint_axis:"Dopasowana skala powiększa różnice, więc oś nie zaczyna się od zera.",
+  h_records:"Rekordy Raw XP / h według spotów", mc_record:"Rekord Raw XP / h", th_record:"Rekord Raw XP / h", th_recdate:"Kiedy", th_reckills:"Zabici / h wtedy",
+  th_avgraw:"Średnio w okresie", th_lastraw:"Ostatnia sesja", th_pctrec:"% rekordu", rec_tag:"rekord", rec_none:"Brak sesji trwających co najmniej 20 minut.",
+  note_rec:"Rekord liczony jest z wybranego okresu i tylko z sesji trwających co najmniej 20 minut (krótsze dają przypadkowe wartości). Każdy spot ma własny rekord. Wybierz okres „Wszystko”, żeby zobaczyć rekord ogólny.",
   th_daymon:"Doba / potwór", mon_total:"Razem w okresie", mon_expand:"Rozwiń wszystkie", mon_collapse:"Zwiń wszystkie", mon_toggle:"Pokaż rozbicie na doby",
   my_confirm_del:"Usunąć tę sesję?", my_empty:"Brak sesji dla tych filtrów. Wklej pierwszy log powyżej.",
   dow:["PN","WT","ŚR","CZ","PT","SB","ND"]
@@ -727,6 +731,9 @@ en: {
   h_mymon:"Monsters killed", th_monster:"Monster", th_kills:"Kills", th_share:"Share", th_killsH:"Kills / h",
   h_mysess:"Sessions", th_when:"Start", th_dur:"Time", th_rawxph:"Raw XP / h", th_bal:"Balance", btn_del:"Delete",
   lab_axis:"Chart scale", ax_fit:"Fitted", ax_zero:"From zero", hint_axis:"The fitted scale magnifies differences, so the axis does not start at zero.",
+  h_records:"Raw XP / h records by spot", mc_record:"Raw XP / h record", th_record:"Raw XP / h record", th_recdate:"When", th_reckills:"Kills / h then",
+  th_avgraw:"Average in period", th_lastraw:"Latest session", th_pctrec:"% of record", rec_tag:"record", rec_none:"No sessions lasting at least 20 minutes.",
+  note_rec:"The record is taken from the selected period and only from sessions lasting at least 20 minutes (shorter ones give random values). Every spot has its own record. Choose the period “All” to see the all-time record.",
   th_daymon:"Day / monster", mon_total:"Total in period", mon_expand:"Expand all", mon_collapse:"Collapse all", mon_toggle:"Show the breakdown by day",
   my_confirm_del:"Delete this session?", my_empty:"No sessions for these filters. Paste your first log above.",
   dow:["MON","TUE","WED","THU","FRI","SAT","SUN"]
@@ -1743,7 +1750,7 @@ function renderMy(){
   const card = (l,v,sub) => `<div class="sc"><div class="sl">${l}</div><div class="sv">${v}</div>${sub?`<div class="ss">${sub}</div>`:""}</div>`;
   if(!list.length){
     $("myEmpty").hidden = false; $("myEmpty").textContent = t("my_empty"); $("myBody").hidden = true;
-    ["myCards","myTrend","myMon","mySess"].forEach(id=>$(id).innerHTML = "");
+    ["myCards","myTrend","myRec","myMon","mySess"].forEach(id=>$(id).innerHTML = "");
     if(charts.my){ charts.my.destroy(); charts.my = null; }
     return;
   }
@@ -1762,6 +1769,19 @@ function renderMy(){
   };
   $("myTrend").innerHTML = tr(t("mc_killsH"), C.killsH, P.killsH, fmtAbs) + tr(t("mc_rawXpH"), C.rawXpH, P.rawXpH, fmtAbs) +
     tr(t("mc_balanceH"), C.balanceH, P.balanceH, fmt, " gp") + tr(t("tr_killsDay"), C.kills/7, P.kills/7, fmtAbs);
+
+  // rekordy Raw XP/h osobno dla każdego spota (z wybranego okresu, tylko sesje od 20 minut)
+  const REC_MIN = 20*60, recs = {};
+  list.forEach(s=>{ const r = recs[s.spot] || (recs[s.spot] = {sessions:[], best:null, bestV:0}); r.sessions.push(s);
+    if(s.durationSec >= REC_MIN){ const v = s.rawXp/(s.durationSec/3600); if(!r.best || v > r.bestV){ r.best = s; r.bestV = v; } } });
+  const recRows = Object.entries(recs).filter(([,r])=>r.best).sort((a,b)=>b[1].bestV-a[1].bestV);
+  $("myRec").innerHTML = recRows.length ? `<thead><tr><th class="l">${t("th_spot")}</th><th class="r">${t("th_record")}</th><th class="l">${t("th_recdate")}</th><th class="r">${t("th_reckills")}</th><th class="r">${t("th_avgraw")}</th><th class="r">${t("th_lastraw")}</th><th class="r">${t("th_pctrec")}</th></tr></thead><tbody>`+
+    recRows.map(([spot,r])=>{
+      const last = [...r.sessions].sort((a,b)=>b.start.localeCompare(a.start))[0], lastV = last.rawXp/(last.durationSec/3600), isRec = last.id===r.best.id;
+      return `<tr><td class="l">${esc(spot)}</td><td class="r"><strong>${fmtAbs(r.bestV)}</strong></td><td class="l">${esc(r.best.start.replace("T"," ").slice(0,16))}</td><td class="r">${fmtAbs(r.best.killsTotal/(r.best.durationSec/3600))}</td><td class="r">${fmtAbs(myAgg(r.sessions).rawXpH)}</td><td class="r">${fmtAbs(lastV)}${isRec?` <span class="chg pos">★ ${t("rec_tag")}</span>`:""}</td><td class="r">${fmt1(lastV/r.bestV*100)}%</td></tr>`; }).join("")+`</tbody>`
+    : `<tbody><tr><td class="l">${t("rec_none")}</td></tr></tbody>`;
+  if(recRows.length){ const [spot,r] = recRows[0];
+    $("myCards").innerHTML += card(t("mc_record"), fmtAbs(r.bestV), esc(spot)+" · "+esc(r.best.start.slice(0,10).split("-").reverse().join("."))); }
 
   // wykres dzień po dniu + średnia krocząca 7 dób
   const dayList = [...new Set(list.map(s=>s.day))].sort();

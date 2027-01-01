@@ -6,6 +6,8 @@ from pathlib import Path
 from process_team import finish, norm, players_of
 
 HUNTS = Path("data/hunts.json")
+BONUS_TYPES = ("damage", "defense", "xp", "loot")
+MON_RE = re.compile(r"^[^\W\d_][\w '’.-]{1,39}$")
 NICK_RE = re.compile(r"^[A-Za-zÀ-ÖØ-öø-ÿ][A-Za-zÀ-ÖØ-öø-ÿ' -]{1,28}$")
 INT_FIELDS = ("loot", "supplies", "balance", "damage", "healing")
 
@@ -46,6 +48,20 @@ def validate(s, cfg):
                     return "Niepoprawny log osobisty."
             if any(not isinstance(k, str) or not isinstance(v, int) or v < 0 for k, v in pers["kills"].items()) or sum(pers["kills"].values()) != pers["killsTotal"]:
                 return "Niepoprawny log osobisty."
+        bon = s.get("bonuses")
+        if bon is not None:
+            if not isinstance(bon, dict):
+                return "Niepoprawne bonusy graczy."
+            names = {p["name"] for p in pl}
+            for n, v in bon.items():
+                if n not in names or not isinstance(v, dict):
+                    return "Niepoprawne bonusy graczy."
+                prey = v.get("prey", [])
+                if not isinstance(prey, list) or len(prey) > 3 or any(
+                        not isinstance(e, dict) or e.get("type") not in BONUS_TYPES or not isinstance(e.get("monster"), str) or not MON_RE.match(e["monster"]) for e in prey):
+                    return "Niepoprawne bonusy graczy."
+                if "bounty" in v and v["bounty"] is not True:
+                    return "Niepoprawne bonusy graczy."
         raw = "|".join([s["team"].lower(), s["start"], s["end"], str(s["loot"]), str(s["supplies"])])
         if hashlib.sha256(raw.encode()).hexdigest()[:16] != s["id"]:
             return "Niepoprawny identyfikator sesji."
@@ -71,15 +87,21 @@ def main():
     data = json.loads(HUNTS.read_text(encoding="utf-8")) if HUNTS.exists() else {"sessions": []}
     existing = next((x for x in data["sessions"] if x["id"] == s["id"]), None)
     if s.get("merge"):
-        # dopisanie logu osobistego do już zapisanej sesji
-        if existing is None or not s.get("personal"):
+        # dopisanie brakujących danych (log osobisty, bonusy graczy) do już zapisanej sesji
+        if existing is None:
             finish(num, "Nie ma takiej sesji do uzupełnienia.", False)
             return
-        if existing.get("personal"):
-            finish(num, "Do tej sesji dopisano już log osobisty.", False)
+        added = []
+        if s.get("personal") and not existing.get("personal"):
+            existing["personal"] = {k: s["personal"][k] for k in ("rawXp", "xp", "killsTotal", "kills")}
+            added.append("log osobisty")
+        if s.get("bonuses") and not existing.get("bonuses"):
+            existing["bonuses"] = s["bonuses"]
+            added.append("bonusy graczy")
+        if not added:
+            finish(num, "Sesja ma już te dane, nie ma nic do dopisania.", False)
             return
-        existing["personal"] = {k: s["personal"][k] for k in ("rawXp", "xp", "killsTotal", "kills")}
-        msg = f"Dopisano log osobisty do sesji: {existing['team']}, {existing['spot']}."
+        msg = f"Dopisano do sesji ({existing['team']}, {existing['spot']}): " + ", ".join(added) + "."
     else:
         if existing is not None:
             finish(num, "Ta sesja jest już zapisana.", False)
@@ -89,7 +111,7 @@ def main():
         if s.get("personal"):
             s["personal"] = {k: s["personal"][k] for k in ("rawXp", "xp", "killsTotal", "kills")}
         data["sessions"].append(s)
-        msg = f"Zapisano sesję: {s['team']}, {s['spot']} ({len(s['players'])} graczy)" + (", z logiem osobistym." if s.get("personal") else ".")
+        msg = f"Zapisano sesję: {s['team']}, {s['spot']} ({len(s['players'])} graczy)" + (", z logiem osobistym" if s.get("personal") else "") + (", z bonusami graczy" if s.get("bonuses") else "") + "."
     data["sessions"].sort(key=lambda x: x["start"])
     HUNTS.parent.mkdir(exist_ok=True)
     # jedna sesja w linii: diffy w gicie są czytelne i łatwo się scalają

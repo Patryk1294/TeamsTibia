@@ -156,6 +156,9 @@ h2.sec{margin:22px 0 8px;font-size:17px}
 .bni{display:inline-flex;align-items:center;gap:5px;margin:0 8px 3px 0;padding:3px 8px;border:1px solid var(--frame);border-radius:2px;background:#0a1020;vertical-align:middle;white-space:nowrap}
 .bni img{height:var(--bnsize,40px);width:auto}
 .bni .bntxt,.bntxt{font-size:13px}.bni sub{font-size:12px;color:var(--muted);vertical-align:baseline}
+.form input[type=checkbox]{display:inline-block;width:auto;max-width:none;margin:0 6px 0 0;padding:0;vertical-align:middle}
+.form .bnrow input,.form .bnrow select{display:inline-block;margin-top:0;vertical-align:middle}
+#myBonus{margin:10px 0 14px}#myBonus summary{cursor:pointer;color:var(--gold);font-weight:700}
 .bnp{height:34px;width:auto;vertical-align:middle}.bnwarn{display:inline-block;width:22px;text-align:center;color:var(--warn);font-weight:700;cursor:help}
 .bni.damage{border-color:#c0453a}.bni.defense{border-color:#3a68b0}.bni.xp{border-color:#3f9a4b}.bni.loot{border-color:#d4af37}.bni.bounty{border-color:#b07ad4}
 .bdg{display:inline-block;margin:0 4px 3px 0;padding:1px 6px;font-size:11px;border:1px solid var(--frame);border-radius:2px;background:#0a1020;white-space:nowrap}
@@ -317,9 +320,15 @@ tr.dsep td{border-top:2px solid var(--frame)}
       <p class="note" data-i18n="my_info"></p>
       <label><span data-i18n="lab_mylog">Log z Hunt Analysera (solo)</span><textarea id="myLog" rows="8" autocomplete="off" spellcheck="false"></textarea></label>
       <label><span data-i18n="lab_spot">Nazwa spota</span><input id="mySpot" list="spotList" maxlength="60" autocomplete="off"></label>
+      <details id="myBonus">
+        <summary id="myBonusSum"></summary>
+        <p class="note" data-i18n="bn_hint_my"></p>
+        <div id="myBonusBody"></div>
+      </details>
       <p id="myMsg" role="status"></p>
       <div class="row">
         <button id="myAddBtn" disabled data-i18n="btn_myadd">Dodaj sesję</button>
+        <button id="myCancel" hidden data-i18n="btn_cancel">Anuluj</button>
         <button id="myExport" data-i18n="btn_export">Eksportuj dane</button>
         <button id="myImportBtn" data-i18n="btn_import">Importuj dane</button>
         <input type="file" id="myImport" accept="application/json,.json" hidden>
@@ -651,6 +660,9 @@ pl: {
   note_chg_s:"Procent pod wartością to zmiana względem poprzedniej sesji w tabeli.", chg_title_s:"Zmiana względem poprzedniej sesji",
   th_total_h:"Razem / h",
   bn_unknown:"Nie ma takiego potwora na liście (sprawdź pisownię).",
+  bn_title_my:"Moje bonusy (opcjonalnie): Prey i Bounty Talisman",
+  bn_hint_my:"Zaznacz swoje Prey (do 3: rodzaj bonusu i potwór) oraz Bounty Talisman z tej sesji. Przy następnej sesji podpowiem te same bonusy. Bonusy zapisanej sesji poprawisz przyciskiem ✎ w tabeli sesji.",
+  btn_mybonus_save:"Zapisz bonusy sesji", btn_cancel:"Anuluj", my_bonus_saved:"Zapisano bonusy sesji.", my_edit_bonus:"Edytuj bonusy", my_editing:"Edytujesz bonusy sesji z {when}. Zmień je i kliknij „Zapisz bonusy sesji”.", bn_bounty_on:"Bounty Talisman",
   th_daymon:"Doba / potwór", mon_total:"Razem w okresie", mon_expand:"Rozwiń wszystkie", mon_collapse:"Zwiń wszystkie", mon_toggle:"Pokaż rozbicie na doby",
   my_confirm_del:"Usunąć tę sesję?", my_empty:"Brak sesji dla tych filtrów. Wklej pierwszy log powyżej.",
   dow:["PN","WT","ŚR","CZ","PT","SB","ND"]
@@ -798,6 +810,9 @@ en: {
   note_chg_s:"The percentage under each value is the change compared with the previous session in the table.", chg_title_s:"Change vs the previous session",
   th_total_h:"Total / h",
   bn_unknown:"This monster is not on the list (check the spelling).",
+  bn_title_my:"My bonuses (optional): Prey and Bounty Talisman",
+  bn_hint_my:"Mark your Prey (up to 3: bonus type and monster) and the Bounty Talisman for this session. For the next session I suggest the same bonuses. You can correct the bonuses of a saved session with the ✎ button in the sessions table.",
+  btn_mybonus_save:"Save session bonuses", btn_cancel:"Cancel", my_bonus_saved:"Session bonuses saved.", my_edit_bonus:"Edit bonuses", my_editing:"You are editing the bonuses of the session from {when}. Change them and click “Save session bonuses”.", bn_bounty_on:"Bounty Talisman",
   th_daymon:"Day / monster", mon_total:"Total in period", mon_expand:"Expand all", mon_collapse:"Collapse all", mon_toggle:"Show the breakdown by day",
   my_confirm_del:"Delete this session?", my_empty:"No sessions for these filters. Paste your first log above.",
   dow:["MON","TUE","WED","THU","FRI","SAT","SUN"]
@@ -891,7 +906,7 @@ async function load(){
   snaps.forEach((s,i)=>{ if(!(s.day in firstIdx)){ firstIdx[s.day]=i; days.push(s.day); } });
   try{ const r = await fetch(RAW+"data/hunts.json?t="+ts); if(r.ok) hunts = (await r.json()).sessions || []; }catch(e){}
   try{ const r = await fetch("spots.json"); if(r.ok){ const sp = (await r.json()).spots || []; spotNames = sp.map(x=>x.name).filter(Boolean); sp.forEach(x=>{ if(x.name) spotMons[x.name.toLowerCase()] = x.monsters || []; }); } }catch(e){}
-  loadCreatures().then(()=>{ if(lParsed) renderBonus(); if(typeof drawHunts==="function" && hunts.length) drawHunts(); });
+  loadCreatures().then(()=>{ if(lParsed) renderBonus(); renderMyBonus(); if(typeof drawHunts==="function" && hunts.length) drawHunts(); });
   allWorlds = await fetchWorlds();
   initPicker();
   metric = store.get("metric")==="sum" ? "sum" : "avg";
@@ -1496,15 +1511,16 @@ function bnCollect(){
   return out;
 }
 function bnSummary(){ const n = Object.keys(bnCollect()).length; $("lBonusSum").textContent = t("bn_title") + (n ? ` (${n})` : ""); }
-function bnMonList(){   // podpowiedzi potworów: z logu osobistego i ze znanego spota
-  const set = new Set(), pt = $("lPLog").value.trim();
+function bnMonListFor(logText, spotText){   // podpowiedzi potworów: z logu osobistego i ze znanego spota, potem cała lista
+  const set = new Set(), pt = (logText || "").trim();
   if(pt){ const p = parsePersonalLog(pt); if(!p.error) Object.keys(p.kills).forEach(k => set.add(k)); }
-  (spotMons[normS($("lSpot").value).toLowerCase()] || []).forEach(m => set.add(String(m).toLowerCase()));
-  const shown = new Map();   // nazwa małymi literami -> nazwa do wyświetlenia; najpierw potwory z kontekstu (log osobisty, spot), potem cała lista
+  (spotMons[normS(spotText || "").toLowerCase()] || []).forEach(m => set.add(String(m).toLowerCase()));
+  const shown = new Map();   // nazwa małymi literami -> nazwa do wyświetlenia
   [...set].sort().forEach(m => shown.set(m, bnName(m)));
   creatures.forEach(c => { const k = c.name.toLowerCase(); if(!shown.has(k)) shown.set(k, c.name); });
   $("monList").innerHTML = [...shown.values()].map(m => `<option value="${esc(m)}">`).join("");
 }
+const bnMonList = () => bnMonListFor($("lPLog").value, $("lSpot").value);
 // podgląd ikony potwora po wpisaniu nazwy; "?" gdy nazwy nie ma na liście (lista musi być wczytana)
 function bnPreview(mon){
   mon = normS(mon||""); if(mon.length < 2) return "";
@@ -2102,24 +2118,74 @@ function renderMy(){
   renderMonsterTree("myMon", "myMonAll", list, myOpen);
 
   // sesje
-  $("mySess").innerHTML = `<thead><tr><th class="l">${t("th_when")}</th><th class="l">${t("th_spot")}</th><th class="r">${t("th_dur")}</th><th class="r">${t("th_kills")}</th><th class="r">${t("th_killsH")}</th><th class="r">${t("th_rawxph")}</th><th class="r">${t("th_bal")}</th><th></th></tr></thead><tbody>`+
+  $("mySess").innerHTML = `<thead><tr><th class="l">${t("th_when")}</th><th class="l">${t("th_spot")}</th><th class="r">${t("th_dur")}</th><th class="r">${t("th_kills")}</th><th class="r">${t("th_killsH")}</th><th class="r">${t("th_rawxph")}</th><th class="r">${t("th_bal")}</th><th class="l">${t("th_bonus")}</th><th></th></tr></thead><tbody>`+
     [...list].sort((a,b)=>b.start.localeCompare(a.start)).map(s=>{ const h = s.durationSec/3600;
-      return `<tr><td class="l">${esc(s.start.replace("T"," ").slice(0,16))}</td><td class="l">${esc(s.spot)}</td><td class="r">${hms(s.durationSec)}</td><td class="r">${fmtAbs(s.killsTotal)}</td><td class="r">${fmtAbs(s.killsTotal/h)}</td><td class="r">${fmtAbs(s.rawXp/h)}</td><td class="r ${cls(s.balance)}">${fmt(s.balance)}</td><td class="r"><button class="mini" data-del="${esc(s.id)}">${t("btn_del")}</button></td></tr>`; }).join("")+`</tbody>`;
+      return `<tr><td class="l">${esc(s.start.replace("T"," ").slice(0,16))}</td><td class="l">${esc(s.spot)}</td><td class="r">${hms(s.durationSec)}</td><td class="r">${fmtAbs(s.killsTotal)}</td><td class="r">${fmtAbs(s.killsTotal/h)}</td><td class="r">${fmtAbs(s.rawXp/h)}</td><td class="r ${cls(s.balance)}">${fmt(s.balance)}</td><td class="l">${bnIconsFor("me", [{bonuses:{me:s.bonuses||{}}, players:[{name:"me"}]}]) || "–"}</td><td class="r"><button class="mini" data-edit="${esc(s.id)}" title="${esc(t("my_edit_bonus"))}">✎</button> <button class="mini" data-del="${esc(s.id)}">${t("btn_del")}</button></td></tr>`; }).join("")+`</tbody>`;
+  document.querySelectorAll("#mySess [data-edit]").forEach(b=>b.onclick=()=>{
+    const s = myHunts.find(x => x.id === b.dataset.edit); if(!s) return;
+    myEditId = s.id; myBon = myBonClone(s.bonuses); $("myBonus").open = true; renderMyBonus(); updateMyEditUI(); myButtons();
+    $("myAdd").scrollIntoView({behavior:"smooth"});
+  });
   document.querySelectorAll("#mySess [data-del]").forEach(b=>b.onclick=()=>{
     if(!confirm(t("my_confirm_del"))) return;
     myHunts = myHunts.filter(s=>s.id!==b.dataset.del); mySave(); renderMy();
   });
 }
-function myButtons(){ $("myAddBtn").disabled = !$("myLog").value.trim() || !SPOT_OK.test(normS($("mySpot").value)); }
+// ----- bonusy w "Moje polowania": jeden gracz (Prey do 3 + Bounty Talisman) -----
+let myBon = {prey:[], bounty:false}, myEditId = null;
+const myBonClean = b => {
+  const prey = ((b && b.prey) || []).filter(e => e && BN_TYPES.includes(e.type) && /^[\p{L}][\p{L}\p{N} '’.-]{1,39}$/u.test(normS(e.monster || ""))).slice(0, 3)
+    .map(e => ({type: e.type, monster: normS(e.monster).toLowerCase()}));
+  const o = {}; if(prey.length) o.prey = prey; if(b && b.bounty === true) o.bounty = true;
+  return Object.keys(o).length ? o : null;
+};
+const myBonClone = b => ({prey: JSON.parse(JSON.stringify((b && b.prey) || [])), bounty: !!(b && b.bounty)});
+function myBonLoadMem(){ try{ myBon = myBonClone(JSON.parse(store.get("myBonusMem") || "null")); }catch(e){ myBon = myBonClone(null); } }   // podpowiedź: bonusy z ostatniej dodanej sesji
+function renderMyBonus(){
+  const c = myBonClean(myBon), n = c ? (c.prey||[]).length + (c.bounty ? 1 : 0) : 0;
+  $("myBonusSum").textContent = t("bn_title_my") + (n ? ` (${n})` : "");
+  const prey = myBon.prey || [], opts = sel => BN_TYPES.map(x => `<option value="${x}"${x===sel?" selected":""}>${t("bn_t_"+x)}</option>`).join("");
+  $("myBonusBody").innerHTML = prey.map((e,i) => `<div class="bnrow"><select data-bn="type" data-i="${i}">${opts(e.type)}</select> <input data-bn="mon" data-i="${i}" list="monList" maxlength="40" autocomplete="off" value="${esc(e.monster||"")}" placeholder="${esc(t("bn_mon"))}"> ${bnPreview(e.monster)} <button class="mini" data-bn="del" data-i="${i}">×</button></div>`).join("") +
+    (prey.length < 3 ? `<button class="mini" data-bn="add">${t("bn_add")}</button>` : "") +
+    `<div style="margin-top:10px"><label><input type="checkbox" data-bn="bounty"${myBon.bounty?" checked":""}>${t("bn_bounty_on")}: ${t("bn_yes")}</label></div>`;
+  bnMonListFor($("myLog").value, $("mySpot").value);
+}
+function updateMyEditUI(){
+  const ed = myEditId && myHunts.find(x => x.id === myEditId);
+  $("myAddBtn").textContent = t(ed ? "btn_mybonus_save" : "btn_myadd");
+  $("myCancel").hidden = !ed;
+  if(ed) mySetMsg(t("my_editing", {when: ed.start.replace("T"," ").slice(0,16)}));
+}
+function myButtons(){ $("myAddBtn").disabled = myEditId ? false : (!$("myLog").value.trim() || !SPOT_OK.test(normS($("mySpot").value))); }
 function mySetMsg(text, kind){ $("myMsg").textContent = text||""; $("myMsg").className = kind||""; }
 function initMy(){
-  myLoad();
-  $("myLog").oninput = myButtons; $("mySpot").oninput = myButtons;
+  myLoad(); myBonLoadMem();
+  const upd = () => { myButtons(); bnMonListFor($("myLog").value, $("mySpot").value); };
+  $("myLog").oninput = upd; $("mySpot").oninput = upd;
+  $("myCancel").onclick = () => { myEditId = null; myBonLoadMem(); mySetMsg(""); renderMyBonus(); updateMyEditUI(); myButtons(); };
+  const bb = $("myBonusBody"), bnEv = el => myBon;
+  bb.onclick = e => { const b = e.target.closest("button[data-bn]"); if(!b) return; myBon.prey = myBon.prey || [];
+    if(b.dataset.bn === "add" && myBon.prey.length < 3) myBon.prey.push({type:"damage", monster:""});
+    if(b.dataset.bn === "del") myBon.prey.splice(+b.dataset.i, 1);
+    renderMyBonus(); };
+  bb.onchange = e => { const b = e.target.closest("[data-bn]"); if(!b) return;
+    if(b.dataset.bn === "type") myBon.prey[+b.dataset.i].type = b.value;
+    if(b.dataset.bn === "bounty") myBon.bounty = b.checked;
+    if(b.dataset.bn === "mon"){ myBon.prey[+b.dataset.i].monster = b.value; renderMyBonus(); return; }
+    renderMyBonus(); };
+  bb.oninput = e => { const b = e.target.closest("[data-bn='mon']"); if(b) myBon.prey[+b.dataset.i].monster = b.value; };
   $("myAddBtn").onclick = () => {
+    if(myEditId){   // tryb edycji: tylko bonusy zapisanej sesji
+      const ed = myHunts.find(x => x.id === myEditId), c = myBonClean(myBon);
+      if(ed){ if(c) ed.bonuses = c; else delete ed.bonuses; mySave(); mySetMsg(t("my_bonus_saved"), "ok"); }
+      myEditId = null; myBonLoadMem(); renderMyBonus(); updateMyEditUI(); myButtons(); renderMy(); return;
+    }
     const p = parsePersonalLog($("myLog").value);
     if(p.error){ mySetMsg(t("pl_"+p.error.code, {name:p.error.name||"", line:p.error.line||""}), "err"); return; }
     const s = myMakeSession(p, normS($("mySpot").value), SS_HOUR);
     if(myHunts.some(x=>x.id===s.id)){ mySetMsg(t("my_dup"), "err"); return; }
+    const bc = myBonClean(myBon); if(bc) s.bonuses = bc;
+    store.set("myBonusMem", JSON.stringify(bc || {}));   // przy następnej sesji podpowiem te same bonusy
     myHunts.push(s);
     if(!mySave()){ mySetMsg(t("my_nostore"), "err"); }
     else mySetMsg(t("my_added",{kills:fmtAbs(s.killsTotal), time:hms(s.durationSec)}), "ok");
@@ -2149,14 +2215,14 @@ function initMy(){
         if(myHunts.some(x=>x.id===s.id)){ dup++; continue; }
         myHunts.push({id:s.id, spot:normS(s.spot).slice(0,60), day:myNaiveDay(s.start.slice(0,19).split(/[-T:]/).map(Number), SS_HOUR), start:s.start.slice(0,19),
           durationSec:s.durationSec, rawXp:s.rawXp, xp:s.xp, loot:s.loot, supplies:s.supplies, balance:s.balance, damage:s.damage, healing:s.healing,
-          kills:Object.fromEntries(Object.entries(s.kills).filter(([k,v])=>Number.isFinite(v)).map(([k,v])=>[String(k).toLowerCase().slice(0,60), v])), killsTotal:s.killsTotal, added:Date.now()});
+          kills:Object.fromEntries(Object.entries(s.kills).filter(([k,v])=>Number.isFinite(v)).map(([k,v])=>[String(k).toLowerCase().slice(0,60), v])), killsTotal:s.killsTotal, added:Date.now(), ...(myBonClean(s.bonuses && typeof s.bonuses === "object" ? {prey:s.bonuses.prey, bounty:s.bonuses.bounty} : null) ? {bonuses: myBonClean({prey:s.bonuses.prey, bounty:s.bonuses.bounty})} : {})});
         added++;
       }
       mySave(); mySetMsg(t("my_imported",{n:added, d:dup}), "ok"); renderMy();
     }catch(err){ mySetMsg(t("my_import_bad"), "err"); }
   };
-  myRefresh = () => { mySetMsg(""); renderMy(); };
-  myButtons(); renderMy();
+  myRefresh = () => { mySetMsg(""); renderMy(); renderMyBonus(); updateMyEditUI(); };
+  myButtons(); renderMy(); renderMyBonus(); updateMyEditUI();
 }
 
 const TABS = ["przeglad","druzyny","profesje","loot","polowania","moje","dodaj","odzyskaj","zarzadzaj"];
@@ -2168,6 +2234,8 @@ function showTab(t){
   $("presetsWrap").style.display = noFilters ? "none" : "";
   if(t==="odzyskaj") mountReclaimTs();
   if(t==="loot") mountLootTs();
+  if(t==="moje") bnMonListFor($("myLog").value, $("mySpot").value);
+  if(t==="loot" && lParsed) bnMonList();
   if(t==="zarzadzaj") mountManageTs();
   $("metricWrap").style.display = (t==="przeglad" || t==="druzyny") ? "" : "none";
   $("axisWrap").style.display = ["przeglad","druzyny","polowania","moje"].includes(t) ? "" : "none";

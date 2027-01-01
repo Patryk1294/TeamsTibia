@@ -509,7 +509,7 @@ function parsePersonalLog(text){
            damage: kv.damage, healing: kv.healing, kills };
 }
 
-// bonusy graczy w sesji: Prey (do 3 wpisów: rodzaj + potwór) i Bounty Talisman (tak/nie)
+// bonusy graczy w sesji: Prey (do 3 wpisów: rodzaj + potwór), Bounty Task (z opcją Elite) i Bounty Talisman (tak/nie)
 const BONUS_TYPES = ["damage", "defense", "xp", "loot"];
 const MON_RE = /^[\p{L}][\p{L}\p{N} '’.-]{1,39}$/u;
 function cleanBonuses(raw, players) {
@@ -529,7 +529,9 @@ function cleanBonuses(raw, players) {
     }
     const entry = {};
     if (cp.length) entry.prey = cp;
-    if (v.bounty === true) entry.bounty = true;
+    if (v.bounty === true) entry.bounty = true;                       // Bounty Task
+    if (entry.bounty && v.elite === true) entry.elite = true;         // Elite Bounty Task (tylko razem z Bounty Task)
+    if (v.talisman === true) entry.talisman = true;                   // Bounty Talisman
     if (Object.keys(entry).length) out[pl] = entry;
   }
   return { value: Object.keys(out).length ? out : null };

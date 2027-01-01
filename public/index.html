@@ -1062,11 +1062,22 @@ function fitY(o, series){
   if(lo >= 0) y.min = Math.max(0, y.min);
   return o;
 }
+// domyślne ustawienia wykresów: czytelne czcionki, grubsze słupki, ostre rysowanie
+if(window.Chart && Chart.defaults){
+  Chart.defaults.font.family = "Verdana, Geneva, sans-serif"; Chart.defaults.font.size = 14;
+  const bar = Chart.defaults.datasets && Chart.defaults.datasets.bar;
+  if(bar){ bar.barPercentage = 0.92; bar.categoryPercentage = 0.84; bar.borderRadius = 3; bar.maxBarThickness = 72; }
+}
 function baseOpts(c){
-  return {responsive:true,maintainAspectRatio:false,
-    plugins:{legend:{labels:{color:c.ink}}},
-    scales:{x:{ticks:{color:c.muted},grid:{color:c.line}},
-            y:{ticks:{color:c.muted,callback:v=>v.toLocaleString(LOC())},grid:{color:c.line}}}};
+  const grid = "rgba(230,220,195,.16)";   // wyraźniejsze linie siatki na ciemnym tle
+  return {responsive:true, maintainAspectRatio:false, devicePixelRatio:Math.max(2, window.devicePixelRatio || 1),
+    interaction:{mode:"index", intersect:false},
+    plugins:{
+      legend:{labels:{color:c.ink, font:{size:14}, boxWidth:18, boxHeight:14, padding:16}},
+      tooltip:{titleFont:{size:14}, bodyFont:{size:14}, padding:10,
+        callbacks:{label: ctx => ` ${ctx.dataset.label}: ${Number(ctx.parsed.y !== undefined ? ctx.parsed.y : ctx.parsed.x).toLocaleString(LOC())}`}}},
+    scales:{x:{ticks:{color:c.ink, font:{size:13}, maxRotation:0, autoSkip:true}, grid:{color:grid}, border:{color:c.muted}},
+            y:{ticks:{color:c.ink, font:{size:13}, callback:v=>v.toLocaleString(LOC())}, grid:{color:grid}, border:{color:c.muted}}}};
 }
 
 // Exp Gain każdej drużyny za pojedynczą dobę (server save → server save), nie narastająco
@@ -1137,13 +1148,13 @@ function drawVocations(a,b){
 
   // wykres poziomy, kolor = drużyna
   const c = themeColors();
-  $("vocBox").style.height = Math.max(180, list.length*28+60)+"px";
+  $("vocBox").style.height = Math.max(200, list.length*36+70)+"px";
   if(charts.voc) charts.voc.destroy();
   charts.voc = new Chart($("cVoc"),{type:"bar",
     data:{labels:list.map(p=>p.n),datasets:[{data:list.map(p=>p.r.gain),backgroundColor:list.map(p=>COLORS[p.gi%COLORS.length])}]},
-    options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
-      scales:{x:{ticks:{color:c.muted,callback:v=>v.toLocaleString(LOC())},grid:{color:c.line}},
-              y:{ticks:{color:c.ink},grid:{display:false}}}}});
+    options:{indexAxis:"y",responsive:true,maintainAspectRatio:false,devicePixelRatio:Math.max(2, window.devicePixelRatio || 1),plugins:{legend:{display:false}},
+      scales:{x:{ticks:{color:c.ink,font:{size:13},callback:v=>v.toLocaleString(LOC())},grid:{color:"rgba(230,220,195,.16)"}},
+              y:{ticks:{color:c.ink,font:{size:14}},grid:{display:false}}}}});
   const teams = [...new Map(list.map(p=>[p.g,p.gi])).entries()];
   $("vocLegend").innerHTML = teams.map(([g,gi])=>`<span class="sw" style="background:${COLORS[gi%COLORS.length]}"></span>${g}`).join("");
 }

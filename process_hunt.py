@@ -60,7 +60,9 @@ def validate(s, cfg):
                 if not isinstance(prey, list) or len(prey) > 3 or any(
                         not isinstance(e, dict) or e.get("type") not in BONUS_TYPES or not isinstance(e.get("monster"), str) or not MON_RE.match(e["monster"]) for e in prey):
                     return "Niepoprawne bonusy graczy."
-                if "bounty" in v and v["bounty"] is not True:
+                if set(v) - {"prey", "bounty", "elite", "talisman"} or any(k in v and v[k] is not True for k in ("bounty", "elite", "talisman")):
+                    return "Niepoprawne bonusy graczy."
+                if v.get("elite") and not v.get("bounty"):
                     return "Niepoprawne bonusy graczy."
         raw = "|".join([s["team"].lower(), s["start"], s["end"], str(s["loot"]), str(s["supplies"])])
         if hashlib.sha256(raw.encode()).hexdigest()[:16] != s["id"]:

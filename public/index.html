@@ -284,18 +284,22 @@ h2.sec{margin:22px 0 8px;font-size:17px}
       <div><span class="lab" data-i18n="lab_spot_f">Spot</span><select id="hSpot" data-i18n-aria="lab_spot_f" aria-label="Spot"></select></div>
       <div><span class="lab" data-i18n="lab_hmetric">Wskaźnik</span>
         <div class="seg"><button data-hm="damage" data-i18n="hm_damage">Obrażenia</button><button data-hm="healing" data-i18n="hm_healing">Leczenie</button><button data-hm="profit" data-i18n="hm_profit">Profit</button></div></div>
+      <div><span class="lab" data-i18n="lab_hgroup">Wiersze</span>
+        <div class="seg"><button data-hg="day" data-i18n="hg_day">Doby</button><button data-hg="session" data-i18n="hg_session">Sesje</button></div></div>
+      <div><span class="lab" data-i18n="lab_hper">Wartość</span>
+        <div class="seg"><button data-hp="sum" data-i18n="hp_sum">Suma</button><button data-hp="hour" data-i18n="hp_hour">Na godzinę</button></div></div>
     </div>
     <p id="hEmpty" hidden></p>
     <div class="statgrid" id="hCards"></div>
     <section class="card"><h2 data-i18n="h_hplayers">Gracze w okresie</h2><div class="scroll"><table id="hPlayers"></table></div></section>
-    <section class="card"><h2 id="ttlHDaily"></h2><div class="chartbox"><canvas id="cHunt"></canvas></div><div class="scroll" style="margin-top:12px"><table id="hDaily"></table></div><p class="note" data-i18n="note_chg"></p></section>
+    <section class="card"><h2 id="ttlHDaily"></h2><div class="chartbox"><canvas id="cHunt"></canvas></div><div class="scroll" style="margin-top:12px"><table id="hDaily"></table></div><p class="note" id="hChgNote"></p></section>
     <section class="card"><h2 data-i18n="h_hspots">Spoty</h2><div class="scroll"><table id="hSpots"></table></div></section>
     <div id="hRawBody" hidden>
       <h2 class="sec" data-i18n="h_hraw">Raw XP i zabite potwory (z logów osobistych)</h2>
       <p class="note" id="hRawNote"></p>
       <div class="statgrid" id="hRawCards"></div>
       <section class="card"><h2 data-i18n="h_records">Rekordy Raw XP / h według spotów</h2><div class="scroll"><table id="hRec"></table></div><p class="note" data-i18n="note_rec"></p></section>
-      <section class="card"><h2 data-i18n="h_hrawchart">Raw XP / h dzień po dniu</h2><div class="chartbox"><canvas id="cHRaw"></canvas></div></section>
+      <section class="card"><h2 id="ttlHRaw"></h2><div class="chartbox"><canvas id="cHRaw"></canvas></div></section>
       <section class="card"><h2 data-i18n="h_mymon">Zabite potwory</h2><p><button class="mini" id="hMonAll"></button></p><div class="scroll"><table id="hMon"></table></div></section>
     </div>
   </div>
@@ -635,6 +639,10 @@ pl: {
   bn_hint:"Zaznacz, kto z party miał Prey (do 3 na gracza: rodzaj bonusu i potwór) oraz Bounty Talisman. Wstawiam bonusy z poprzedniej sesji tej drużyny, popraw je, jeśli się zmieniły. Bonusy pojawią się przy graczach w statystykach polowań.",
   bn_th_prey:"Prey", bn_th_bounty:"Bounty Talisman", bn_yes:"Tak", bn_add:"+ Prey", bn_mon:"potwór", bn_bounty:"Bounty",
   bn_t_damage:"Damage", bn_t_defense:"Obrona", bn_t_xp:"XP", bn_t_loot:"Loot", th_bonus:"Bonusy", bn_sessions:"liczba sesji: {n}",
+  lab_hgroup:"Wiersze", hg_day:"Doby", hg_session:"Sesje", lab_hper:"Wartość", hp_sum:"Suma", hp_hour:"Na godzinę",
+  h_hsess:"Sesja po sesji", h_hrawchart_s:"Raw XP / h sesja po sesji", th_session:"Sesja",
+  note_chg_s:"Procent pod wartością to zmiana względem poprzedniej sesji w tabeli.", chg_title_s:"Zmiana względem poprzedniej sesji",
+  th_total_h:"Razem / h",
   th_daymon:"Doba / potwór", mon_total:"Razem w okresie", mon_expand:"Rozwiń wszystkie", mon_collapse:"Zwiń wszystkie", mon_toggle:"Pokaż rozbicie na doby",
   my_confirm_del:"Usunąć tę sesję?", my_empty:"Brak sesji dla tych filtrów. Wklej pierwszy log powyżej.",
   dow:["PN","WT","ŚR","CZ","PT","SB","ND"]
@@ -777,6 +785,10 @@ en: {
   bn_hint:"Mark who in the party had Prey (up to 3 per player: bonus type and monster) and the Bounty Talisman. I fill in the bonuses from this team’s previous session, so correct them if they changed. The bonuses appear next to the players in the hunt statistics.",
   bn_th_prey:"Prey", bn_th_bounty:"Bounty Talisman", bn_yes:"Yes", bn_add:"+ Prey", bn_mon:"monster", bn_bounty:"Bounty",
   bn_t_damage:"Damage", bn_t_defense:"Defense", bn_t_xp:"XP", bn_t_loot:"Loot", th_bonus:"Bonuses", bn_sessions:"sessions: {n}",
+  lab_hgroup:"Rows", hg_day:"Days", hg_session:"Sessions", lab_hper:"Value", hp_sum:"Total", hp_hour:"Per hour",
+  h_hsess:"Session by session", h_hrawchart_s:"Raw XP / h session by session", th_session:"Session",
+  note_chg_s:"The percentage under each value is the change compared with the previous session in the table.", chg_title_s:"Change vs the previous session",
+  th_total_h:"Total / h",
   th_daymon:"Day / monster", mon_total:"Total in period", mon_expand:"Expand all", mon_collapse:"Collapse all", mon_toggle:"Show the breakdown by day",
   my_confirm_del:"Delete this session?", my_empty:"No sessions for these filters. Paste your first log above.",
   dow:["MON","TUE","WED","THU","FRI","SAT","SUN"]
@@ -874,6 +886,7 @@ async function load(){
   initPicker();
   metric = store.get("metric")==="sum" ? "sum" : "avg";
   axisFit = store.get("axis")!=="zero";
+  hGroup = store.get("hgroup")==="session" ? "session" : "day"; hPer = store.get("hper")==="hour" ? "hour" : "sum";
   document.querySelectorAll("[data-ax]").forEach(b=>b.onclick=()=>{ axisFit = b.dataset.ax==="fit"; store.set("axis", axisFit?"fit":"zero"); render(); renderMy(); });
   document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{ metric=b.dataset.m; store.set("metric",metric); render(); });
   initFilters();
@@ -1031,6 +1044,12 @@ function fitY(o, series){
   const y = o.scales.y; y.beginAtZero = false;
   if(lo >= 0){ y.min = Math.max(0, lo - span*0.6); y.max = hi + span*0.15; }
   else if(hi <= 0){ y.max = Math.min(0, hi + span*0.6); y.min = lo - span*0.15; }
+  else return o;
+  // granice osi zaokrąglone do "okrągłych" wartości (bez etykiet w rodzaju 37 758 726,35)
+  const raw = (y.max - y.min) / 5, e = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / e;
+  const step = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * e;
+  y.min = Math.floor(y.min / step) * step; y.max = Math.ceil(y.max / step) * step;
+  if(lo >= 0) y.min = Math.max(0, y.min);
   return o;
 }
 function baseOpts(c){
@@ -1365,7 +1384,7 @@ function huntStats(s){
 
 // ----- Loot splitter + statystyki polowań -----
 const SPOT_OK = /^[\p{L}\p{N}][\p{L}\p{N} '’.,()\/&+-]{1,59}$/u;
-let hunts = [], spotNames = [], hTeam = "", hSpot = "", hMetric = "profit";
+let hunts = [], spotNames = [], hTeam = "", hSpot = "", hMetric = "profit", hGroup = "day", hPer = "sum";
 let lParsed = null, lToken = null, lTsId = null, lTsMounted = false, lBusy = false, lootRefresh = null;
 const hms = s => { s = Math.round(s); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60; return `${h}:${String(m).padStart(2,"0")}:${String(x).padStart(2,"0")}`; };
 const fmt1 = n => n.toLocaleString(LOC(), {minimumFractionDigits:1, maximumFractionDigits:1});
@@ -1575,12 +1594,15 @@ function drawRawSection(list){
   $("hRawCards").innerHTML = card(t("hs_rawxp"), fmtAbs(A.rawXp)) + card(t("mc_rawXpH"), fmtAbs(A.rawXpH)) + card(t("mc_kills"), fmtAbs(A.kills)) + card(t("mc_killsH"), fmtAbs(A.killsH));
   const top = renderRecordsTable("hRec", P);
   renderMonsterTree("hMon", "hMonAll", P, hOpen);
-  // Raw XP/h drużyny dzień po dniu + średnia krocząca 7 dób
-  const dl = [...new Set(P.map(s=>s.day))].sort();
-  const bars = dl.map(d=>Math.round(myAgg(P.filter(s=>s.day===d)).rawXpH));
-  const ma = dl.map(d=>Math.round(myAgg(Pall.filter(s=>s.day>=shiftDay(d,-6) && s.day<=d)).rawXpH));
+  // Raw XP/h drużyny doba po dobie albo sesja po sesji + średnia krocząca 7 dób
+  const bs = hGroup==="session", Ps = [...P].sort((a,b)=>a.start.localeCompare(b.start));
+  const groups = bs ? Ps.map(x=>[x]) : [...new Set(Ps.map(x=>x.day))].map(d=>Ps.filter(x=>x.day===d));
+  const bars = groups.map(g=>Math.round(myAgg(g).rawXpH));
+  const ma = groups.map(g=>{ const d = g[g.length-1].day; return Math.round(myAgg(Pall.filter(x=>x.day>=shiftDay(d,-6) && x.day<=d)).rawXpH); });
+  const lbl = g => { if(!bs){ const d = g[0].day; return d.slice(8)+"."+d.slice(5,7); } const x = fmtTime(new Date(g[0].start)); return [x.slice(8,10)+"."+x.slice(5,7)+" "+x.slice(11,16), g[0].spot]; };
+  $("ttlHRaw").textContent = t(bs ? "h_hrawchart_s" : "h_hrawchart");
   if(charts.hraw) charts.hraw.destroy();
-  charts.hraw = new Chart($("cHRaw"), {type:"bar", data:{labels:dl.map(d=>d.slice(8)+"."+d.slice(5,7)), datasets:[
+  charts.hraw = new Chart($("cHRaw"), {type:"bar", data:{labels:groups.map(lbl), datasets:[
     {type:"bar", label:t("mc_rawXpH"), data:bars, backgroundColor:COLORS[1]},
     {type:"line", label:t("my_ma"), data:ma, borderColor:COLORS[0], backgroundColor:COLORS[0], pointRadius:2, tension:.25, borderWidth:3}]}, options:fitY(baseOpts(themeColors()), [bars, ma])});
 }
@@ -1601,7 +1623,11 @@ function drawHunts(){
   const metricKey = hMetric;   // damage | healing | profit
   const mval = (p, share) => metricKey==="profit" ? share : p[metricKey];
   const mName = t("hm_"+metricKey);
-  $("ttlHDaily").textContent = t("h_hdaily") + ": " + mName;
+  const bySession = hGroup==="session", perHour = hPer==="hour";
+  $("ttlHDaily").textContent = t(bySession ? "h_hsess" : "h_hdaily") + ": " + mName + (perHour ? " (" + t("hp_hour").toLowerCase() + ")" : "");
+  $("hChgNote").textContent = t(bySession ? "note_chg_s" : "note_chg");
+  document.querySelectorAll("[data-hg]").forEach(b=>b.classList.toggle("on", b.dataset.hg===hGroup));
+  document.querySelectorAll("[data-hp]").forEach(b=>b.classList.toggle("on", b.dataset.hp===hPer));
   if(!list.length){
     $("hCards").innerHTML = ""; $("hPlayers").innerHTML = ""; $("hDaily").innerHTML = ""; $("hSpots").innerHTML = ""; $("hRawBody").hidden = true;
     $("hEmpty").textContent = t("no_hunts"); $("hEmpty").hidden = false;
@@ -1629,28 +1655,43 @@ function drawHunts(){
     return [...e.prey].map(([k,n])=>{ const [type,mon] = k.split("|"); return b(type, esc(t("bn_t_"+type))+": "+esc(myName(mon)), n); }).join("") + (e.bounty ? b("bounty", esc(t("bn_bounty")), e.bounty) : ""); };
   $("hPlayers").innerHTML = `<thead><tr><th class="l">${t("th_player")}</th><th class="l">${t("th_team")}</th><th class="r">${t("th_sessions")}</th><th class="r">${t("th_hours")}</th><th class="r">${t("th_dmg")}</th><th class="r">${t("th_dmg_h")}</th><th class="r">${t("th_heal")}</th><th class="r">${t("th_heal_h")}</th><th class="r">${t("th_profit")}</th><th class="r">${t("th_profit_h")}</th><th class="l">${t("th_bonus")}</th></tr></thead><tbody>`+
     players.map(a=>`<tr><td class="l">${esc(a.name)}</td><td class="l">${esc(a.team)}</td><td class="r">${a.sessions}</td><td class="r">${fmtDur(Math.round(a.sec/60))}</td><td class="r">${fmtAbs(a.damage)}</td><td class="r">${fmtAbs(perH(a.damage,a.sec))}</td><td class="r">${fmtAbs(a.healing)}</td><td class="r">${fmtAbs(perH(a.healing,a.sec))}</td><td class="r ${cls(a.profit)}">${fmt(a.profit)}</td><td class="r ${cls(a.profit)}">${fmt(perH(a.profit,a.sec))}</td><td class="l">${bnBadges(bonusOf.get(a.name))}</td></tr>`).join("")+`</tbody>`;
-  // dzień po dniu
-  const dayMap = new Map();   // doba -> nick -> wartość
-  list.forEach(s=>{ const d = huntDay(s), share = s.balance/s.players.length; const row = dayMap.get(d) || new Map();
-    s.players.forEach(p=>row.set(p.name, (row.get(p.name)||0) + mval(p, share))); dayMap.set(d, row); });
-  const dayList = [...dayMap.keys()].sort(), names = players.map(p=>p.name);
-  $("hDaily").innerHTML = `<thead><tr><th class="l">${t("th_day")}</th>${names.map(n=>`<th class="r">${esc(n)}</th>`).join("")}<th class="r">${t("th_total")}</th></tr></thead><tbody>`+
-    dayList.map((d,i)=>{
-      const row = dayMap.get(d), prev = i>0 ? dayMap.get(dayList[i-1]) : null;
-      const tot = [...row.values()].reduce((x,y)=>x+y,0), prevTot = prev ? [...prev.values()].reduce((x,y)=>x+y,0) : null;
-      const isP = metricKey==="profit", show = v => isP ? fmt(v) : fmtAbs(v);
-      // zmiana % względem poprzedniego dnia w tabeli (przy ujemnej lub zerowej poprzedniej wartości pomijamy)
-      const chg = (cur, old) => {
-        if(old==null || cur==null || old===0) return "";
-        const pc = (cur-old)/Math.abs(old)*100, r = Math.round(pc*10)/10;
-        return `<span class="chg ${r>0?"pos":r<0?"neg":"z"}" title="${esc(t("chg_title"))}">${r>0?"+":r<0?"−":""}${fmt1(Math.abs(r))}%</span>`;
-      };
-      return `<tr><td class="l">${fmtDay(d)}</td>${names.map(n=>{ const v = row.get(n);
-        return `<td class="r ${isP?cls(v||0):""}">${row.has(n)?show(v):"–"}${row.has(n)&&prev?chg(v,prev.get(n)):""}</td>`; }).join("")}<td class="r ${isP?cls(tot):""}">${show(tot)}${chg(tot,prevTot)}</td></tr>`; }).join("")+`</tbody>`;
-  const hData = names.map(n=>dayList.map(d=>Math.round(dayMap.get(d).get(n)||0)));
+  // wiersze: doby albo pojedyncze sesje; wartości: suma albo na godzinę
+  const buckets = new Map();   // klucz -> {start, spot, team, sec, players: Map(nick -> {v, sec})}
+  [...list].sort((a,b)=>a.start.localeCompare(b.start)).forEach(s=>{
+    const key = bySession ? s.id : huntDay(s), share = s.balance/s.players.length;
+    const bk = buckets.get(key) || {key, start:s.start, spot:s.spot, team:s.team, sec:0, players:new Map()};
+    bk.sec += s.durationSec;
+    s.players.forEach(p=>{ const e = bk.players.get(p.name) || {v:0, sec:0}; e.v += mval(p, share); e.sec += s.durationSec; bk.players.set(p.name, e); });
+    buckets.set(key, bk);
+  });
+  const bkList = [...buckets.values()], names = players.map(p=>p.name);
+  const val = (bk, n) => { const e = bk.players.get(n); return e ? (perHour ? e.v/(e.sec/3600) : e.v) : null; };
+  const sumOf = bk => [...bk.players.values()].reduce((x,e)=>x+e.v, 0);
+  const totOf = bk => perHour ? sumOf(bk)/(bk.sec/3600) : sumOf(bk);
+  const totHOf = bk => sumOf(bk)/(bk.sec/3600);   // wartość drużyny na godzinę (osobna kolumna w widoku sumy)
+  const multiTeam = new Set(list.map(s=>s.team)).size > 1;
+  const shortTime = st => { const x = fmtTime(new Date(st)); return x.slice(8,10)+"."+x.slice(5,7)+" "+x.slice(11,16); };
+  const rowLabel = bk => bySession
+    ? `${esc(fmtTime(new Date(bk.start)))}<div class="ss">${esc(bk.spot)}${multiTeam?" · "+esc(bk.team):""} · ${fmtDur(Math.round(bk.sec/60))}</div>`
+    : fmtDay(bk.key);
+  const chartLabel = bk => bySession ? [shortTime(bk.start), bk.spot] : bk.key.slice(8)+"."+bk.key.slice(5,7);
+  const isP = metricKey==="profit", show = v => isP ? fmt(v) : fmtAbs(v);
+  // zmiana % względem poprzedniego wiersza tabeli (przy ujemnej lub zerowej poprzedniej wartości pomijamy)
+  const chg = (cur, old) => {
+    if(old==null || cur==null || old===0) return "";
+    const pc = (cur-old)/Math.abs(old)*100, r = Math.round(pc*10)/10;
+    return `<span class="chg ${r>0?"pos":r<0?"neg":"z"}" title="${esc(t(bySession?"chg_title_s":"chg_title"))}">${r>0?"+":r<0?"−":""}${fmt1(Math.abs(r))}%</span>`;
+  };
+  $("hDaily").innerHTML = `<thead><tr><th class="l">${t(bySession?"th_session":"th_day")}</th>${names.map(n=>`<th class="r">${esc(n)}</th>`).join("")}<th class="r">${t(perHour?"th_total_h":"th_total")}</th><th class="r">${t("th_dur")}</th>${perHour?"":`<th class="r">${t("th_total_h")}</th>`}</tr></thead><tbody>`+
+    bkList.map((bk,i)=>{
+      const prev = i>0 ? bkList[i-1] : null, tot = totOf(bk), prevTot = prev ? totOf(prev) : null, totH = totHOf(bk), prevH = prev ? totHOf(prev) : null;
+      return `<tr><td class="l">${rowLabel(bk)}</td>${names.map(n=>{ const v = val(bk,n);
+        return `<td class="r ${isP?cls(v||0):""}">${v!==null?show(v):"–"}${v!==null&&prev?chg(v,val(prev,n)):""}</td>`; }).join("")}<td class="r ${isP?cls(tot):""}">${show(tot)}${chg(tot,prevTot)}</td><td class="r">${fmtDur(Math.round(bk.sec/60))}</td>${perHour?"":`<td class="r ${isP?cls(totH):""}">${show(totH)}${chg(totH,prevH)}</td>`}</tr>`; }).join("")+`</tbody>`;
+  const hData = names.map(n=>bkList.map(bk=>Math.round(val(bk,n)||0)));
   if(charts.hunt) charts.hunt.destroy();
-  charts.hunt = new Chart($("cHunt"), {type:"bar", data:{labels:dayList.map(d=>d.slice(8)+"."+d.slice(5,7)),
-    datasets:names.map((n,i)=>({label:n, backgroundColor:COLORS[i%COLORS.length], data:dayList.map(d=>Math.round(dayMap.get(d).get(n)||0))}))}, options:fitY(baseOpts(themeColors()), hData)});
+  charts.hunt = new Chart($("cHunt"), {type:"bar", data:{labels:bkList.map(chartLabel),
+    datasets:names.map((n,i)=>({label:n, backgroundColor:COLORS[i%COLORS.length], data:hData[i]}))}, options:fitY(baseOpts(themeColors()), hData)});
+
   // spoty (kolumny Raw XP/h i zabici/h tylko z sesji z logiem osobistym)
   const sp = new Map(), P2 = teamPersonal(list);
   list.forEach(s=>{ const a = sp.get(s.spot) || {spot:s.spot, n:0, sec:0, bal:0, pl:0}; a.n++; a.sec += s.durationSec; a.bal += s.balance; a.pl += s.players.length; sp.set(s.spot, a); });
@@ -1665,6 +1706,8 @@ function initHunts(){
   $("hTeam").onchange = () => { hTeam = $("hTeam").value; drawHunts(); };
   $("hSpot").onchange = () => { hSpot = $("hSpot").value; drawHunts(); };
   document.querySelectorAll("[data-hm]").forEach(b=>b.onclick=()=>{ hMetric = b.dataset.hm; drawHunts(); });
+  document.querySelectorAll("[data-hg]").forEach(b=>b.onclick=()=>{ hGroup = b.dataset.hg; store.set("hgroup", hGroup); drawHunts(); });
+  document.querySelectorAll("[data-hp]").forEach(b=>b.onclick=()=>{ hPer = b.dataset.hp; store.set("hper", hPer); drawHunts(); });
 }
 
 // ----- zarządzanie drużyną (tylko lider) -----

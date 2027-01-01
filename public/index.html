@@ -159,8 +159,11 @@ h2.sec{margin:22px 0 8px;font-size:17px}
 .form input[type=checkbox]{display:inline-block;width:auto;max-width:none;margin:0 6px 0 0;padding:0;vertical-align:middle}
 .form .bnrow input,.form .bnrow select{display:inline-block;margin-top:0;vertical-align:middle}
 #myBonus{margin:10px 0 14px}#myBonus summary{cursor:pointer;color:var(--gold);font-weight:700}
+.form .bnfl{display:inline-block;margin:0 16px 4px 0;font-size:14px;font-weight:400;color:var(--ink);white-space:nowrap}
+.form .bnfl.sub{display:block;margin:2px 0 4px 26px}
+.bnf{height:28px;width:auto;vertical-align:middle;margin:0 6px}
 .bnp{height:34px;width:auto;vertical-align:middle}.bnwarn{display:inline-block;width:22px;text-align:center;color:var(--warn);font-weight:700;cursor:help}
-.bni.damage{border-color:#c0453a}.bni.defense{border-color:#3a68b0}.bni.xp{border-color:#3f9a4b}.bni.loot{border-color:#d4af37}.bni.bounty{border-color:#b07ad4}
+.bni.damage{border-color:#c0453a}.bni.defense{border-color:#3a68b0}.bni.xp{border-color:#3f9a4b}.bni.loot{border-color:#d4af37}.bni.bounty{border-color:#4a7fd6}.bni.elite{border-color:#c0453a}.bni.talisman{border-color:#b07ad4}.bni.elite img{height:32px}
 .bdg{display:inline-block;margin:0 4px 3px 0;padding:1px 6px;font-size:11px;border:1px solid var(--frame);border-radius:2px;background:#0a1020;white-space:nowrap}
 .bdg.damage{border-color:#c0453a}.bdg.defense{border-color:#3a68b0}.bdg.xp{border-color:#3f9a4b}.bdg.loot{border-color:#d4af37}.bdg.bounty{border-color:#b07ad4}
 #lBonus{margin:10px 0 14px}#lBonus summary{cursor:pointer;color:var(--gold);font-weight:700}
@@ -346,9 +349,9 @@ tr.dsep td{border-top:2px solid var(--frame)}
     <div id="myBody" hidden>
       <section class="card"><h2 data-i18n="h_mytrend">Trend</h2><div class="statgrid" id="myTrend"></div><p class="note" data-i18n="trend_note"></p></section>
       <section class="card"><h2 data-i18n="h_records">Rekordy Raw XP / h według spotów</h2><div class="scroll"><table id="myRec"></table></div><p class="note" data-i18n="note_rec"></p></section>
+      <section class="card"><h2 data-i18n="h_mysess">Sesje</h2><div class="scroll"><table id="mySess"></table></div></section>
       <section class="card"><h2 id="ttlMy"></h2><div class="chartbox"><canvas id="cMy"></canvas></div></section>
       <section class="card"><h2 data-i18n="h_mymon">Zabite potwory</h2><p><button class="mini" id="myMonAll"></button></p><div class="scroll"><table id="myMon"></table></div></section>
-      <section class="card"><h2 data-i18n="h_mysess">Sesje</h2><div class="scroll"><table id="mySess"></table></div></section>
     </div>
   </div>
 
@@ -651,17 +654,18 @@ pl: {
   save_merged:"Dopisano log osobisty do zapisanej sesji. Zmiana pojawi się w statystykach w ciągu kilku minut.",
   h_hraw:"Raw XP i zabite potwory (z logów osobistych)", h_hrawchart:"Raw XP / h dzień po dniu", hs_rawxp:"Raw XP",
   note_pdata:"Dane z logów osobistych dopisanych do sesji (sesji z danymi: {n} z {m} w tym okresie).",
-  bn_title:"Bonusy graczy (opcjonalnie): Prey i Bounty Talisman",
-  bn_hint:"Zaznacz, kto z party miał Prey (do 3 na gracza: rodzaj bonusu i potwór) oraz Bounty Talisman. Wstawiam bonusy z poprzedniej sesji tej drużyny, popraw je, jeśli się zmieniły. Bonusy pojawią się przy graczach w statystykach polowań.",
-  bn_th_prey:"Prey", bn_th_bounty:"Bounty Talisman", bn_yes:"Tak", bn_add:"+ Prey", bn_mon:"potwór", bn_bounty:"Bounty",
+  bn_title:"Bonusy graczy (opcjonalnie): Prey i Bounty",
+  bn_hint:"Zaznacz, kto z party miał Prey (do 3 na gracza: rodzaj bonusu i potwór) oraz Bounty Task (z Elite) i Bounty Talisman. Wstawiam bonusy z poprzedniej sesji tej drużyny, popraw je, jeśli się zmieniły. Bonusy pojawią się przy graczach w statystykach polowań.",
+  bn_th_prey:"Prey", bn_th_bounty:"Bounty", bn_yes:"Tak", bn_add:"+ Prey", bn_mon:"potwór", bn_bounty:"Bounty Task",
+  bn_f_bounty:"Bounty Task", bn_f_elite:"Elite Bounty Task", bn_f_talisman:"Bounty Talisman",
   bn_t_damage:"Damage", bn_t_defense:"Obrona", bn_t_xp:"XP", bn_t_loot:"Loot", th_bonus:"Bonusy", bn_sessions:"liczba sesji: {n}", bn_of:"w {n} z {m} sesji",
   lab_hgroup:"Wiersze", hg_day:"Doby", hg_session:"Sesje", lab_hper:"Wartość", hp_sum:"Suma", hp_hour:"Na godzinę",
   h_hsess:"Sesja po sesji", h_hrawchart_s:"Raw XP / h sesja po sesji", th_session:"Sesja",
   note_chg_s:"Procent pod wartością to zmiana względem poprzedniej sesji w tabeli.", chg_title_s:"Zmiana względem poprzedniej sesji",
   th_total_h:"Razem / h",
   bn_unknown:"Nie ma takiego potwora na liście (sprawdź pisownię).",
-  bn_title_my:"Moje bonusy (opcjonalnie): Prey i Bounty Talisman",
-  bn_hint_my:"Zaznacz swoje Prey (do 3: rodzaj bonusu i potwór) oraz Bounty Talisman z tej sesji. Przy następnej sesji podpowiem te same bonusy. Bonusy zapisanej sesji poprawisz przyciskiem ✎ w tabeli sesji.",
+  bn_title_my:"Moje bonusy (opcjonalnie): Prey i Bounty",
+  bn_hint_my:"Zaznacz swoje Prey (do 3: rodzaj bonusu i potwór) oraz Bounty Task (z Elite) i Bounty Talisman z tej sesji. Przy następnej sesji podpowiem te same bonusy. Bonusy zapisanej sesji poprawisz przyciskiem ✎ w tabeli sesji.",
   btn_mybonus_save:"Zapisz bonusy sesji", btn_cancel:"Anuluj", my_bonus_saved:"Zapisano bonusy sesji.", my_edit_bonus:"Edytuj bonusy", my_editing:"Edytujesz bonusy sesji z {when}. Zmień je i kliknij „Zapisz bonusy sesji”.", bn_bounty_on:"Bounty Talisman",
   th_daymon:"Doba / potwór", mon_total:"Razem w okresie", mon_expand:"Rozwiń wszystkie", mon_collapse:"Zwiń wszystkie", mon_toggle:"Pokaż rozbicie na doby",
   my_confirm_del:"Usunąć tę sesję?", my_empty:"Brak sesji dla tych filtrów. Wklej pierwszy log powyżej.",
@@ -801,17 +805,18 @@ en: {
   save_merged:"The personal log has been added to the saved session. The change will appear in the statistics within a few minutes.",
   h_hraw:"Raw XP and killed monsters (from personal logs)", h_hrawchart:"Raw XP / h day by day", hs_rawxp:"Raw XP",
   note_pdata:"Data from personal logs added to sessions (sessions with data: {n} of {m} in this period).",
-  bn_title:"Player bonuses (optional): Prey and Bounty Talisman",
-  bn_hint:"Mark who in the party had Prey (up to 3 per player: bonus type and monster) and the Bounty Talisman. I fill in the bonuses from this team’s previous session, so correct them if they changed. The bonuses appear next to the players in the hunt statistics.",
-  bn_th_prey:"Prey", bn_th_bounty:"Bounty Talisman", bn_yes:"Yes", bn_add:"+ Prey", bn_mon:"monster", bn_bounty:"Bounty",
+  bn_title:"Player bonuses (optional): Prey and Bounty",
+  bn_hint:"Mark who in the party had Prey (up to 3 per player: bonus type and monster) and the Bounty Task (with Elite) and Bounty Talisman. I fill in the bonuses from this team’s previous session, so correct them if they changed. The bonuses appear next to the players in the hunt statistics.",
+  bn_th_prey:"Prey", bn_th_bounty:"Bounty", bn_yes:"Yes", bn_add:"+ Prey", bn_mon:"monster", bn_bounty:"Bounty Task",
+  bn_f_bounty:"Bounty Task", bn_f_elite:"Elite Bounty Task", bn_f_talisman:"Bounty Talisman",
   bn_t_damage:"Damage", bn_t_defense:"Defense", bn_t_xp:"XP", bn_t_loot:"Loot", th_bonus:"Bonuses", bn_sessions:"sessions: {n}", bn_of:"in {n} of {m} sessions",
   lab_hgroup:"Rows", hg_day:"Days", hg_session:"Sessions", lab_hper:"Value", hp_sum:"Total", hp_hour:"Per hour",
   h_hsess:"Session by session", h_hrawchart_s:"Raw XP / h session by session", th_session:"Session",
   note_chg_s:"The percentage under each value is the change compared with the previous session in the table.", chg_title_s:"Change vs the previous session",
   th_total_h:"Total / h",
   bn_unknown:"This monster is not on the list (check the spelling).",
-  bn_title_my:"My bonuses (optional): Prey and Bounty Talisman",
-  bn_hint_my:"Mark your Prey (up to 3: bonus type and monster) and the Bounty Talisman for this session. For the next session I suggest the same bonuses. You can correct the bonuses of a saved session with the ✎ button in the sessions table.",
+  bn_title_my:"My bonuses (optional): Prey and Bounty",
+  bn_hint_my:"Mark your Prey (up to 3: bonus type and monster) and the Bounty Task (with Elite) and Bounty Talisman for this session. For the next session I suggest the same bonuses. You can correct the bonuses of a saved session with the ✎ button in the sessions table.",
   btn_mybonus_save:"Save session bonuses", btn_cancel:"Cancel", my_bonus_saved:"Session bonuses saved.", my_edit_bonus:"Edit bonuses", my_editing:"You are editing the bonuses of the session from {when}. Change them and click “Save session bonuses”.", bn_bounty_on:"Bounty Talisman",
   th_daymon:"Day / monster", mon_total:"Total in period", mon_expand:"Expand all", mon_collapse:"Collapse all", mon_toggle:"Show the breakdown by day",
   my_confirm_del:"Delete this session?", my_empty:"No sessions for these filters. Paste your first log above.",
@@ -1505,7 +1510,7 @@ function bnCollect(){
   const out = {};
   Object.entries(lBon).forEach(([n,v]) => {
     const prey = (v.prey||[]).filter(e => normS(e.monster||"").length >= 2).map(e => ({type:e.type, monster:normS(e.monster).toLowerCase()}));
-    const o = {}; if(prey.length) o.prey = prey; if(v.bounty) o.bounty = true;
+    const o = {}; if(prey.length) o.prey = prey; if(v.bounty) o.bounty = true; if(v.bounty && v.elite) o.elite = true; if(v.talisman) o.talisman = true;
     if(Object.keys(o).length) out[n] = o;
   });
   return out;
@@ -1527,6 +1532,10 @@ function bnPreview(mon){
   if(crByRace[bnLetters(mon)]){ const mi = monImgs(mon); return bnImg("bnp", mi.src, mi.fb, mon); }
   return creatures.length ? `<span class="bnwarn" title="${esc(t("bn_unknown"))}">?</span>` : "";
 }
+// Bounty Task + Bounty Talisman obok siebie; Elite Bounty Task pojawia się pod Bounty Task dopiero po jego zaznaczeniu
+const bnFlagsHtml = v => `<label class="bnfl"><input type="checkbox" data-bn="bounty"${v.bounty?" checked":""}>${bnFlagImg("bounty","bnf")}${t("bn_f_bounty")}</label>`+
+  `<label class="bnfl"><input type="checkbox" data-bn="talisman"${v.talisman?" checked":""}>${bnFlagImg("talisman","bnf")}${t("bn_f_talisman")}</label>`+
+  (v.bounty ? `<label class="bnfl sub"><input type="checkbox" data-bn="elite"${v.elite?" checked":""}>${bnFlagImg("elite","bnf")}${t("bn_f_elite")}</label>` : "");
 function renderBonus(){
   const box = $("lBonus");
   if(!lParsed || lParsed.players.length < 2){ box.hidden = true; return; }
@@ -1537,7 +1546,7 @@ function renderBonus(){
       return `<tr data-pl="${esc(p.name)}"><td class="l">${esc(p.name)}</td><td class="l">`+
         prey.map((e,i) => `<div class="bnrow"><select data-bn="type" data-i="${i}">${opts(e.type)}</select> <input data-bn="mon" data-i="${i}" list="monList" maxlength="40" autocomplete="off" value="${esc(e.monster||"")}" placeholder="${esc(t("bn_mon"))}"> ${bnPreview(e.monster)} <button class="mini" data-bn="del" data-i="${i}">×</button></div>`).join("")+
         (prey.length < 3 ? `<button class="mini" data-bn="add">${t("bn_add")}</button>` : "")+
-        `</td><td class="l"><label><input type="checkbox" data-bn="bounty"${v.bounty?" checked":""}> ${t("bn_yes")}</label></td></tr>`; }).join("")+`</tbody></table>`;
+        `</td><td class="l">${bnFlagsHtml(v)}</td></tr>`; }).join("")+`</tbody></table>`;
 }
 function initBonus(){
   const body = $("lBonusBody"), entry = el => { const n = el.closest("tr").dataset.pl; return lBon[n] || (lBon[n] = {prey:[], bounty:false}); };
@@ -1547,7 +1556,7 @@ function initBonus(){
     renderBonus(); };
   body.onchange = e => { const b = e.target.closest("[data-bn]"); if(!b) return; const v = entry(b);
     if(b.dataset.bn==="type") v.prey[+b.dataset.i].type = b.value;
-    if(b.dataset.bn==="bounty") v.bounty = b.checked;
+    if(["bounty","elite","talisman"].includes(b.dataset.bn)){ v[b.dataset.bn] = b.checked; if(b.dataset.bn==="bounty"){ if(!b.checked) v.elite = false; renderBonus(); return; } }
     bnSummary(); };
   body.addEventListener("change", e => { if(e.target.closest("[data-bn=\'mon\']")) renderBonus(); });
   body.oninput = e => { const b = e.target.closest("[data-bn='mon']"); if(!b) return; entry(b).prey[+b.dataset.i].monster = b.value; bnSummary(); };
@@ -1664,16 +1673,23 @@ async function loadCreatures(){
 }
 const monImgs = mon => { const k = bnLetters(mon), off = (crByRace[k] || {}).img || `https://static.tibia.com/images/library/${k}.gif`, slug = bnSlug(mon);
   return {src: off, fb: `images/monsters/${slug}.gif|images/monsters/${slug}.png`}; };
+// flagi: Bounty Task (tarcza), Elite Bounty Task (czaszka, tylko razem z Bounty Task), Bounty Talisman (pierścień)
+const BN_FLAGS = {
+  bounty:   ["bounty-task.png", "bounty-task.gif"],
+  elite:    ["bounty-elite.png", "bounty-elite.gif"],
+  talisman: ["bounty-talisman.png", "bounty-talisman.gif", "bounty.gif", "bounty.png"]   // "bounty.gif" to wcześniejsza nazwa pliku z pierścieniem
+};
+const bnFlagImg = (kind, cls2) => { const [first, ...rest] = BN_FLAGS[kind].map(f => "images/bonus/" + f); return bnImg(cls2, first, rest.join("|"), t("bn_f_"+kind)); };
 const sessOf = (name, sl) => sl.filter(x=>x.players.some(p=>p.name===name));
 // ikony bonusów gracza z podanych sesji; przy kilku sesjach "n/m" (w ilu z m sesji gracza bonus był)
 function bnIconsFor(name, sl){
-  const prey = new Map(); let bounty = 0;
+  const prey = new Map(), cnt = {bounty:0, elite:0, talisman:0};
   sl.forEach(x=>{ const v = (x.bonuses||{})[name]; if(!v) return;
-    (v.prey||[]).forEach(p=>{ const k = p.type+"|"+p.monster; prey.set(k, (prey.get(k)||0)+1); }); if(v.bounty) bounty++; });
+    (v.prey||[]).forEach(p=>{ const k = p.type+"|"+p.monster; prey.set(k, (prey.get(k)||0)+1); }); Object.keys(cnt).forEach(k=>{ if(v[k]) cnt[k]++; }); });
   const m = sl.length, frac = n => m>1 ? `<sub>${n}/${m}</sub>` : "", of = n => m>1 ? " ("+t("bn_of",{n, m})+")" : "";
   return [...prey].map(([k,n])=>{ const [type,mon] = k.split("|"), slug = bnSlug(mon), label = t("bn_t_"+type), name2 = bnName(mon);
     return `<span class="bni ${type}" title="${esc(label+": "+name2+of(n))}">${bnImg("bnt", `images/bonus/${type}.png`, `images/bonus/${type}.gif`, label)}${(()=>{ const mi = monImgs(mon); return bnImg("bnm", mi.src, mi.fb, name2); })()}${frac(n)}</span>`; }).join("") +
-    (bounty ? `<span class="bni bounty" title="${esc("Bounty Talisman"+of(bounty))}">${bnImg("bnt", "images/bonus/bounty.png", "images/bonus/bounty.gif", t("bn_bounty"))}${frac(bounty)}</span>` : "");
+    Object.keys(cnt).filter(k => cnt[k]).map(k => `<span class="bni ${k}" title="${esc(t("bn_f_"+k)+of(cnt[k]))}">${bnFlagImg(k, "bnt")}${frac(cnt[k])}</span>`).join("");
 }
 const huntsBase = () => hunts.filter(s => inWorld(s.team) && (!hTeam || s.team===hTeam) && (!hSpot || s.spot===hSpot));
 function huntsInPeriod(){
@@ -2137,17 +2153,18 @@ const myBonClean = b => {
   const prey = ((b && b.prey) || []).filter(e => e && BN_TYPES.includes(e.type) && /^[\p{L}][\p{L}\p{N} '’.-]{1,39}$/u.test(normS(e.monster || ""))).slice(0, 3)
     .map(e => ({type: e.type, monster: normS(e.monster).toLowerCase()}));
   const o = {}; if(prey.length) o.prey = prey; if(b && b.bounty === true) o.bounty = true;
+  if(o.bounty && b.elite === true) o.elite = true; if(b && b.talisman === true) o.talisman = true;
   return Object.keys(o).length ? o : null;
 };
-const myBonClone = b => ({prey: JSON.parse(JSON.stringify((b && b.prey) || [])), bounty: !!(b && b.bounty)});
+const myBonClone = b => ({prey: JSON.parse(JSON.stringify((b && b.prey) || [])), bounty: !!(b && b.bounty), elite: !!(b && b.elite), talisman: !!(b && b.talisman)});
 function myBonLoadMem(){ try{ myBon = myBonClone(JSON.parse(store.get("myBonusMem") || "null")); }catch(e){ myBon = myBonClone(null); } }   // podpowiedź: bonusy z ostatniej dodanej sesji
 function renderMyBonus(){
-  const c = myBonClean(myBon), n = c ? (c.prey||[]).length + (c.bounty ? 1 : 0) : 0;
+  const c = myBonClean(myBon), n = c ? (c.prey||[]).length + (c.bounty ? 1 : 0) + (c.elite ? 1 : 0) + (c.talisman ? 1 : 0) : 0;
   $("myBonusSum").textContent = t("bn_title_my") + (n ? ` (${n})` : "");
   const prey = myBon.prey || [], opts = sel => BN_TYPES.map(x => `<option value="${x}"${x===sel?" selected":""}>${t("bn_t_"+x)}</option>`).join("");
   $("myBonusBody").innerHTML = prey.map((e,i) => `<div class="bnrow"><select data-bn="type" data-i="${i}">${opts(e.type)}</select> <input data-bn="mon" data-i="${i}" list="monList" maxlength="40" autocomplete="off" value="${esc(e.monster||"")}" placeholder="${esc(t("bn_mon"))}"> ${bnPreview(e.monster)} <button class="mini" data-bn="del" data-i="${i}">×</button></div>`).join("") +
     (prey.length < 3 ? `<button class="mini" data-bn="add">${t("bn_add")}</button>` : "") +
-    `<div style="margin-top:10px"><label><input type="checkbox" data-bn="bounty"${myBon.bounty?" checked":""}>${t("bn_bounty_on")}: ${t("bn_yes")}</label></div>`;
+    `<div style="margin-top:10px">${bnFlagsHtml(myBon)}</div>`;
   bnMonListFor($("myLog").value, $("mySpot").value);
 }
 function updateMyEditUI(){
@@ -2170,7 +2187,7 @@ function initMy(){
     renderMyBonus(); };
   bb.onchange = e => { const b = e.target.closest("[data-bn]"); if(!b) return;
     if(b.dataset.bn === "type") myBon.prey[+b.dataset.i].type = b.value;
-    if(b.dataset.bn === "bounty") myBon.bounty = b.checked;
+    if(["bounty","elite","talisman"].includes(b.dataset.bn)){ myBon[b.dataset.bn] = b.checked; if(b.dataset.bn === "bounty" && !b.checked) myBon.elite = false; }
     if(b.dataset.bn === "mon"){ myBon.prey[+b.dataset.i].monster = b.value; renderMyBonus(); return; }
     renderMyBonus(); };
   bb.oninput = e => { const b = e.target.closest("[data-bn='mon']"); if(b) myBon.prey[+b.dataset.i].monster = b.value; };
@@ -2215,7 +2232,7 @@ function initMy(){
         if(myHunts.some(x=>x.id===s.id)){ dup++; continue; }
         myHunts.push({id:s.id, spot:normS(s.spot).slice(0,60), day:myNaiveDay(s.start.slice(0,19).split(/[-T:]/).map(Number), SS_HOUR), start:s.start.slice(0,19),
           durationSec:s.durationSec, rawXp:s.rawXp, xp:s.xp, loot:s.loot, supplies:s.supplies, balance:s.balance, damage:s.damage, healing:s.healing,
-          kills:Object.fromEntries(Object.entries(s.kills).filter(([k,v])=>Number.isFinite(v)).map(([k,v])=>[String(k).toLowerCase().slice(0,60), v])), killsTotal:s.killsTotal, added:Date.now(), ...(myBonClean(s.bonuses && typeof s.bonuses === "object" ? {prey:s.bonuses.prey, bounty:s.bonuses.bounty} : null) ? {bonuses: myBonClean({prey:s.bonuses.prey, bounty:s.bonuses.bounty})} : {})});
+          kills:Object.fromEntries(Object.entries(s.kills).filter(([k,v])=>Number.isFinite(v)).map(([k,v])=>[String(k).toLowerCase().slice(0,60), v])), killsTotal:s.killsTotal, added:Date.now(), ...(myBonClean(s.bonuses && typeof s.bonuses === "object" ? {prey:s.bonuses.prey, bounty:s.bonuses.bounty, elite:s.bonuses.elite, talisman:s.bonuses.talisman} : null) ? {bonuses: myBonClean({prey:s.bonuses.prey, bounty:s.bonuses.bounty, elite:s.bonuses.elite, talisman:s.bonuses.talisman})} : {})});
         added++;
       }
       mySave(); mySetMsg(t("my_imported",{n:added, d:dup}), "ok"); renderMy();

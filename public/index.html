@@ -156,6 +156,7 @@ h2.sec{margin:22px 0 8px;font-size:17px}
 .bdg.damage{border-color:#c0453a}.bdg.defense{border-color:#3a68b0}.bdg.xp{border-color:#3f9a4b}.bdg.loot{border-color:#d4af37}.bdg.bounty{border-color:#b07ad4}
 #lBonus{margin:10px 0 14px}#lBonus summary{cursor:pointer;color:var(--gold);font-weight:700}
 .bnrow{margin-bottom:4px}.bnrow input[type=text],.bnrow input:not([type]){width:170px}.bnrow select{width:100px}
+tr.dsep td{border-top:2px solid var(--frame)}
 </style>
 </head>
 <body>
@@ -886,7 +887,7 @@ async function load(){
   initPicker();
   metric = store.get("metric")==="sum" ? "sum" : "avg";
   axisFit = store.get("axis")!=="zero";
-  hGroup = store.get("hgroup")==="session" ? "session" : "day"; hPer = store.get("hper")==="hour" ? "hour" : "sum";
+  hGroup = store.get("hgroup")==="day" ? "day" : "session"; hPer = store.get("hper")==="hour" ? "hour" : "sum";
   document.querySelectorAll("[data-ax]").forEach(b=>b.onclick=()=>{ axisFit = b.dataset.ax==="fit"; store.set("axis", axisFit?"fit":"zero"); render(); renderMy(); });
   document.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{ metric=b.dataset.m; store.set("metric",metric); render(); });
   initFilters();
@@ -1384,7 +1385,7 @@ function huntStats(s){
 
 // ----- Loot splitter + statystyki polowań -----
 const SPOT_OK = /^[\p{L}\p{N}][\p{L}\p{N} '’.,()\/&+-]{1,59}$/u;
-let hunts = [], spotNames = [], hTeam = "", hSpot = "", hMetric = "profit", hGroup = "day", hPer = "sum";
+let hunts = [], spotNames = [], hTeam = "", hSpot = "", hMetric = "profit", hGroup = "session", hPer = "sum";
 let lParsed = null, lToken = null, lTsId = null, lTsMounted = false, lBusy = false, lootRefresh = null;
 const hms = s => { s = Math.round(s); const h = Math.floor(s/3600), m = Math.floor(s%3600/60), x = s%60; return `${h}:${String(m).padStart(2,"0")}:${String(x).padStart(2,"0")}`; };
 const fmt1 = n => n.toLocaleString(LOC(), {minimumFractionDigits:1, maximumFractionDigits:1});
@@ -1668,7 +1669,6 @@ function drawHunts(){
   const val = (bk, n) => { const e = bk.players.get(n); return e ? (perHour ? e.v/(e.sec/3600) : e.v) : null; };
   const sumOf = bk => [...bk.players.values()].reduce((x,e)=>x+e.v, 0);
   const totOf = bk => perHour ? sumOf(bk)/(bk.sec/3600) : sumOf(bk);
-  const totHOf = bk => sumOf(bk)/(bk.sec/3600);   // wartość drużyny na godzinę (osobna kolumna w widoku sumy)
   const multiTeam = new Set(list.map(s=>s.team)).size > 1;
   const shortTime = st => { const x = fmtTime(new Date(st)); return x.slice(8,10)+"."+x.slice(5,7)+" "+x.slice(11,16); };
   const rowLabel = bk => bySession
@@ -1682,11 +1682,12 @@ function drawHunts(){
     const pc = (cur-old)/Math.abs(old)*100, r = Math.round(pc*10)/10;
     return `<span class="chg ${r>0?"pos":r<0?"neg":"z"}" title="${esc(t(bySession?"chg_title_s":"chg_title"))}">${r>0?"+":r<0?"−":""}${fmt1(Math.abs(r))}%</span>`;
   };
-  $("hDaily").innerHTML = `<thead><tr><th class="l">${t(bySession?"th_session":"th_day")}</th>${names.map(n=>`<th class="r">${esc(n)}</th>`).join("")}<th class="r">${t(perHour?"th_total_h":"th_total")}</th><th class="r">${t("th_dur")}</th>${perHour?"":`<th class="r">${t("th_total_h")}</th>`}</tr></thead><tbody>`+
+  $("hDaily").innerHTML = `<thead><tr><th class="l">${t(bySession?"th_session":"th_day")}</th>${names.map(n=>`<th class="r">${esc(n)}</th>`).join("")}<th class="r">${t(perHour?"th_total_h":"th_total")}</th><th class="r">${t("th_dur")}</th></tr></thead><tbody>`+
     bkList.map((bk,i)=>{
-      const prev = i>0 ? bkList[i-1] : null, tot = totOf(bk), prevTot = prev ? totOf(prev) : null, totH = totHOf(bk), prevH = prev ? totHOf(prev) : null;
-      return `<tr><td class="l">${rowLabel(bk)}</td>${names.map(n=>{ const v = val(bk,n);
-        return `<td class="r ${isP?cls(v||0):""}">${v!==null?show(v):"–"}${v!==null&&prev?chg(v,val(prev,n)):""}</td>`; }).join("")}<td class="r ${isP?cls(tot):""}">${show(tot)}${chg(tot,prevTot)}</td><td class="r">${fmtDur(Math.round(bk.sec/60))}</td>${perHour?"":`<td class="r ${isP?cls(totH):""}">${show(totH)}${chg(totH,prevH)}</td>`}</tr>`; }).join("")+`</tbody>`;
+      const prev = i>0 ? bkList[i-1] : null, tot = totOf(bk), prevTot = prev ? totOf(prev) : null;
+      const newDay = bySession && prev && dayOf(new Date(bk.start)) !== dayOf(new Date(prev.start));
+      return `<tr${newDay?' class="dsep"':""}><td class="l">${rowLabel(bk)}</td>${names.map(n=>{ const v = val(bk,n);
+        return `<td class="r ${isP?cls(v||0):""}">${v!==null?show(v):"–"}${v!==null&&prev?chg(v,val(prev,n)):""}</td>`; }).join("")}<td class="r ${isP?cls(tot):""}">${show(tot)}${chg(tot,prevTot)}</td><td class="r">${fmtDur(Math.round(bk.sec/60))}</td></tr>`; }).join("")+`</tbody>`;
   const hData = names.map(n=>bkList.map(bk=>Math.round(val(bk,n)||0)));
   if(charts.hunt) charts.hunt.destroy();
   charts.hunt = new Chart($("cHunt"), {type:"bar", data:{labels:bkList.map(chartLabel),

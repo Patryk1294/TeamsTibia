@@ -21,13 +21,13 @@
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:linear-gradient(rgba(6,10,20,.55),rgba(6,10,20,.85)),var(--bgimg) center top/cover no-repeat fixed,var(--bg);
-  color:var(--ink);font:14px/1.5 Verdana,Geneva,sans-serif;font-variant-numeric:tabular-nums;padding:24px 16px 64px}
-main{max-width:1100px;margin:0 auto}
+  color:var(--ink);font:16px/1.5 Verdana,Geneva,sans-serif;font-variant-numeric:tabular-nums;padding:24px 16px 64px}
+main{max-width:1400px;margin:0 auto}
 .logo{font-family:"Cinzel Decorative",Georgia,serif;font-weight:900;font-size:clamp(34px,6vw,58px);line-height:1.05;margin:0 0 10px;letter-spacing:1px;
   background:linear-gradient(#fff3b0 0%,#f5cf55 32%,#d8921c 58%,#8a520d 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
   -webkit-text-stroke:1px #2e1a05;filter:drop-shadow(2px 3px 0 #000) drop-shadow(0 0 8px rgba(227,170,40,.35))}
-h2{font-size:16px;margin:0 0 12px;font-weight:700;color:var(--gold);display:flex;align-items:center;gap:10px}
-.sub{color:var(--muted);margin:0 0 20px;font-size:13px}
+h2{font-size:19px;margin:0 0 12px;font-weight:700;color:var(--gold);display:flex;align-items:center;gap:10px}
+.sub{color:var(--muted);margin:0 0 20px;font-size:14.5px}
 .presets{display:flex;flex-wrap:wrap;gap:14px;margin:6px 3px 22px}
 button{font-family:"MedievalSharp",Georgia,serif;font-size:17px;letter-spacing:.5px;min-width:120px;padding:9px 22px;cursor:pointer;color:#cfcfc6;
   text-shadow:1px 1px 0 #000;background:linear-gradient(#74746e,#52524d 45%,#3d3d39);border:2px solid #1a1a18;border-radius:2px;
@@ -46,24 +46,24 @@ button.on{font-family:Verdana,Geneva,sans-serif;font-weight:700;font-size:15px;c
 section.card{padding:16px;margin-bottom:20px}
 .ico{height:48px;width:auto;image-rendering:pixelated;flex:none}
 table{width:100%;border-collapse:collapse}
-th,td{text-align:right;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th,td{text-align:right;padding:10px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 th:first-child,td:first-child{text-align:left}
-th{font-weight:700;color:#fff;font-size:12px;background:var(--head);border-bottom:2px solid var(--frame)}
+th{font-weight:700;color:#fff;font-size:13.5px;background:var(--head);border-bottom:2px solid var(--frame)}
 tbody tr:nth-child(even){background:rgba(255,255,255,.03)}
 tr:last-child td{border-bottom:0}
 tfoot td{font-weight:700;border-top:2px solid var(--frame);border-bottom:0;background:var(--head);color:#fff}
 .pos{color:var(--pos)} .neg{color:var(--neg)} .approx{color:var(--warn);font-size:11px}
 .scroll{overflow-x:auto}
-.chartbox{position:relative;height:300px}
-.note{color:var(--muted);font-size:12px;margin-top:8px}
+.chartbox{position:relative;height:380px}
+.note{color:var(--muted);font-size:13.5px;margin-top:8px}
 #err{display:none;background:var(--panel);border:2px solid var(--neg);color:var(--neg);padding:12px;border-radius:2px;margin-bottom:16px}
-.form label{display:block;font-size:12px;color:var(--gold);font-weight:700;margin:0 0 12px}
+.form label{display:block;font-size:13.5px;color:var(--gold);font-weight:700;margin:0 0 12px}
 .form input,.form textarea{display:block;width:100%;max-width:460px;margin-top:5px;padding:8px 10px;font:inherit;color:var(--ink);background:#0a1020;border:2px solid var(--frame);border-radius:2px;box-shadow:inset 0 0 0 1px #000}
 .form textarea{resize:vertical}
 .form button:disabled{opacity:.45;cursor:not-allowed}
 #tMsg{color:var(--neg);min-height:1.4em}
 .filters{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start;margin-bottom:18px;padding:12px 14px;background:var(--panel);border:2px solid var(--frame);border-radius:2px;box-shadow:inset 0 0 0 1px #000}
-.filters .lab{display:block;font-size:12px;font-weight:700;color:var(--gold);margin-bottom:5px}
+.filters .lab{display:block;font-size:13.5px;font-weight:700;color:var(--gold);margin-bottom:5px}
 .filters select{font:inherit;color:var(--ink);background:#0a1020;border:2px solid var(--frame);border-radius:2px;padding:7px 10px;min-width:220px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{cursor:pointer}
@@ -84,7 +84,7 @@ nav.tabs button.on{color:#fff4d6;background:linear-gradient(#9a8346,#6a5a2c 50%,
   box-shadow:inset 0 1px 0 #d8c27c,inset 0 0 0 1px #3a2f12,0 0 0 2px #b79d52,0 0 0 3px #000}
 .view{display:none} .view.act{display:block}
 .filters .presets{margin:0 3px 4px}
-footer.foot{max-width:1100px;margin:32px auto 0;padding:16px 4px 0;border-top:2px solid var(--frame);color:var(--muted);font-size:12px;line-height:1.6}
+footer.foot{max-width:1400px;margin:32px auto 0;padding:16px 4px 0;border-top:2px solid var(--frame);color:var(--muted);font-size:12px;line-height:1.6}
 footer.foot p{margin:0 0 6px}
 footer.foot a{color:var(--gold)}
 .dp{position:relative}
@@ -115,7 +115,7 @@ footer.foot a{color:var(--gold)}
 .form .row{display:flex;flex-wrap:wrap;gap:12px}
 .seg{display:flex;flex-wrap:wrap;gap:8px}
 .seg button{min-width:0;padding:7px 14px;font-size:14px}
-.hint{font-size:11px;color:var(--muted);margin:6px 0 0;max-width:260px}
+.hint{font-size:12.5px;color:var(--muted);margin:6px 0 0;max-width:260px}
 .topbar{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .lang{display:flex;gap:6px;margin-top:8px}
 .lang button{min-width:0;padding:6px 12px;font-size:14px}
@@ -130,7 +130,7 @@ button.mini{min-width:0;padding:4px 10px;font-family:Verdana,Geneva,sans-serif;f
 .statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:0 0 16px}
 .statgrid.best{margin:16px 0 0}
 .sc{background:var(--panel2);border:2px solid var(--frame);border-radius:2px;padding:10px 12px}
-.sl{font-size:11px;color:var(--muted)} .sv{font-size:18px;font-weight:700;color:var(--gold)} .ss{font-size:11px;color:var(--muted)}
+.sl{font-size:13px;color:var(--muted)} .sv{font-size:23px;font-weight:700;color:var(--gold)} .ss{font-size:12.5px;color:var(--muted)}
 .pcell{display:grid;grid-template-columns:46px minmax(80px,1fr) 88px;align-items:center;gap:8px;min-width:240px;text-align:right}
 .pcell span:first-child{text-align:left}
 .pbar{height:8px;background:#0a1020;border:1px solid #000}
@@ -145,14 +145,19 @@ h3.sub2{font-size:13px;color:var(--gold);margin:18px 0 6px}
 #mMsg,#mgMsg{min-height:1.4em;font-size:13px}
 #mMsg.err,#mgMsg.err,#mgNotLeader{color:var(--neg)} #mMsg.ok,#mgMsg.ok{color:var(--pos)}
 #mgBody .row input{max-width:320px}
-.chg{display:inline;margin-left:8px;font-size:12px;font-weight:700}
+.chg{display:inline;margin-left:8px;font-size:14px;font-weight:700}
 .chg.z{color:var(--muted)}
 button.tog{min-width:0;width:24px;height:24px;padding:0;margin-right:8px;font-family:Verdana,Geneva,sans-serif;font-size:15px;line-height:1;letter-spacing:0;vertical-align:middle}
-tr.mday td{background:rgba(255,255,255,.04);font-size:12px;color:var(--muted)}
+tr.mday td{background:rgba(255,255,255,.04);font-size:14px;color:var(--muted)}
 tr.mday td.l{padding-left:44px}
 tr.mrow td{font-weight:700}
 h2.sec{margin:22px 0 8px;font-size:17px}
-.bdgs{display:block;margin-top:3px}
+.bnl{display:block;margin:3px 0;white-space:nowrap}.bnl b{display:inline-block;min-width:96px;font-weight:700;font-size:13px;color:var(--muted)}
+.bni{display:inline-flex;align-items:center;gap:4px;margin:0 8px 2px 0;padding:2px 6px;border:1px solid var(--frame);border-radius:2px;background:#0a1020;vertical-align:middle;white-space:nowrap}
+.bni img{height:28px;width:auto;image-rendering:pixelated}
+.bni .bntxt,.bntxt{font-size:13px}.bni sub{font-size:12px;color:var(--muted);vertical-align:baseline}
+.bnp{height:28px;width:auto;vertical-align:middle;image-rendering:pixelated}.bnwarn{display:inline-block;width:22px;text-align:center;color:var(--warn);font-weight:700;cursor:help}
+.bni.damage{border-color:#c0453a}.bni.defense{border-color:#3a68b0}.bni.xp{border-color:#3f9a4b}.bni.loot{border-color:#d4af37}.bni.bounty{border-color:#b07ad4}
 .bdg{display:inline-block;margin:0 4px 3px 0;padding:1px 6px;font-size:11px;border:1px solid var(--frame);border-radius:2px;background:#0a1020;white-space:nowrap}
 .bdg.damage{border-color:#c0453a}.bdg.defense{border-color:#3a68b0}.bdg.xp{border-color:#3f9a4b}.bdg.loot{border-color:#d4af37}.bdg.bounty{border-color:#b07ad4}
 #lBonus{margin:10px 0 14px}#lBonus summary{cursor:pointer;color:var(--gold);font-weight:700}
@@ -645,6 +650,7 @@ pl: {
   h_hsess:"Sesja po sesji", h_hrawchart_s:"Raw XP / h sesja po sesji", th_session:"Sesja",
   note_chg_s:"Procent pod wartością to zmiana względem poprzedniej sesji w tabeli.", chg_title_s:"Zmiana względem poprzedniej sesji",
   th_total_h:"Razem / h",
+  bn_unknown:"Nie ma takiego potwora na liście (sprawdź pisownię).",
   th_daymon:"Doba / potwór", mon_total:"Razem w okresie", mon_expand:"Rozwiń wszystkie", mon_collapse:"Zwiń wszystkie", mon_toggle:"Pokaż rozbicie na doby",
   my_confirm_del:"Usunąć tę sesję?", my_empty:"Brak sesji dla tych filtrów. Wklej pierwszy log powyżej.",
   dow:["PN","WT","ŚR","CZ","PT","SB","ND"]
@@ -791,6 +797,7 @@ en: {
   h_hsess:"Session by session", h_hrawchart_s:"Raw XP / h session by session", th_session:"Session",
   note_chg_s:"The percentage under each value is the change compared with the previous session in the table.", chg_title_s:"Change vs the previous session",
   th_total_h:"Total / h",
+  bn_unknown:"This monster is not on the list (check the spelling).",
   th_daymon:"Day / monster", mon_total:"Total in period", mon_expand:"Expand all", mon_collapse:"Collapse all", mon_toggle:"Show the breakdown by day",
   my_confirm_del:"Delete this session?", my_empty:"No sessions for these filters. Paste your first log above.",
   dow:["MON","TUE","WED","THU","FRI","SAT","SUN"]
@@ -884,6 +891,7 @@ async function load(){
   snaps.forEach((s,i)=>{ if(!(s.day in firstIdx)){ firstIdx[s.day]=i; days.push(s.day); } });
   try{ const r = await fetch(RAW+"data/hunts.json?t="+ts); if(r.ok) hunts = (await r.json()).sessions || []; }catch(e){}
   try{ const r = await fetch("spots.json"); if(r.ok){ const sp = (await r.json()).spots || []; spotNames = sp.map(x=>x.name).filter(Boolean); sp.forEach(x=>{ if(x.name) spotMons[x.name.toLowerCase()] = x.monsters || []; }); } }catch(e){}
+  loadCreatures().then(()=>{ if(lParsed) renderBonus(); if(typeof drawHunts==="function" && hunts.length) drawHunts(); });
   allWorlds = await fetchWorlds();
   initPicker();
   metric = store.get("metric")==="sum" ? "sum" : "avg";
@@ -1481,7 +1489,16 @@ function bnMonList(){   // podpowiedzi potworów: z logu osobistego i ze znanego
   const set = new Set(), pt = $("lPLog").value.trim();
   if(pt){ const p = parsePersonalLog(pt); if(!p.error) Object.keys(p.kills).forEach(k => set.add(k)); }
   (spotMons[normS($("lSpot").value).toLowerCase()] || []).forEach(m => set.add(String(m).toLowerCase()));
-  $("monList").innerHTML = [...set].sort().map(m => `<option value="${esc(myName(m))}">`).join("");
+  const shown = new Map();   // nazwa małymi literami -> nazwa do wyświetlenia; najpierw potwory z kontekstu (log osobisty, spot), potem cała lista
+  [...set].sort().forEach(m => shown.set(m, bnName(m)));
+  creatures.forEach(c => { const k = c.name.toLowerCase(); if(!shown.has(k)) shown.set(k, c.name); });
+  $("monList").innerHTML = [...shown.values()].map(m => `<option value="${esc(m)}">`).join("");
+}
+// podgląd ikony potwora po wpisaniu nazwy; "?" gdy nazwy nie ma na liście (lista musi być wczytana)
+function bnPreview(mon){
+  mon = normS(mon||""); if(mon.length < 2) return "";
+  if(crByRace[bnLetters(mon)]){ const mi = monImgs(mon); return bnImg("bnp", mi.src, mi.fb, mon); }
+  return creatures.length ? `<span class="bnwarn" title="${esc(t("bn_unknown"))}">?</span>` : "";
 }
 function renderBonus(){
   const box = $("lBonus");
@@ -1491,7 +1508,7 @@ function renderBonus(){
   $("lBonusBody").innerHTML = `<table><thead><tr><th class="l">${t("th_player")}</th><th class="l">${t("bn_th_prey")}</th><th class="l">${t("bn_th_bounty")}</th></tr></thead><tbody>`+
     lParsed.players.map(p => { const v = lBon[p.name] || {}, prey = v.prey || [];
       return `<tr data-pl="${esc(p.name)}"><td class="l">${esc(p.name)}</td><td class="l">`+
-        prey.map((e,i) => `<div class="bnrow"><select data-bn="type" data-i="${i}">${opts(e.type)}</select> <input data-bn="mon" data-i="${i}" list="monList" maxlength="40" autocomplete="off" value="${esc(e.monster||"")}" placeholder="${esc(t("bn_mon"))}"> <button class="mini" data-bn="del" data-i="${i}">×</button></div>`).join("")+
+        prey.map((e,i) => `<div class="bnrow"><select data-bn="type" data-i="${i}">${opts(e.type)}</select> <input data-bn="mon" data-i="${i}" list="monList" maxlength="40" autocomplete="off" value="${esc(e.monster||"")}" placeholder="${esc(t("bn_mon"))}"> ${bnPreview(e.monster)} <button class="mini" data-bn="del" data-i="${i}">×</button></div>`).join("")+
         (prey.length < 3 ? `<button class="mini" data-bn="add">${t("bn_add")}</button>` : "")+
         `</td><td class="l"><label><input type="checkbox" data-bn="bounty"${v.bounty?" checked":""}> ${t("bn_yes")}</label></td></tr>`; }).join("")+`</tbody></table>`;
 }
@@ -1505,6 +1522,7 @@ function initBonus(){
     if(b.dataset.bn==="type") v.prey[+b.dataset.i].type = b.value;
     if(b.dataset.bn==="bounty") v.bounty = b.checked;
     bnSummary(); };
+  body.addEventListener("change", e => { if(e.target.closest("[data-bn=\'mon\']")) renderBonus(); });
   body.oninput = e => { const b = e.target.closest("[data-bn='mon']"); if(!b) return; entry(b).prey[+b.dataset.i].monster = b.value; bnSummary(); };
 }
 
@@ -1577,6 +1595,57 @@ function initLoot(){
 
 // ----- statystyki polowań (zakładka "Polowania") -----
 const huntDay = s => dayOf(new Date(s.start));
+// ----- ikony bonusów (Prey, Bounty Talisman) -----
+// pliki: images/bonus/{damage,defense,xp,loot,bounty}.png (albo .gif) oraz images/monsters/<nazwa-potwora>.gif (albo .png);
+// gdy pliku nie ma, pokazuje się tekst
+const bnBad = new Set();
+const bnSlug = m => m.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+function bnFail(img){
+  const fbs = (img.dataset.fb || "").split("|").filter(Boolean);
+  if(fbs.length){ img.dataset.fb = fbs.slice(1).join("|"); img.src = fbs[0]; return; }
+  bnBad.add(img.dataset.key);
+  const sp = document.createElement("span"); sp.className = "bntxt"; sp.textContent = img.dataset.txt || img.alt || "?"; img.replaceWith(sp);
+}
+const bnImg = (cls2, src, fb, txt) => bnBad.has(src) ? `<span class="bntxt">${esc(txt)}</span>`
+  : `<img class="${cls2}" src="${src}" data-key="${src}" data-fb="${fb}" data-txt="${esc(txt)}" alt="${esc(txt)}" onerror="bnFail(this)">`;
+// lista potworów (TibiaData przez Workera): podpowiedzi nazw i oficjalne ikony z tibia.com
+let creatures = [];            // {name (liczba pojedyncza), race, img}
+const crByRace = {};
+const bnLetters = m => m.toLowerCase().replace(/[^a-z0-9]/g, "");
+const bnTitle = m => m.replace(/\b([a-z])([a-z']*)/g, (w0, a, b) => ["of","the","and","in"].includes(w0) ? w0 : a.toUpperCase() + b);
+const bnName = m => (crByRace[bnLetters(m)] || {}).name || bnTitle(m);
+// biblioteka tibia.com podaje nazwy w liczbie mnogiej ("Hulking Prehemoths"), a "race" to nazwa pojedyncza bez spacji: odtwarzam pojedynczą
+function singularOf(plural, race){
+  let j = 0, out = "";
+  for(const ch of plural){
+    const lc = ch.toLowerCase();
+    if(/[a-z0-9]/.test(lc)){ if(j < race.length && lc === race[j]){ out += ch; j++; } }
+    else out += ch;
+  }
+  return j === race.length ? out.replace(/\s+/g, " ").trim() : plural;
+}
+function setCreatures(list){ creatures = list; list.forEach(x => crByRace[x.race] = x); }
+async function loadCreatures(){
+  try{ const c = JSON.parse(store.get("creaturesV1") || "null"); if(c && c.list && c.list.length && Date.now() - c.t < 14*864e5){ setCreatures(c.list); return; } }catch(e){}
+  try{
+    const r = await fetch("/api/creatures"); if(!r.ok) return;
+    const list = ((await r.json()).creatures || []).map(([n, race, img]) => ({name: singularOf(n, race), race, img}));
+    if(list.length){ store.set("creaturesV1", JSON.stringify({t:Date.now(), list})); setCreatures(list); }
+  }catch(e){}
+}
+const monImgs = mon => { const k = bnLetters(mon), off = (crByRace[k] || {}).img || `https://static.tibia.com/images/library/${k}.gif`, slug = bnSlug(mon);
+  return {src: off, fb: `images/monsters/${slug}.gif|images/monsters/${slug}.png`}; };
+const sessOf = (name, sl) => sl.filter(x=>x.players.some(p=>p.name===name));
+// ikony bonusów gracza z podanych sesji; przy kilku sesjach "n/m" (w ilu z m sesji gracza bonus był)
+function bnIconsFor(name, sl){
+  const prey = new Map(); let bounty = 0;
+  sl.forEach(x=>{ const v = (x.bonuses||{})[name]; if(!v) return;
+    (v.prey||[]).forEach(p=>{ const k = p.type+"|"+p.monster; prey.set(k, (prey.get(k)||0)+1); }); if(v.bounty) bounty++; });
+  const m = sl.length, frac = n => m>1 ? `<sub>${n}/${m}</sub>` : "", of = n => m>1 ? " ("+t("bn_of",{n, m})+")" : "";
+  return [...prey].map(([k,n])=>{ const [type,mon] = k.split("|"), slug = bnSlug(mon), label = t("bn_t_"+type), name2 = bnName(mon);
+    return `<span class="bni ${type}" title="${esc(label+": "+name2+of(n))}">${bnImg("bnt", `images/bonus/${type}.png`, `images/bonus/${type}.gif`, label)}${(()=>{ const mi = monImgs(mon); return bnImg("bnm", mi.src, mi.fb, name2); })()}${frac(n)}</span>`; }).join("") +
+    (bounty ? `<span class="bni bounty" title="${esc("Bounty Talisman"+of(bounty))}">${bnImg("bnt", "images/bonus/bounty.png", "images/bonus/bounty.gif", t("bn_bounty"))}${frac(bounty)}</span>` : "");
+}
 const huntsBase = () => hunts.filter(s => inWorld(s.team) && (!hTeam || s.team===hTeam) && (!hSpot || s.spot===hSpot));
 function huntsInPeriod(){
   if(!days.length) return [];
@@ -1648,18 +1717,8 @@ function drawHunts(){
       a.sessions++; a.sec += s.durationSec; a.damage += p.damage; a.healing += p.healing; a.profit += share; pl.set(p.name, a); }); });
   const players = [...pl.values()].sort((a,b)=>b[metricKey]-a[metricKey]);
   const perH = (v,sec) => sec ? v/(sec/3600) : 0;
-  // odznaki bonusów gracza z podanych sesji: przy kilku sesjach "n/m" (w ilu z m sesji gracza miał dany bonus), przy jednej sam znacznik
-  const badgesFor = (name, sl) => {
-    const prey = new Map(); let bounty = 0;
-    sl.forEach(x=>{ const v = (x.bonuses||{})[name]; if(!v) return;
-      (v.prey||[]).forEach(p=>{ const k = p.type+"|"+p.monster; prey.set(k, (prey.get(k)||0)+1); }); if(v.bounty) bounty++; });
-    if(!prey.size && !bounty) return "";
-    const m = sl.length, b = (c, txt, n) => `<span class="bdg ${c}" title="${esc(t("bn_of",{n, m}))}">${txt}${m>1?` ${n}/${m}`:""}</span>`;
-    return [...prey].map(([k,n])=>{ const [type,mon] = k.split("|"); return b(type, esc(t("bn_t_"+type))+": "+esc(myName(mon)), n); }).join("") + (bounty ? b("bounty", esc(t("bn_bounty")), bounty) : "");
-  };
-  const sessOf = (name, sl) => sl.filter(x=>x.players.some(p=>p.name===name));
-  $("hPlayers").innerHTML = `<thead><tr><th class="l">${t("th_player")}</th><th class="l">${t("th_team")}</th><th class="r">${t("th_sessions")}</th><th class="r">${t("th_hours")}</th><th class="r">${t("th_dmg")}</th><th class="r">${t("th_dmg_h")}</th><th class="r">${t("th_heal")}</th><th class="r">${t("th_heal_h")}</th><th class="r">${t("th_profit")}</th><th class="r">${t("th_profit_h")}</th><th class="l">${t("th_bonus")}</th></tr></thead><tbody>`+
-    players.map(a=>`<tr><td class="l">${esc(a.name)}</td><td class="l">${esc(a.team)}</td><td class="r">${a.sessions}</td><td class="r">${fmtDur(Math.round(a.sec/60))}</td><td class="r">${fmtAbs(a.damage)}</td><td class="r">${fmtAbs(perH(a.damage,a.sec))}</td><td class="r">${fmtAbs(a.healing)}</td><td class="r">${fmtAbs(perH(a.healing,a.sec))}</td><td class="r ${cls(a.profit)}">${fmt(a.profit)}</td><td class="r ${cls(a.profit)}">${fmt(perH(a.profit,a.sec))}</td><td class="l">${badgesFor(a.name, sessOf(a.name, list)) || "–"}</td></tr>`).join("")+`</tbody>`;
+  $("hPlayers").innerHTML = `<thead><tr><th class="l">${t("th_player")}</th><th class="l">${t("th_team")}</th><th class="r">${t("th_sessions")}</th><th class="r">${t("th_hours")}</th><th class="r">${t("th_dmg")}</th><th class="r">${t("th_dmg_h")}</th><th class="r">${t("th_heal")}</th><th class="r">${t("th_heal_h")}</th><th class="r">${t("th_profit")}</th><th class="r">${t("th_profit_h")}</th></tr></thead><tbody>`+
+    players.map(a=>`<tr><td class="l">${esc(a.name)}</td><td class="l">${esc(a.team)}</td><td class="r">${a.sessions}</td><td class="r">${fmtDur(Math.round(a.sec/60))}</td><td class="r">${fmtAbs(a.damage)}</td><td class="r">${fmtAbs(perH(a.damage,a.sec))}</td><td class="r">${fmtAbs(a.healing)}</td><td class="r">${fmtAbs(perH(a.healing,a.sec))}</td><td class="r ${cls(a.profit)}">${fmt(a.profit)}</td><td class="r ${cls(a.profit)}">${fmt(perH(a.profit,a.sec))}</td></tr>`).join("")+`</tbody>`;
   // wiersze: doby albo pojedyncze sesje; wartości: suma albo na godzinę
   const buckets = new Map();   // klucz -> {start, spot, team, sec, players: Map(nick -> {v, sec})}
   [...list].sort((a,b)=>a.start.localeCompare(b.start)).forEach(s=>{
@@ -1671,6 +1730,7 @@ function drawHunts(){
   });
   const bkList = [...buckets.values()], names = players.map(p=>p.name);
   const val = (bk, n) => { const e = bk.players.get(n); return e ? (perHour ? e.v/(e.sec/3600) : e.v) : null; };
+  const bonusCell = bk => names.map(n=>{ const ic = bnIconsFor(n, sessOf(n, bk.sess)); return ic ? `<span class="bnl"><b>${esc(n)}</b>${ic}</span>` : ""; }).join("") || "–";
   const sumOf = bk => [...bk.players.values()].reduce((x,e)=>x+e.v, 0);
   const totOf = bk => perHour ? sumOf(bk)/(bk.sec/3600) : sumOf(bk);
   const multiTeam = new Set(list.map(s=>s.team)).size > 1;
@@ -1686,13 +1746,12 @@ function drawHunts(){
     const pc = (cur-old)/Math.abs(old)*100, r = Math.round(pc*10)/10;
     return `<span class="chg ${r>0?"pos":r<0?"neg":"z"}" title="${esc(t(bySession?"chg_title_s":"chg_title"))}">${r>0?"+":r<0?"−":""}${fmt1(Math.abs(r))}%</span>`;
   };
-  $("hDaily").innerHTML = `<thead><tr><th class="l">${t(bySession?"th_session":"th_day")}</th>${names.map(n=>`<th class="r">${esc(n)}</th>`).join("")}<th class="r">${t(perHour?"th_total_h":"th_total")}</th><th class="r">${t("th_dur")}</th></tr></thead><tbody>`+
+  $("hDaily").innerHTML = `<thead><tr><th class="l">${t(bySession?"th_session":"th_day")}</th>${names.map(n=>`<th class="r">${esc(n)}</th>`).join("")}<th class="r">${t(perHour?"th_total_h":"th_total")}</th><th class="r">${t("th_dur")}</th><th class="l">${t("th_bonus")}</th></tr></thead><tbody>`+
     bkList.map((bk,i)=>{
       const prev = i>0 ? bkList[i-1] : null, tot = totOf(bk), prevTot = prev ? totOf(prev) : null;
       const newDay = bySession && prev && dayOf(new Date(bk.start)) !== dayOf(new Date(prev.start));
       return `<tr${newDay?' class="dsep"':""}><td class="l">${rowLabel(bk)}</td>${names.map(n=>{ const v = val(bk,n);
-        const bd = v!==null ? badgesFor(n, sessOf(n, bk.sess)) : "";
-        return `<td class="r ${isP?cls(v||0):""}">${v!==null?show(v):"–"}${v!==null&&prev?chg(v,val(prev,n)):""}${bd?`<span class="bdgs">${bd}</span>`:""}</td>`; }).join("")}<td class="r ${isP?cls(tot):""}">${show(tot)}${chg(tot,prevTot)}</td><td class="r">${fmtDur(Math.round(bk.sec/60))}</td></tr>`; }).join("")+`</tbody>`;
+        return `<td class="r ${isP?cls(v||0):""}">${v!==null?show(v):"–"}${v!==null&&prev?chg(v,val(prev,n)):""}</td>`; }).join("")}<td class="r ${isP?cls(tot):""}">${show(tot)}${chg(tot,prevTot)}</td><td class="r">${fmtDur(Math.round(bk.sec/60))}</td><td class="l">${bonusCell(bk)}</td></tr>`; }).join("")+`</tbody>`;
   const hData = names.map(n=>bkList.map(bk=>Math.round(val(bk,n)||0)));
   if(charts.hunt) charts.hunt.destroy();
   charts.hunt = new Chart($("cHunt"), {type:"bar", data:{labels:bkList.map(chartLabel),

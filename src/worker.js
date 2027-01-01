@@ -65,6 +65,7 @@ const MSG = {
     huntDup: "Ta sesja została już zapisana.",
     plogTime: "Log osobisty nie pasuje czasem do sesji party (różnica większa niż 15 minut). Sprawdź, czy to log z tego samego polowania.",
     plogHas: "Do tej sesji dopisano już log osobisty.",
+    bonusBad: "Niepoprawne dane bonusów graczy (Prey, Bounty Talisman).",
     plg: {
       party: "To jest log drużynowy (Party Hunt), a w polu „log osobisty” powinien być log z Hunt Analysera gracza.",
       header: "Log osobisty: nie rozpoznano nagłówka sesji.",
@@ -117,6 +118,7 @@ const MSG = {
     huntDup: "This session has already been saved.",
     plogTime: "The personal log does not match the party session in time (difference of more than 15 minutes). Check that it is from the same hunt.",
     plogHas: "A personal log has already been added to this session.",
+    bonusBad: "Invalid player bonus data (Prey, Bounty Talisman).",
     plg: {
       party: "This is a party log (Party Hunt), but the “personal log” field needs a Hunt Analyser log of a player.",
       header: "Personal log: the session header was not recognised.",
@@ -506,6 +508,31 @@ function parsePersonalLog(text){
            damage: kv.damage, healing: kv.healing, kills };
 }
 
+// bonusy graczy w sesji: Prey (do 3 wpisów: rodzaj + potwór) i Bounty Talisman (tak/nie)
+const BONUS_TYPES = ["damage", "defense", "xp", "loot"];
+const MON_RE = /^[\p{L}][\p{L}\p{N} '’.-]{1,39}$/u;
+function cleanBonuses(raw, players) {
+  if (raw == null || raw === "") return { value: null };
+  if (typeof raw !== "object" || Array.isArray(raw)) return { err: true };
+  const out = {};
+  for (const [name, v] of Object.entries(raw)) {
+    const pl = players.find(x => x.toLowerCase() === String(name).toLowerCase());
+    if (!pl || !v || typeof v !== "object") return { err: true };
+    const prey = Array.isArray(v.prey) ? v.prey : [];
+    if (prey.length > 3) return { err: true };
+    const cp = [];
+    for (const e of prey) {
+      const type = String(e && e.type), mon = norm(e && e.monster).toLowerCase();
+      if (!BONUS_TYPES.includes(type) || !MON_RE.test(mon)) return { err: true };
+      cp.push({ type, monster: mon });
+    }
+    const entry = {};
+    if (cp.length) entry.prey = cp;
+    if (v.bounty === true) entry.bounty = true;
+    if (Object.keys(entry).length) out[pl] = entry;
+  }
+  return { value: Object.keys(out).length ? out : null };
+}
 const SPOT_RE = /^[\p{L}\p{N}][\p{L}\p{N} '’.,()\/&+-]{1,59}$/u;
 
 // czas lokalny Warszawy (jak w logu z gry) -> ISO UTC
@@ -568,14 +595,20 @@ async function huntAdd(b, env, request) {
     personal = { rawXp: pp.rawXp, xp: pp.xp, kills: pp.kills, killsTotal: Object.values(pp.kills).reduce((x, y) => x + y, 0) };
   }
 
+  const bon = cleanBonuses(b.bonuses, found.map(f => f.nick));
+  if (bon.err) return json({ errors: [m.bonusBad] }, 400);
+  let bonuses = bon.value;
+
   const id = await huntId(team, start, end, p.loot, p.supplies);
   const existing = (await loadHunts(env)).sessions || [];
   const ex = existing.find(x => x.id === id);
   let merge = false;
   if (ex) {
-    if (!personal) return json({ errors: [m.huntDup] }, 409);          // ta sama sesja bez nowych danych
-    if (ex.personal) return json({ errors: [m.plogHas] }, 409);        // log osobisty już dopisany
-    merge = true;                                                       // dopisujemy log osobisty do zapisanej sesji
+    // ta sama sesja: dopisujemy tylko to, czego jeszcze nie ma (log osobisty, bonusy graczy)
+    if (ex.personal) personal = null;
+    if (ex.bonuses) bonuses = null;
+    if (!personal && !bonuses) return json({ errors: [pText && ex.personal ? m.plogHas : m.huntDup] }, 409);
+    merge = true;
   }
 
   const session = {
@@ -584,6 +617,7 @@ async function huntAdd(b, env, request) {
     players: p.players.map((pl, i) => ({ name: found[i].nick, leader: pl.leader, loot: pl.loot, supplies: pl.supplies, balance: pl.balance, damage: pl.damage, healing: pl.healing })),
   };
   if (personal) session.personal = personal;
+  if (bonuses) session.bonuses = bonuses;
   if (merge) session.merge = true;
   await createIssue(env, `[HUNT] ${team} – ${spot}`, "Sesja polowania zweryfikowana przez Workera.\n\n```json\n" + JSON.stringify(session) + "\n```");
   return json({ ok: true, team, world, spot, merged: merge });

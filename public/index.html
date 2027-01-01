@@ -152,6 +152,7 @@ tr.mday td{background:rgba(255,255,255,.04);font-size:12px;color:var(--muted)}
 tr.mday td.l{padding-left:44px}
 tr.mrow td{font-weight:700}
 h2.sec{margin:22px 0 8px;font-size:17px}
+.bdgs{display:block;margin-top:3px}
 .bdg{display:inline-block;margin:0 4px 3px 0;padding:1px 6px;font-size:11px;border:1px solid var(--frame);border-radius:2px;background:#0a1020;white-space:nowrap}
 .bdg.damage{border-color:#c0453a}.bdg.defense{border-color:#3a68b0}.bdg.xp{border-color:#3f9a4b}.bdg.loot{border-color:#d4af37}.bdg.bounty{border-color:#b07ad4}
 #lBonus{margin:10px 0 14px}#lBonus summary{cursor:pointer;color:var(--gold);font-weight:700}
@@ -639,7 +640,7 @@ pl: {
   bn_title:"Bonusy graczy (opcjonalnie): Prey i Bounty Talisman",
   bn_hint:"Zaznacz, kto z party miał Prey (do 3 na gracza: rodzaj bonusu i potwór) oraz Bounty Talisman. Wstawiam bonusy z poprzedniej sesji tej drużyny, popraw je, jeśli się zmieniły. Bonusy pojawią się przy graczach w statystykach polowań.",
   bn_th_prey:"Prey", bn_th_bounty:"Bounty Talisman", bn_yes:"Tak", bn_add:"+ Prey", bn_mon:"potwór", bn_bounty:"Bounty",
-  bn_t_damage:"Damage", bn_t_defense:"Obrona", bn_t_xp:"XP", bn_t_loot:"Loot", th_bonus:"Bonusy", bn_sessions:"liczba sesji: {n}",
+  bn_t_damage:"Damage", bn_t_defense:"Obrona", bn_t_xp:"XP", bn_t_loot:"Loot", th_bonus:"Bonusy", bn_sessions:"liczba sesji: {n}", bn_of:"w {n} z {m} sesji",
   lab_hgroup:"Wiersze", hg_day:"Doby", hg_session:"Sesje", lab_hper:"Wartość", hp_sum:"Suma", hp_hour:"Na godzinę",
   h_hsess:"Sesja po sesji", h_hrawchart_s:"Raw XP / h sesja po sesji", th_session:"Sesja",
   note_chg_s:"Procent pod wartością to zmiana względem poprzedniej sesji w tabeli.", chg_title_s:"Zmiana względem poprzedniej sesji",
@@ -785,7 +786,7 @@ en: {
   bn_title:"Player bonuses (optional): Prey and Bounty Talisman",
   bn_hint:"Mark who in the party had Prey (up to 3 per player: bonus type and monster) and the Bounty Talisman. I fill in the bonuses from this team’s previous session, so correct them if they changed. The bonuses appear next to the players in the hunt statistics.",
   bn_th_prey:"Prey", bn_th_bounty:"Bounty Talisman", bn_yes:"Yes", bn_add:"+ Prey", bn_mon:"monster", bn_bounty:"Bounty",
-  bn_t_damage:"Damage", bn_t_defense:"Defense", bn_t_xp:"XP", bn_t_loot:"Loot", th_bonus:"Bonuses", bn_sessions:"sessions: {n}",
+  bn_t_damage:"Damage", bn_t_defense:"Defense", bn_t_xp:"XP", bn_t_loot:"Loot", th_bonus:"Bonuses", bn_sessions:"sessions: {n}", bn_of:"in {n} of {m} sessions",
   lab_hgroup:"Rows", hg_day:"Days", hg_session:"Sessions", lab_hper:"Value", hp_sum:"Total", hp_hour:"Per hour",
   h_hsess:"Session by session", h_hrawchart_s:"Raw XP / h session by session", th_session:"Session",
   note_chg_s:"The percentage under each value is the change compared with the previous session in the table.", chg_title_s:"Change vs the previous session",
@@ -1647,21 +1648,24 @@ function drawHunts(){
       a.sessions++; a.sec += s.durationSec; a.damage += p.damage; a.healing += p.healing; a.profit += share; pl.set(p.name, a); }); });
   const players = [...pl.values()].sort((a,b)=>b[metricKey]-a[metricKey]);
   const perH = (v,sec) => sec ? v/(sec/3600) : 0;
-  // bonusy graczy z zapisanych sesji: ile razy który Prey (rodzaj + potwór) i Bounty Talisman
-  const bonusOf = new Map();
-  list.forEach(s=>Object.entries(s.bonuses||{}).forEach(([n,v])=>{ const e = bonusOf.get(n) || {prey:new Map(), bounty:0};
-    (v.prey||[]).forEach(p=>{ const k = p.type+"|"+p.monster; e.prey.set(k, (e.prey.get(k)||0)+1); }); if(v.bounty) e.bounty++; bonusOf.set(n, e); }));
-  const bnBadges = e => { if(!e || (!e.prey.size && !e.bounty)) return "–";
-    const b = (cls2, txt, n) => `<span class="bdg ${cls2}" title="${esc(t("bn_sessions",{n}))}">${txt}${n>1?" ×"+n:""}</span>`;
-    return [...e.prey].map(([k,n])=>{ const [type,mon] = k.split("|"); return b(type, esc(t("bn_t_"+type))+": "+esc(myName(mon)), n); }).join("") + (e.bounty ? b("bounty", esc(t("bn_bounty")), e.bounty) : ""); };
+  // odznaki bonusów gracza z podanych sesji: przy kilku sesjach "n/m" (w ilu z m sesji gracza miał dany bonus), przy jednej sam znacznik
+  const badgesFor = (name, sl) => {
+    const prey = new Map(); let bounty = 0;
+    sl.forEach(x=>{ const v = (x.bonuses||{})[name]; if(!v) return;
+      (v.prey||[]).forEach(p=>{ const k = p.type+"|"+p.monster; prey.set(k, (prey.get(k)||0)+1); }); if(v.bounty) bounty++; });
+    if(!prey.size && !bounty) return "";
+    const m = sl.length, b = (c, txt, n) => `<span class="bdg ${c}" title="${esc(t("bn_of",{n, m}))}">${txt}${m>1?` ${n}/${m}`:""}</span>`;
+    return [...prey].map(([k,n])=>{ const [type,mon] = k.split("|"); return b(type, esc(t("bn_t_"+type))+": "+esc(myName(mon)), n); }).join("") + (bounty ? b("bounty", esc(t("bn_bounty")), bounty) : "");
+  };
+  const sessOf = (name, sl) => sl.filter(x=>x.players.some(p=>p.name===name));
   $("hPlayers").innerHTML = `<thead><tr><th class="l">${t("th_player")}</th><th class="l">${t("th_team")}</th><th class="r">${t("th_sessions")}</th><th class="r">${t("th_hours")}</th><th class="r">${t("th_dmg")}</th><th class="r">${t("th_dmg_h")}</th><th class="r">${t("th_heal")}</th><th class="r">${t("th_heal_h")}</th><th class="r">${t("th_profit")}</th><th class="r">${t("th_profit_h")}</th><th class="l">${t("th_bonus")}</th></tr></thead><tbody>`+
-    players.map(a=>`<tr><td class="l">${esc(a.name)}</td><td class="l">${esc(a.team)}</td><td class="r">${a.sessions}</td><td class="r">${fmtDur(Math.round(a.sec/60))}</td><td class="r">${fmtAbs(a.damage)}</td><td class="r">${fmtAbs(perH(a.damage,a.sec))}</td><td class="r">${fmtAbs(a.healing)}</td><td class="r">${fmtAbs(perH(a.healing,a.sec))}</td><td class="r ${cls(a.profit)}">${fmt(a.profit)}</td><td class="r ${cls(a.profit)}">${fmt(perH(a.profit,a.sec))}</td><td class="l">${bnBadges(bonusOf.get(a.name))}</td></tr>`).join("")+`</tbody>`;
+    players.map(a=>`<tr><td class="l">${esc(a.name)}</td><td class="l">${esc(a.team)}</td><td class="r">${a.sessions}</td><td class="r">${fmtDur(Math.round(a.sec/60))}</td><td class="r">${fmtAbs(a.damage)}</td><td class="r">${fmtAbs(perH(a.damage,a.sec))}</td><td class="r">${fmtAbs(a.healing)}</td><td class="r">${fmtAbs(perH(a.healing,a.sec))}</td><td class="r ${cls(a.profit)}">${fmt(a.profit)}</td><td class="r ${cls(a.profit)}">${fmt(perH(a.profit,a.sec))}</td><td class="l">${badgesFor(a.name, sessOf(a.name, list)) || "–"}</td></tr>`).join("")+`</tbody>`;
   // wiersze: doby albo pojedyncze sesje; wartości: suma albo na godzinę
   const buckets = new Map();   // klucz -> {start, spot, team, sec, players: Map(nick -> {v, sec})}
   [...list].sort((a,b)=>a.start.localeCompare(b.start)).forEach(s=>{
     const key = bySession ? s.id : huntDay(s), share = s.balance/s.players.length;
-    const bk = buckets.get(key) || {key, start:s.start, spot:s.spot, team:s.team, sec:0, players:new Map()};
-    bk.sec += s.durationSec;
+    const bk = buckets.get(key) || {key, start:s.start, spot:s.spot, team:s.team, sec:0, players:new Map(), sess:[]};
+    bk.sec += s.durationSec; bk.sess.push(s);
     s.players.forEach(p=>{ const e = bk.players.get(p.name) || {v:0, sec:0}; e.v += mval(p, share); e.sec += s.durationSec; bk.players.set(p.name, e); });
     buckets.set(key, bk);
   });
@@ -1687,7 +1691,8 @@ function drawHunts(){
       const prev = i>0 ? bkList[i-1] : null, tot = totOf(bk), prevTot = prev ? totOf(prev) : null;
       const newDay = bySession && prev && dayOf(new Date(bk.start)) !== dayOf(new Date(prev.start));
       return `<tr${newDay?' class="dsep"':""}><td class="l">${rowLabel(bk)}</td>${names.map(n=>{ const v = val(bk,n);
-        return `<td class="r ${isP?cls(v||0):""}">${v!==null?show(v):"–"}${v!==null&&prev?chg(v,val(prev,n)):""}</td>`; }).join("")}<td class="r ${isP?cls(tot):""}">${show(tot)}${chg(tot,prevTot)}</td><td class="r">${fmtDur(Math.round(bk.sec/60))}</td></tr>`; }).join("")+`</tbody>`;
+        const bd = v!==null ? badgesFor(n, sessOf(n, bk.sess)) : "";
+        return `<td class="r ${isP?cls(v||0):""}">${v!==null?show(v):"–"}${v!==null&&prev?chg(v,val(prev,n)):""}${bd?`<span class="bdgs">${bd}</span>`:""}</td>`; }).join("")}<td class="r ${isP?cls(tot):""}">${show(tot)}${chg(tot,prevTot)}</td><td class="r">${fmtDur(Math.round(bk.sec/60))}</td></tr>`; }).join("")+`</tbody>`;
   const hData = names.map(n=>bkList.map(bk=>Math.round(val(bk,n)||0)));
   if(charts.hunt) charts.hunt.destroy();
   charts.hunt = new Chart($("cHunt"), {type:"bar", data:{labels:bkList.map(chartLabel),

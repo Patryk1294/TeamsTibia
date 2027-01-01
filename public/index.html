@@ -160,6 +160,8 @@ h2.sec{margin:22px 0 8px;font-size:17px}
 .form .bnrow input,.form .bnrow select{display:inline-block;margin-top:0;vertical-align:middle}
 #myBonus{margin:10px 0 14px}#myBonus summary{cursor:pointer;color:var(--gold);font-weight:700}
 .form .bnfl{display:inline-block;margin:0 16px 4px 0;font-size:14px;font-weight:400;color:var(--ink);white-space:nowrap}
+.form .chkrow{display:block;font-size:14px;font-weight:400;color:var(--ink);margin:6px 0 10px}
+#lMineMsg{min-height:1.4em;font-size:13px}#lMineMsg.ok{color:var(--pos)}#lMineMsg.err{color:var(--neg)}
 .form .bnfl.sub{display:block;margin:2px 0 4px 26px}
 .bnf{height:42px;width:auto;vertical-align:middle;margin:0 8px}
 .bnp{height:48px;width:auto;vertical-align:middle}.bnwarn{display:inline-block;width:22px;text-align:center;color:var(--warn);font-weight:700;cursor:help}
@@ -278,6 +280,12 @@ tr.dsep td{border-top:2px solid var(--frame)}
       <label><span data-i18n="lab_plog">Log osobisty (opcjonalnie): Raw XP i zabite potwory</span><textarea id="lPLog" rows="5" autocomplete="off" spellcheck="false"></textarea></label>
       <p class="note" data-i18n="plog_hint"></p>
       <p id="lPInfo"></p>
+      <div id="lMineBox" hidden>
+        <label class="chkrow"><input type="checkbox" id="lAlsoMine" checked><span data-i18n="also_mine">Dodaj ten log osobisty także do „Moje polowania” (tylko w tej przeglądarce)</span></label>
+        <label><span data-i18n="lab_who">Który gracz to Ty? (jego bonusy z poniższej tabeli trafią do Twoich bonusów)</span><select id="lWho"></select></label>
+        <button id="lMineBtn" class="mini" disabled data-i18n="btn_mine_only">Dodaj tylko do Moich polowań</button>
+        <p id="lMineMsg" role="status"></p>
+      </div>
       <details id="lBonus" hidden>
         <summary id="lBonusSum"></summary>
         <p class="note" data-i18n="bn_hint"></p>
@@ -323,7 +331,7 @@ tr.dsep td{border-top:2px solid var(--frame)}
       <p class="note" data-i18n="my_info"></p>
       <label><span data-i18n="lab_mylog">Log z Hunt Analysera (solo)</span><textarea id="myLog" rows="8" autocomplete="off" spellcheck="false"></textarea></label>
       <label><span data-i18n="lab_spot">Nazwa spota</span><input id="mySpot" list="spotList" maxlength="60" autocomplete="off"></label>
-      <details id="myBonus">
+      <details id="myBonus" open>
         <summary id="myBonusSum"></summary>
         <p class="note" data-i18n="bn_hint_my"></p>
         <div id="myBonusBody"></div>
@@ -664,6 +672,9 @@ pl: {
   note_chg_s:"Procent pod wartością to zmiana względem poprzedniej sesji w tabeli.", chg_title_s:"Zmiana względem poprzedniej sesji",
   th_total_h:"Razem / h",
   bn_unknown:"Nie ma takiego potwora na liście (sprawdź pisownię).",
+  also_mine:"Dodaj ten log osobisty także do „Moje polowania” (tylko w tej przeglądarce)", lab_who:"Który gracz to Ty? (jego bonusy z tabeli poniżej trafią do Twoich bonusów)",
+  who_none:"(nie wybieram: użyję moich ostatnich bonusów)", btn_mine_only:"Dodaj tylko do Moich polowań", mine_added:"Dodano do „Moje polowania”.",
+  mine_dup:"Ten log jest już w „Moje polowania”.", mine_need_spot:"Wpisz nazwę spota, żeby dodać log do „Moje polowania”.", mine_bad:"Nie udało się dodać logu do „Moje polowania”.",
   bn_title_my:"Moje bonusy (opcjonalnie): Prey i Bounty",
   bn_hint_my:"Zaznacz swoje Prey (do 3: rodzaj bonusu i potwór) oraz Bounty Task (z opcją Elite) z tej sesji. Przy następnej sesji podpowiem te same bonusy. Bonusy zapisanej sesji poprawisz przyciskiem ✎ w tabeli sesji.",
   btn_mybonus_save:"Zapisz bonusy sesji", btn_cancel:"Anuluj", my_bonus_saved:"Zapisano bonusy sesji.", my_edit_bonus:"Edytuj bonusy", my_editing:"Edytujesz bonusy sesji z {when}. Zmień je i kliknij „Zapisz bonusy sesji”.",
@@ -815,6 +826,9 @@ en: {
   note_chg_s:"The percentage under each value is the change compared with the previous session in the table.", chg_title_s:"Change vs the previous session",
   th_total_h:"Total / h",
   bn_unknown:"This monster is not on the list (check the spelling).",
+  also_mine:"Also add this personal log to “My hunts” (in this browser only)", lab_who:"Which player are you? (their bonuses from the table below go to your bonuses)",
+  who_none:"(none: use my latest bonuses)", btn_mine_only:"Add to My hunts only", mine_added:"Added to “My hunts”.",
+  mine_dup:"This log is already in “My hunts”.", mine_need_spot:"Enter the spot name to add the log to “My hunts”.", mine_bad:"Could not add the log to “My hunts”.",
   bn_title_my:"My bonuses (optional): Prey and Bounty",
   bn_hint_my:"Mark your Prey (up to 3: bonus type and monster) and the Bounty Task (with the Elite option) for this session. For the next session I suggest the same bonuses. You can correct the bonuses of a saved session with the ✎ button in the sessions table.",
   btn_mybonus_save:"Save session bonuses", btn_cancel:"Cancel", my_bonus_saved:"Session bonuses saved.", my_edit_bonus:"Edit bonuses", my_editing:"You are editing the bonuses of the session from {when}. Change them and click “Save session bonuses”.",
@@ -1573,10 +1587,37 @@ function lPersonal(){
   }
   const kills = Object.values(p.kills).reduce((x,y)=>x+y,0);
   lSetMsg("lPInfo", t("plog_ok",{raw:fmtAbs(p.rawXp), kills:fmtAbs(kills)}), "ok");
+  return {ok:true, has:true};
+}
+// log osobisty z Loot splittera trafia też do "Moje polowania" (lokalnie); bonusy bierzemy od wskazanego gracza albo z ostatnich własnych
+let lWhoKey = "";
+function lFillWho(){
+  const names = lParsed ? lParsed.players.map(p=>p.name) : [], key = names.join("|");
+  if(key === lWhoKey) return;
+  lWhoKey = key;
+  const cur = store.get("myNick") || "";
+  $("lWho").innerHTML = `<option value="">${esc(t("who_none"))}</option>` + names.map(n=>`<option value="${esc(n)}"${n===cur?" selected":""}>${esc(n)}</option>`).join("");
+}
+function lMineAdd(){
+  const p = parsePersonalLog($("lPLog").value); if(p.error) return {err:"bad"};
+  const spot = normS($("lSpot").value); if(!SPOT_OK.test(spot)) return {err:"spot"};
+  const s = myMakeSession(p, spot, SS_HOUR);
+  if(myHunts.some(x=>x.id===s.id)) return {dup:true};
+  const who = $("lWho").value;
+  let mem = null; try{ mem = JSON.parse(store.get("myBonusMem") || "null"); }catch(e){}
+  const bc = myBonClean(who ? lBon[who] : mem);
+  if(bc) s.bonuses = bc;
+  myHunts.push(s); mySave();
+  if(who) store.set("myNick", who);
+  store.set("myBonusMem", JSON.stringify(bc || {})); myBonLoadMem();
+  renderMy(); renderMyBonus();
   return {ok:true};
 }
+const lMineText = r => r.ok ? t("mine_added") : r.dup ? t("mine_dup") : r.err==="spot" ? t("mine_need_spot") : t("mine_bad");
 function lButtons(){
   const pers = lPersonal();
+  $("lMineBox").hidden = !pers.has; lFillWho();
+  $("lMineBtn").disabled = !pers.has || !SPOT_OK.test(normS($("lSpot").value));
   if(lParsed) bnMonList();
   const spotOk = SPOT_OK.test(normS($("lSpot").value));
   const info = lSaveInfo();   // zawsze odświeża komunikat o drużynie, także gdy spot jeszcze nie wpisany
@@ -1612,17 +1653,19 @@ function initLoot(){
     const bi = teamOfPlayers(r.players.map(p=>p.name)); bnPrefill(bi.error ? null : bi);
     renderLoot(); lButtons();
   };
-  $("lClear").onclick = () => { $("lLog").value = ""; $("lPLog").value = ""; lBon = {}; lParsed = null; lSetMsg("lMsg",""); lSetMsg("lSaveMsg",""); renderLoot(); lButtons(); };
+  $("lClear").onclick = () => { $("lLog").value = ""; $("lPLog").value = ""; lBon = {}; lSetMsg("lMineMsg", ""); lParsed = null; lSetMsg("lMsg",""); lSetMsg("lSaveMsg",""); renderLoot(); lButtons(); };
   $("lSaveBtn").onclick = async () => {
     lBusy = true; lButtons(); lSetMsg("lSaveMsg", t("checking"));
     try{
       const r = await fetch("/api/hunt/add", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({log:$("lLog").value, personal:$("lPLog").value, bonuses:bnCollect(), spot:normS($("lSpot").value), turnstileToken:lToken, lang})});
       let d = {}; try{ d = await r.json(); }catch(e){}
       if(r.ok){ lSetMsg("lSaveMsg", t(d.merged ? "save_merged" : "save_ok"), "ok");
+        if($("lAlsoMine").checked && !$("lMineBox").hidden){ const m = lMineAdd(); lSetMsg("lMineMsg", lMineText(m), m.ok || m.dup ? "ok" : "err"); }
         const bi = lParsed && teamOfPlayers(lParsed.players.map(p=>p.name)); if(bi && bi.team){ const mem = bnMem(); mem[bi.team] = bnCollect(); store.set("bonusMem", JSON.stringify(mem)); } } else lSetMsg("lSaveMsg", (d.errors||[t("err_generic")]).join(" "), "err");
     }catch(e){ lSetMsg("lSaveMsg", t("err_conn"), "err"); }
     finally{ lBusy = false; lToken = null; try{ if(window.turnstile && lTsId!==null) turnstile.reset(lTsId); }catch(e){} lButtons(); }
   };
+  $("lMineBtn").onclick = () => { const r = lMineAdd(); lSetMsg("lMineMsg", lMineText(r), r.ok ? "ok" : "err"); };
   initBonus();
   lootRefresh = () => { lSetMsg("lSaveMsg",""); if(!lParsed) lSetMsg("lMsg",""); renderLoot(); lButtons(); };
   lButtons();

@@ -141,9 +141,10 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const enc = s => new TextEncoder().encode(s);
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/api/")) return new Response("Not found", { status: 404 });
+    if (request.method === "GET" && url.pathname === "/api/creatures") return creaturesList(ctx);
     if (request.method !== "POST") return json({ errors: ["Niedozwolona metoda."] }, 405);
     const ROUTES = { "/api/challenge": challenge, "/api/verify": verify, "/api/reclaim/challenge": reclaimChallenge, "/api/reclaim/verify": reclaimVerify, "/api/hunt/add": huntAdd,
       "/api/manage/challenge": manageChallenge, "/api/manage/verify": manageVerify, "/api/manage/status": manageStatus,
@@ -775,4 +776,29 @@ async function addVerify(b, env) {
   await createIssue(env, `[MANAGE] add – ${a.f.team}`, "Dodanie członka (potwierdzone kodem w komentarzu nowej postaci).\n\n```json\n" +
     JSON.stringify({ action: "add", team: a.f.team, actor: a.f.nick, target: c.name }) + "\n```");
   return json({ ok: true, nick: c.name });
+}
+
+// ---------- lista potworów (podpowiedzi i ikony w formularzu bonusów) ----------
+// TibiaData pobiera ją z biblioteki tibia.com; Worker przechowuje odpowiedź w pamięci podręcznej na dobę, więc odwiedzający nie obciążają API
+async function creaturesList(ctx) {
+  const cache = caches.default, key = new Request("https://cache.internal/creatures-v1");
+  const hit = await cache.match(key);
+  if (hit) return hit;
+  for (let i = 0; i < 3; i++) {
+    try {
+      const r = await fetch("https://api.tibiadata.com/v5/creatures", { headers: { "User-Agent": UA, Accept: "application/json" } });
+      if (r.ok) {
+        const d = await r.json();
+        const list = ((d.creatures && d.creatures.creature_list) || []).filter(x => x && x.name && x.race)
+          .map(x => [String(x.name), String(x.race).toLowerCase(), String(x.image_url || "")]);
+        if (list.length > 100) {
+          const res = new Response(JSON.stringify({ creatures: list }), { headers: { "content-type": "application/json; charset=utf-8", "cache-control": "public, max-age=86400" } });
+          ctx.waitUntil(cache.put(key, res.clone()));
+          return res;
+        }
+      }
+    } catch { /* kolejna próba */ }
+    await new Promise(r => setTimeout(r, 400 * (i + 1)));
+  }
+  return json({ errors: ["Lista potworów jest chwilowo niedostępna."] }, 503);
 }

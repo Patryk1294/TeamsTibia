@@ -152,6 +152,10 @@ tr.mday td{background:rgba(255,255,255,.04);font-size:12px;color:var(--muted)}
 tr.mday td.l{padding-left:44px}
 tr.mrow td{font-weight:700}
 h2.sec{margin:22px 0 8px;font-size:17px}
+.bdg{display:inline-block;margin:0 4px 3px 0;padding:1px 6px;font-size:11px;border:1px solid var(--frame);border-radius:2px;background:#0a1020;white-space:nowrap}
+.bdg.damage{border-color:#c0453a}.bdg.defense{border-color:#3a68b0}.bdg.xp{border-color:#3f9a4b}.bdg.loot{border-color:#d4af37}.bdg.bounty{border-color:#b07ad4}
+#lBonus{margin:10px 0 14px}#lBonus summary{cursor:pointer;color:var(--gold);font-weight:700}
+.bnrow{margin-bottom:4px}.bnrow input[type=text],.bnrow input:not([type]){width:170px}.bnrow select{width:100px}
 </style>
 </head>
 <body>
@@ -261,6 +265,12 @@ h2.sec{margin:22px 0 8px;font-size:17px}
       <label><span data-i18n="lab_plog">Log osobisty (opcjonalnie): Raw XP i zabite potwory</span><textarea id="lPLog" rows="5" autocomplete="off" spellcheck="false"></textarea></label>
       <p class="note" data-i18n="plog_hint"></p>
       <p id="lPInfo"></p>
+      <details id="lBonus" hidden>
+        <summary id="lBonusSum"></summary>
+        <p class="note" data-i18n="bn_hint"></p>
+        <div class="scroll"><div id="lBonusBody"></div></div>
+      </details>
+      <datalist id="monList"></datalist>
       <div id="tsBox3" style="margin:6px 0 12px;min-height:65px"></div>
       <p id="lSaveMsg" role="status"></p>
       <button id="lSaveBtn" disabled data-i18n="btn_save">Zapisz sesję</button>
@@ -621,6 +631,10 @@ pl: {
   save_merged:"Dopisano log osobisty do zapisanej sesji. Zmiana pojawi się w statystykach w ciągu kilku minut.",
   h_hraw:"Raw XP i zabite potwory (z logów osobistych)", h_hrawchart:"Raw XP / h dzień po dniu", hs_rawxp:"Raw XP",
   note_pdata:"Dane z logów osobistych dopisanych do sesji (sesji z danymi: {n} z {m} w tym okresie).",
+  bn_title:"Bonusy graczy (opcjonalnie): Prey i Bounty Talisman",
+  bn_hint:"Zaznacz, kto z party miał Prey (do 3 na gracza: rodzaj bonusu i potwór) oraz Bounty Talisman. Wstawiam bonusy z poprzedniej sesji tej drużyny, popraw je, jeśli się zmieniły. Bonusy pojawią się przy graczach w statystykach polowań.",
+  bn_th_prey:"Prey", bn_th_bounty:"Bounty Talisman", bn_yes:"Tak", bn_add:"+ Prey", bn_mon:"potwór", bn_bounty:"Bounty",
+  bn_t_damage:"Damage", bn_t_defense:"Obrona", bn_t_xp:"XP", bn_t_loot:"Loot", th_bonus:"Bonusy", bn_sessions:"liczba sesji: {n}",
   th_daymon:"Doba / potwór", mon_total:"Razem w okresie", mon_expand:"Rozwiń wszystkie", mon_collapse:"Zwiń wszystkie", mon_toggle:"Pokaż rozbicie na doby",
   my_confirm_del:"Usunąć tę sesję?", my_empty:"Brak sesji dla tych filtrów. Wklej pierwszy log powyżej.",
   dow:["PN","WT","ŚR","CZ","PT","SB","ND"]
@@ -759,6 +773,10 @@ en: {
   save_merged:"The personal log has been added to the saved session. The change will appear in the statistics within a few minutes.",
   h_hraw:"Raw XP and killed monsters (from personal logs)", h_hrawchart:"Raw XP / h day by day", hs_rawxp:"Raw XP",
   note_pdata:"Data from personal logs added to sessions (sessions with data: {n} of {m} in this period).",
+  bn_title:"Player bonuses (optional): Prey and Bounty Talisman",
+  bn_hint:"Mark who in the party had Prey (up to 3 per player: bonus type and monster) and the Bounty Talisman. I fill in the bonuses from this team’s previous session, so correct them if they changed. The bonuses appear next to the players in the hunt statistics.",
+  bn_th_prey:"Prey", bn_th_bounty:"Bounty Talisman", bn_yes:"Yes", bn_add:"+ Prey", bn_mon:"monster", bn_bounty:"Bounty",
+  bn_t_damage:"Damage", bn_t_defense:"Defense", bn_t_xp:"XP", bn_t_loot:"Loot", th_bonus:"Bonuses", bn_sessions:"sessions: {n}",
   th_daymon:"Day / monster", mon_total:"Total in period", mon_expand:"Expand all", mon_collapse:"Collapse all", mon_toggle:"Show the breakdown by day",
   my_confirm_del:"Delete this session?", my_empty:"No sessions for these filters. Paste your first log above.",
   dow:["MON","TUE","WED","THU","FRI","SAT","SUN"]
@@ -851,7 +869,7 @@ async function load(){
   if(snaps.length<1) throw new Error(t("err_nosnaps"));
   snaps.forEach((s,i)=>{ if(!(s.day in firstIdx)){ firstIdx[s.day]=i; days.push(s.day); } });
   try{ const r = await fetch(RAW+"data/hunts.json?t="+ts); if(r.ok) hunts = (await r.json()).sessions || []; }catch(e){}
-  try{ const r = await fetch("spots.json"); if(r.ok) spotNames = ((await r.json()).spots || []).map(x=>x.name).filter(Boolean); }catch(e){}
+  try{ const r = await fetch("spots.json"); if(r.ok){ const sp = (await r.json()).spots || []; spotNames = sp.map(x=>x.name).filter(Boolean); sp.forEach(x=>{ if(x.name) spotMons[x.name.toLowerCase()] = x.monsters || []; }); } }catch(e){}
   allWorlds = await fetchWorlds();
   initPicker();
   metric = store.get("metric")==="sum" ? "sum" : "avg";
@@ -1366,7 +1384,7 @@ function lSetMsg(id, text, kind){ $(id).textContent = text || ""; $(id).classNam
 
 function renderLoot(){
   const s = lParsed;
-  if(!s){ $("lResult").hidden = true; return; }
+  if(!s){ $("lResult").hidden = true; renderBonus(); return; }
   const sp = splitLoot(s), st = huntStats(s);
   const lines = sp.transfers.map(x => t("res_transfer",{from:x.from, amount:fmtAbs(x.amount), to:x.to}));
   $("lSplit").innerHTML = `<h2>${t("h_split")}</h2>
@@ -1397,6 +1415,7 @@ function renderLoot(){
     ${card(t("best_heal"), esc(st.topHealing.name), fmtAbs(st.topHealing.healing))}
     ${card(t("best_thrifty"), esc(st.thrifty.name), t("best_thrifty_v",{n:fmt1(st.thrifty.dmgPerGp)}))}</div>`;
   $("lResult").hidden = false;
+  renderBonus();
 }
 async function copyText(text, btn){
   try{ await navigator.clipboard.writeText(text); const old = btn.textContent; btn.textContent = t("res_copied"); setTimeout(()=>{ btn.textContent = old; }, 1200); }catch(e){}
@@ -1417,6 +1436,57 @@ function lSaveInfo(){
   lSetMsg("lSaveInfo", t("save_info",{team:info.team, world:info.world}));
   return info;
 }
+// ----- bonusy graczy (Prey, Bounty Talisman) przy zapisie sesji -----
+let lBon = {}, spotMons = {};
+const BN_TYPES = ["damage","defense","xp","loot"];
+const bnMem = () => { try{ return JSON.parse(store.get("bonusMem")||"{}"); }catch(e){ return {}; } };
+function bnPrefill(info){   // podpowiedź: bonusy z ostatniej zapisanej sesji tej drużyny
+  lBon = {};
+  const mem = info && bnMem()[info.team];
+  if(!mem || !lParsed) return;
+  lParsed.players.forEach(p => { const v = mem[p.name]; if(v) lBon[p.name] = JSON.parse(JSON.stringify(v)); });
+}
+function bnCollect(){
+  const out = {};
+  Object.entries(lBon).forEach(([n,v]) => {
+    const prey = (v.prey||[]).filter(e => normS(e.monster||"").length >= 2).map(e => ({type:e.type, monster:normS(e.monster).toLowerCase()}));
+    const o = {}; if(prey.length) o.prey = prey; if(v.bounty) o.bounty = true;
+    if(Object.keys(o).length) out[n] = o;
+  });
+  return out;
+}
+function bnSummary(){ const n = Object.keys(bnCollect()).length; $("lBonusSum").textContent = t("bn_title") + (n ? ` (${n})` : ""); }
+function bnMonList(){   // podpowiedzi potworów: z logu osobistego i ze znanego spota
+  const set = new Set(), pt = $("lPLog").value.trim();
+  if(pt){ const p = parsePersonalLog(pt); if(!p.error) Object.keys(p.kills).forEach(k => set.add(k)); }
+  (spotMons[normS($("lSpot").value).toLowerCase()] || []).forEach(m => set.add(String(m).toLowerCase()));
+  $("monList").innerHTML = [...set].sort().map(m => `<option value="${esc(myName(m))}">`).join("");
+}
+function renderBonus(){
+  const box = $("lBonus");
+  if(!lParsed || lParsed.players.length < 2){ box.hidden = true; return; }
+  box.hidden = false; bnSummary(); bnMonList();
+  const opts = sel => BN_TYPES.map(x => `<option value="${x}"${x===sel?" selected":""}>${t("bn_t_"+x)}</option>`).join("");
+  $("lBonusBody").innerHTML = `<table><thead><tr><th class="l">${t("th_player")}</th><th class="l">${t("bn_th_prey")}</th><th class="l">${t("bn_th_bounty")}</th></tr></thead><tbody>`+
+    lParsed.players.map(p => { const v = lBon[p.name] || {}, prey = v.prey || [];
+      return `<tr data-pl="${esc(p.name)}"><td class="l">${esc(p.name)}</td><td class="l">`+
+        prey.map((e,i) => `<div class="bnrow"><select data-bn="type" data-i="${i}">${opts(e.type)}</select> <input data-bn="mon" data-i="${i}" list="monList" maxlength="40" autocomplete="off" value="${esc(e.monster||"")}" placeholder="${esc(t("bn_mon"))}"> <button class="mini" data-bn="del" data-i="${i}">×</button></div>`).join("")+
+        (prey.length < 3 ? `<button class="mini" data-bn="add">${t("bn_add")}</button>` : "")+
+        `</td><td class="l"><label><input type="checkbox" data-bn="bounty"${v.bounty?" checked":""}> ${t("bn_yes")}</label></td></tr>`; }).join("")+`</tbody></table>`;
+}
+function initBonus(){
+  const body = $("lBonusBody"), entry = el => { const n = el.closest("tr").dataset.pl; return lBon[n] || (lBon[n] = {prey:[], bounty:false}); };
+  body.onclick = e => { const b = e.target.closest("button[data-bn]"); if(!b) return; const v = entry(b); v.prey = v.prey || [];
+    if(b.dataset.bn==="add" && v.prey.length<3) v.prey.push({type:"damage", monster:""});
+    if(b.dataset.bn==="del") v.prey.splice(+b.dataset.i, 1);
+    renderBonus(); };
+  body.onchange = e => { const b = e.target.closest("[data-bn]"); if(!b) return; const v = entry(b);
+    if(b.dataset.bn==="type") v.prey[+b.dataset.i].type = b.value;
+    if(b.dataset.bn==="bounty") v.bounty = b.checked;
+    bnSummary(); };
+  body.oninput = e => { const b = e.target.closest("[data-bn='mon']"); if(!b) return; entry(b).prey[+b.dataset.i].monster = b.value; bnSummary(); };
+}
+
 // stan opcjonalnego logu osobistego: poprawny, pusty albo błędny (z komunikatem)
 function lPersonal(){
   const txt = $("lPLog").value.trim();
@@ -1433,6 +1503,7 @@ function lPersonal(){
 }
 function lButtons(){
   const pers = lPersonal();
+  if(lParsed) bnMonList();
   const spotOk = SPOT_OK.test(normS($("lSpot").value));
   const info = lSaveInfo();   // zawsze odświeża komunikat o drużynie, także gdy spot jeszcze nie wpisany
   $("lCalc").disabled = !$("lLog").value.trim();
@@ -1463,18 +1534,22 @@ function initLoot(){
   $("lCalc").onclick = () => {
     const r = parseHuntLog($("lLog").value);
     if(r.error){ lParsed = null; lSetMsg("lMsg", t("lg_"+r.error.code, {name:r.error.name||""}), "err"); renderLoot(); lButtons(); return; }
-    lParsed = r; lSetMsg("lMsg", ""); renderLoot(); lButtons();
+    lParsed = r; lSetMsg("lMsg", "");
+    const bi = teamOfPlayers(r.players.map(p=>p.name)); bnPrefill(bi.error ? null : bi);
+    renderLoot(); lButtons();
   };
-  $("lClear").onclick = () => { $("lLog").value = ""; $("lPLog").value = ""; lParsed = null; lSetMsg("lMsg",""); lSetMsg("lSaveMsg",""); renderLoot(); lButtons(); };
+  $("lClear").onclick = () => { $("lLog").value = ""; $("lPLog").value = ""; lBon = {}; lParsed = null; lSetMsg("lMsg",""); lSetMsg("lSaveMsg",""); renderLoot(); lButtons(); };
   $("lSaveBtn").onclick = async () => {
     lBusy = true; lButtons(); lSetMsg("lSaveMsg", t("checking"));
     try{
-      const r = await fetch("/api/hunt/add", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({log:$("lLog").value, personal:$("lPLog").value, spot:normS($("lSpot").value), turnstileToken:lToken, lang})});
+      const r = await fetch("/api/hunt/add", {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({log:$("lLog").value, personal:$("lPLog").value, bonuses:bnCollect(), spot:normS($("lSpot").value), turnstileToken:lToken, lang})});
       let d = {}; try{ d = await r.json(); }catch(e){}
-      if(r.ok) lSetMsg("lSaveMsg", t(d.merged ? "save_merged" : "save_ok"), "ok"); else lSetMsg("lSaveMsg", (d.errors||[t("err_generic")]).join(" "), "err");
+      if(r.ok){ lSetMsg("lSaveMsg", t(d.merged ? "save_merged" : "save_ok"), "ok");
+        const bi = lParsed && teamOfPlayers(lParsed.players.map(p=>p.name)); if(bi && bi.team){ const mem = bnMem(); mem[bi.team] = bnCollect(); store.set("bonusMem", JSON.stringify(mem)); } } else lSetMsg("lSaveMsg", (d.errors||[t("err_generic")]).join(" "), "err");
     }catch(e){ lSetMsg("lSaveMsg", t("err_conn"), "err"); }
     finally{ lBusy = false; lToken = null; try{ if(window.turnstile && lTsId!==null) turnstile.reset(lTsId); }catch(e){} lButtons(); }
   };
+  initBonus();
   lootRefresh = () => { lSetMsg("lSaveMsg",""); if(!lParsed) lSetMsg("lMsg",""); renderLoot(); lButtons(); };
   lButtons();
 }
@@ -1545,8 +1620,15 @@ function drawHunts(){
       a.sessions++; a.sec += s.durationSec; a.damage += p.damage; a.healing += p.healing; a.profit += share; pl.set(p.name, a); }); });
   const players = [...pl.values()].sort((a,b)=>b[metricKey]-a[metricKey]);
   const perH = (v,sec) => sec ? v/(sec/3600) : 0;
-  $("hPlayers").innerHTML = `<thead><tr><th class="l">${t("th_player")}</th><th class="l">${t("th_team")}</th><th class="r">${t("th_sessions")}</th><th class="r">${t("th_hours")}</th><th class="r">${t("th_dmg")}</th><th class="r">${t("th_dmg_h")}</th><th class="r">${t("th_heal")}</th><th class="r">${t("th_heal_h")}</th><th class="r">${t("th_profit")}</th><th class="r">${t("th_profit_h")}</th></tr></thead><tbody>`+
-    players.map(a=>`<tr><td class="l">${esc(a.name)}</td><td class="l">${esc(a.team)}</td><td class="r">${a.sessions}</td><td class="r">${fmtDur(Math.round(a.sec/60))}</td><td class="r">${fmtAbs(a.damage)}</td><td class="r">${fmtAbs(perH(a.damage,a.sec))}</td><td class="r">${fmtAbs(a.healing)}</td><td class="r">${fmtAbs(perH(a.healing,a.sec))}</td><td class="r ${cls(a.profit)}">${fmt(a.profit)}</td><td class="r ${cls(a.profit)}">${fmt(perH(a.profit,a.sec))}</td></tr>`).join("")+`</tbody>`;
+  // bonusy graczy z zapisanych sesji: ile razy który Prey (rodzaj + potwór) i Bounty Talisman
+  const bonusOf = new Map();
+  list.forEach(s=>Object.entries(s.bonuses||{}).forEach(([n,v])=>{ const e = bonusOf.get(n) || {prey:new Map(), bounty:0};
+    (v.prey||[]).forEach(p=>{ const k = p.type+"|"+p.monster; e.prey.set(k, (e.prey.get(k)||0)+1); }); if(v.bounty) e.bounty++; bonusOf.set(n, e); }));
+  const bnBadges = e => { if(!e || (!e.prey.size && !e.bounty)) return "–";
+    const b = (cls2, txt, n) => `<span class="bdg ${cls2}" title="${esc(t("bn_sessions",{n}))}">${txt}${n>1?" ×"+n:""}</span>`;
+    return [...e.prey].map(([k,n])=>{ const [type,mon] = k.split("|"); return b(type, esc(t("bn_t_"+type))+": "+esc(myName(mon)), n); }).join("") + (e.bounty ? b("bounty", esc(t("bn_bounty")), e.bounty) : ""); };
+  $("hPlayers").innerHTML = `<thead><tr><th class="l">${t("th_player")}</th><th class="l">${t("th_team")}</th><th class="r">${t("th_sessions")}</th><th class="r">${t("th_hours")}</th><th class="r">${t("th_dmg")}</th><th class="r">${t("th_dmg_h")}</th><th class="r">${t("th_heal")}</th><th class="r">${t("th_heal_h")}</th><th class="r">${t("th_profit")}</th><th class="r">${t("th_profit_h")}</th><th class="l">${t("th_bonus")}</th></tr></thead><tbody>`+
+    players.map(a=>`<tr><td class="l">${esc(a.name)}</td><td class="l">${esc(a.team)}</td><td class="r">${a.sessions}</td><td class="r">${fmtDur(Math.round(a.sec/60))}</td><td class="r">${fmtAbs(a.damage)}</td><td class="r">${fmtAbs(perH(a.damage,a.sec))}</td><td class="r">${fmtAbs(a.healing)}</td><td class="r">${fmtAbs(perH(a.healing,a.sec))}</td><td class="r ${cls(a.profit)}">${fmt(a.profit)}</td><td class="r ${cls(a.profit)}">${fmt(perH(a.profit,a.sec))}</td><td class="l">${bnBadges(bonusOf.get(a.name))}</td></tr>`).join("")+`</tbody>`;
   // dzień po dniu
   const dayMap = new Map();   // doba -> nick -> wartość
   list.forEach(s=>{ const d = huntDay(s), share = s.balance/s.players.length; const row = dayMap.get(d) || new Map();

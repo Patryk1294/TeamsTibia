@@ -752,6 +752,7 @@ pl: {
   solo_confirm_forget:"Zapomnieć klucz w tej przeglądarce? Dane na serwerze zostaną (usuniesz je później albo połączysz się znów plikiem odzyskiwania).",
   solo_pub_info:"Wyniki polowań graczy solo. Wybierz spot, a zobaczysz wyniki wszystkich, którzy udostępnili tam swoje sesje. Nick każdego gracza jest potwierdzony kodem w komentarzu postaci, ale same wartości zgłaszają gracze i nie są weryfikowane. Chcesz dołączyć? Zakładka „Moje polowania”, sekcja „Udostępnianie wyników”.",
   lab_mylevel:"Level postaci (opcjonalnie; widoczny w Solo Hunts)", th_lvl:"Lvl", so_sort_level:"Level",
+  so_other:"Inne (dodane przez graczy)",
   lab_so_bonus:"Bonusy", so_b_all:"Wszyscy", so_b_bounty:"z Bounty Task", so_b_elite:"z Elite Bounty Task", so_b_prey:"z Prey",
   lab_so_spot:"Spot", lab_so_world:"Serwer", lab_so_sort:"Sortuj wg", so_pick:"(wybierz spot)", so_spot_opt:"{name} · graczy: {n}", so_all_worlds:"Wszystkie serwery",
   so_sort_best:"Rekord Raw XP / h", so_sort_avg:"Średnia Raw XP / h", so_sort_kills:"Zabici / h", so_sort_bal:"Balance / h",
@@ -932,6 +933,7 @@ en: {
   solo_confirm_forget:"Forget the key in this browser? The data on the server stays (you can delete it later or reconnect with the recovery file).",
   solo_pub_info:"Results of solo players’ hunts. Choose a spot to see the results of everyone who shared their sessions there. Each player’s nickname is confirmed with a code in the character comment, but the values are reported by the players and not verified. Want to join? “My hunts” tab, “Sharing results” section.",
   lab_mylevel:"Character level (optional; visible in Solo Hunts)", th_lvl:"Lvl", so_sort_level:"Level",
+  so_other:"Other (added by players)",
   lab_so_bonus:"Bonuses", so_b_all:"Everyone", so_b_bounty:"with Bounty Task", so_b_elite:"with Elite Bounty Task", so_b_prey:"with Prey",
   lab_so_spot:"Spot", lab_so_world:"Server", lab_so_sort:"Sort by", so_pick:"(choose a spot)", so_spot_opt:"{name} · players: {n}", so_all_worlds:"All servers",
   so_sort_best:"Raw XP / h record", so_sort_avg:"Average Raw XP / h", so_sort_kills:"Kills / h", so_sort_bal:"Balance / h",
@@ -1037,7 +1039,7 @@ async function load(){
   if(snaps.length<1) throw new Error(t("err_nosnaps"));
   snaps.forEach((s,i)=>{ if(!(s.day in firstIdx)){ firstIdx[s.day]=i; days.push(s.day); } });
   try{ const r = await fetch(RAW+"data/hunts.json?t="+ts); if(r.ok) hunts = (await r.json()).sessions || []; }catch(e){}
-  try{ const r = await fetch("spots.json"); if(r.ok){ const sp = (await r.json()).spots || []; spotNames = sp.map(x=>x.name).filter(Boolean); sp.forEach(x=>{ if(x.name) spotMons[x.name.toLowerCase()] = x.monsters || []; }); } }catch(e){}
+  try{ const r = await fetch("spots.json"); if(r.ok){ const sp = (await r.json()).spots || []; spotNames = sp.map(x=>x.name).filter(Boolean); sp.forEach(x=>{ if(x.name){ spotMons[x.name.toLowerCase()] = x.monsters || []; if(x.group) spotGroups[x.name.toLowerCase().replace(/[^a-z0-9]+/g,"")] = x.group; } }); } }catch(e){}
   loadCreatures().then(()=>{ if(lParsed) renderBonus(); renderMyBonus(); if(typeof drawHunts==="function" && hunts.length) drawHunts(); });
   allWorlds = await fetchWorlds();
   initPicker();
@@ -1625,7 +1627,7 @@ function lSaveInfo(){
   return info;
 }
 // ----- bonusy graczy (Prey, Bounty Task) przy zapisie sesji -----
-let lBon = {}, spotMons = {};
+let lBon = {}, spotMons = {}, spotGroups = {};
 const BN_TYPES = ["damage","defense","xp","loot"];
 const bnMem = () => { try{ return JSON.parse(store.get("bonusMem")||"{}"); }catch(e){ return {}; } };
 function bnPrefill(info){   // podpowiedź: bonusy z ostatniej zapisanej sesji tej drużyny
@@ -2541,9 +2543,14 @@ async function soLoadSpots(){
   if(Date.now() - soSpotsAt < 60000 && soloSpots.length) return true;
   try{ const r = await fetch("/api/solo/spots"); if(!r.ok) return false; soloSpots = (await r.json()).spots || []; soSpotsAt = Date.now(); refreshSpotList(); return true; }catch(e){ return false; }
 }
-function soFillSpots(){
-  const cur = soSlug;
-  $("soSpot").innerHTML = `<option value="">${esc(t("so_pick"))}</option>` + soloSpots.map(x => `<option value="${esc(x.slug)}">${esc(t("so_spot_opt",{name:x.name, n:x.players}))}</option>`).join("");
+function soFillSpots(){   // spoty pogrupowane tak, jak na serwerze społeczności (grupa z spots.json); spoty dodane przez graczy trafiają do "Inne"
+  const cur = soSlug, byGroup = new Map();
+  soloSpots.forEach(x => { const g = spotGroups[x.name.toLowerCase().replace(/[^a-z0-9]+/g, "")] || ""; if(!byGroup.has(g)) byGroup.set(g, []); byGroup.get(g).push(x); });
+  const opt = x => `<option value="${esc(x.slug)}">${esc(t("so_spot_opt",{name:x.name, n:x.players}))}</option>`;
+  const groups = [...byGroup.keys()].filter(Boolean).sort((a,b) => a.localeCompare(b));
+  $("soSpot").innerHTML = `<option value="">${esc(t("so_pick"))}</option>` +
+    (groups.length ? groups.map(g => `<optgroup label="${esc(g)}">${byGroup.get(g).map(opt).join("")}</optgroup>`).join("") + (byGroup.has("") ? `<optgroup label="${esc(t("so_other"))}">${byGroup.get("").map(opt).join("")}</optgroup>` : "")
+                            : soloSpots.map(opt).join(""));
   $("soSpot").value = soloSpots.some(x => x.slug === cur) ? cur : "";
 }
 async function soTabShow(){

@@ -893,6 +893,7 @@ function cleanSoloSession(x, nowMs) {
   const hrs = x.durationSec / 3600;
   if (x.rawXp / hrs > 1e9 || x.killsTotal / hrs > 30000) return null;   // wartości nierealne
   const out = { id: x.id, spot, start: String(x.start), durationSec: x.durationSec, rawXp: x.rawXp, killsTotal: x.killsTotal, balance: x.balance };
+  if (int(x.level, 1, 5000)) out.level = x.level;   // level postaci w chwili sesji (opcjonalny; niepoprawny jest pomijany, sesja zostaje)
   if (x.bonuses && typeof x.bonuses === "object") { const bon = cleanBonuses({ me: x.bonuses }, ["me"]); if (bon.err) return null; if (bon.value && bon.value.me) out.bonuses = bon.value.me; }
   return out;
 }
@@ -926,13 +927,14 @@ async function soloSync(b, env) {
     const sec = sess.reduce((t, s) => t + s.durationSec, 0), hrs = sec / 3600, cnt = {};
     sess.forEach(s => { cnt[s.spot] = (cnt[s.spot] || 0) + 1; });
     const name = Object.entries(cnt).sort((p, q) => q[1] - p[1])[0][0];
-    let best = 0, bt = "";
-    sess.forEach(s => { if (s.durationSec >= SOLO_REC_MIN_SEC) { const v = s.rawXp / (s.durationSec / 3600); if (v > best) { best = v; bt = s.start; } } });
+    let best = 0, bt = "", bl = 0;
+    sess.forEach(s => { if (s.durationSec >= SOLO_REC_MIN_SEC) { const v = s.rawXp / (s.durationSec / 3600); if (v > best) { best = v; bt = s.start; bl = s.level || 0; } } });
+    const ll = (sess.find(s => s.level) || {}).level || 0;   // level z najnowszej sesji na tym spocie (sesje są posortowane od najnowszej)
     // ile sesji gracza na tym spocie miało Bounty Task, Elite i Prey (osobno dla każdego rodzaju): pokazujemy to w tabeli bez pobierania sesji
     const bb = sess.filter(x => x.bonuses && x.bonuses.bounty).length, be = sess.filter(x => x.bonuses && x.bonuses.elite).length, py = {};
     const PYK = { damage: "d", defense: "f", xp: "x", loot: "l" };
     sess.forEach(x => new Set(((x.bonuses && x.bonuses.prey) || []).map(q => q.type)).forEach(ty => { const k = PYK[ty]; if (k) py[k] = (py[k] || 0) + 1; }));
-    const meta = { n: prof.nick, w: prof.world, v: prof.vocation, l: prof.level, sp: name, ns: sess.length, best: Math.round(best), bt,
+    const meta = { n: prof.nick, w: prof.world, v: prof.vocation, l: prof.level, sp: name, ns: sess.length, best: Math.round(best), bt, bl, ll,
       avg: Math.round(sess.reduce((t, s) => t + s.rawXp, 0) / hrs), kh: Math.round(sess.reduce((t, s) => t + s.killsTotal, 0) / hrs),
       bh: Math.round(sess.reduce((t, s) => t + s.balance, 0) / hrs), bb, be, py, la: sess[0].start, hr: Math.round(hrs * 100) / 100 };
     const val = JSON.stringify({ nick: prof.nick, spot: name, sessions: sess }), fp = await sha256Hex(val + JSON.stringify(meta));
@@ -997,7 +999,7 @@ async function soloGetFresh(url, env) {
   }
   if (url.pathname === "/api/solo/spot" && slug) {
     const rows = (await soloList(env, `sp:${slug}:`)).map(k => k.metadata).filter(Boolean)
-      .map(md => ({ nick: md.n, world: md.w, vocation: md.v, level: md.l, spot: md.sp, sessions: md.ns, best: md.best, bestAt: md.bt, avg: md.avg, killsH: md.kh, balanceH: md.bh, bounty: md.bb || 0, elite: md.be || 0, prey: md.py || {}, last: md.la, hours: md.hr }));
+      .map(md => ({ nick: md.n, world: md.w, vocation: md.v, level: md.ll || md.l, bestLevel: md.bl || 0, spot: md.sp, sessions: md.ns, best: md.best, bestAt: md.bt, avg: md.avg, killsH: md.kh, balanceH: md.bh, bounty: md.bb || 0, elite: md.be || 0, prey: md.py || {}, last: md.la, hours: md.hr }));
     return reply({ slug, name: (rows[0] && rows[0].spot) || slug, rows });
   }
   if (url.pathname === "/api/solo/sessions" && slug) {

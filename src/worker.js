@@ -65,7 +65,14 @@ const MSG = {
     huntDup: "Ta sesja została już zapisana.",
     plogTime: "Log osobisty nie pasuje czasem do sesji party (różnica większa niż 15 minut). Sprawdź, czy to log z tego samego polowania.",
     plogHas: "Do tej sesji dopisano już log osobisty.",
-    bonusBad: "Niepoprawne dane bonusów graczy (Prey, Bounty Talisman).",
+    bonusBad: "Niepoprawne dane bonusów graczy (Prey, Bounty Task).",
+    solo: {
+      off: "Udostępnianie wyników nie jest jeszcze skonfigurowane na serwerze.",
+      keyBad: "Klucz jest nieważny, wygasł albo nick został zweryfikowany na innym urządzeniu. Zweryfikuj nick ponownie.",
+      tooMany: n => `Za dużo publicznych sesji (maks. ${n}). Odznacz część i spróbuj ponownie.`,
+      tooManySpots: n => `Publiczne sesje mogą dotyczyć najwyżej ${n} różnych spotów.`,
+      bad: "Niepoprawne dane sesji.",
+    },
     plg: {
       party: "To jest log drużynowy (Party Hunt), a w polu „log osobisty” powinien być log z Hunt Analysera gracza.",
       header: "Log osobisty: nie rozpoznano nagłówka sesji.",
@@ -118,7 +125,14 @@ const MSG = {
     huntDup: "This session has already been saved.",
     plogTime: "The personal log does not match the party session in time (difference of more than 15 minutes). Check that it is from the same hunt.",
     plogHas: "A personal log has already been added to this session.",
-    bonusBad: "Invalid player bonus data (Prey, Bounty Talisman).",
+    bonusBad: "Invalid player bonus data (Prey, Bounty Task).",
+    solo: {
+      off: "Sharing results is not configured on the server yet.",
+      keyBad: "The key is invalid, has expired, or the nickname was verified on another device. Verify the nickname again.",
+      tooMany: n => `Too many public sessions (max ${n}). Untick some and try again.`,
+      tooManySpots: n => `Public sessions can cover at most ${n} different spots.`,
+      bad: "Invalid session data.",
+    },
     plg: {
       party: "This is a party log (Party Hunt), but the “personal log” field needs a Hunt Analyser log of a player.",
       header: "Personal log: the session header was not recognised.",
@@ -145,12 +159,14 @@ export default {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/api/")) return new Response("Not found", { status: 404 });
     if (request.method === "GET" && url.pathname === "/api/creatures") return creaturesList(ctx);
+    if (request.method === "GET" && url.pathname.startsWith("/api/solo/")) return soloGet(url, env, ctx);
     if (request.method !== "POST") return json({ errors: ["Niedozwolona metoda."] }, 405);
     const ROUTES = { "/api/challenge": challenge, "/api/verify": verify, "/api/reclaim/challenge": reclaimChallenge, "/api/reclaim/verify": reclaimVerify, "/api/hunt/add": huntAdd,
       "/api/manage/challenge": manageChallenge, "/api/manage/verify": manageVerify, "/api/manage/status": manageStatus,
-      "/api/manage/action": manageAction, "/api/manage/add-challenge": addChallenge, "/api/manage/add-verify": addVerify };
+      "/api/manage/action": manageAction, "/api/manage/add-challenge": addChallenge, "/api/manage/add-verify": addVerify,
+      "/api/solo/challenge": soloChallenge, "/api/solo/verify": soloVerify, "/api/solo/sync": soloSync, "/api/solo/delete": soloDelete, "/api/solo/status": soloStatus };
     if (!ROUTES[url.pathname]) return json({ errors: ["Nie znaleziono."] }, 404);
-    if ((+request.headers.get("content-length") || 0) > (url.pathname === "/api/hunt/add" ? 16384 : 4096)) return json({ errors: ["Zbyt duże zapytanie."] }, 413);
+    if ((+request.headers.get("content-length") || 0) > (url.pathname === "/api/solo/sync" ? 1572864 : url.pathname === "/api/hunt/add" ? 16384 : 4096)) return json({ errors: ["Zbyt duże zapytanie."] }, 413);
     let body;
     try { body = await request.json(); } catch { return json({ errors: ["Niepoprawne dane."] }, 400); }
     try {
@@ -238,7 +254,7 @@ async function fetchCharacterTibiaData(name, attempts = 4) {
       const r = await fetch(`${TIBIA_API}/character/${encs[i % 2]}`, { headers: { "User-Agent": UA } });
       if (r.ok) {
         const c = pickChar(await r.json());
-        if (c) return { name: c.name || "", world: c.world || "", comment: c.comment || "" };
+        if (c) return { name: c.name || "", world: c.world || "", comment: c.comment || "", vocation: c.vocation || "", level: Number(c.level) || 0 };
         last = "nieoczekiwany format odpowiedzi API"; transient = true; break;   // nie traktujemy tego jak "brak postaci"
       }
       // TYMCZASOWA DIAGNOSTYKA: dopisuje początek odpowiedzi API do komunikatu błędu (usuń, gdy problem zniknie)
@@ -509,7 +525,7 @@ function parsePersonalLog(text){
            damage: kv.damage, healing: kv.healing, kills };
 }
 
-// bonusy graczy w sesji: Prey (do 3 wpisów: rodzaj + potwór), Bounty Task (z opcją Elite) i Bounty Talisman (tak/nie)
+// bonusy graczy w sesji: Prey (do 3 wpisów: rodzaj + potwór) oraz Bounty Task (z opcją Elite)
 const BONUS_TYPES = ["damage", "defense", "xp", "loot"];
 const MON_RE = /^[\p{L}][\p{L}\p{N} '’.-]{1,39}$/u;
 function cleanBonuses(raw, players) {
@@ -531,7 +547,6 @@ function cleanBonuses(raw, players) {
     if (cp.length) entry.prey = cp;
     if (v.bounty === true) entry.bounty = true;                       // Bounty Task
     if (entry.bounty && v.elite === true) entry.elite = true;         // Elite Bounty Task (tylko razem z Bounty Task)
-    if (v.talisman === true) entry.talisman = true;                   // Bounty Talisman
     if (Object.keys(entry).length) out[pl] = entry;
   }
   return { value: Object.keys(out).length ? out : null };
@@ -803,4 +818,189 @@ async function creaturesList(ctx) {
     await new Promise(r => setTimeout(r, 400 * (i + 1)));
   }
   return json({ errors: ["Lista potworów jest chwilowo niedostępna."] }, 503);
+}
+
+// ---------- Solo Hunts: wyniki indywidualne graczy (Cloudflare KV, klucz gracza) ----------
+// Klucze KV:  u:<nick>          profil gracza (skrót klucza, świat, profesja, level, lista spotów)
+//             sp:<spot>:<nick>  publiczne sesje gracza na danym spocie; w metadanych zagregowane wyniki (odczyt listy bez osobnych odczytów)
+const SOLO_MAX_SESSIONS = 1500, SOLO_MAX_SPOTS = 20, SOLO_IDLE_MS = 180 * 24 * 3600e3, SOLO_REC_MIN_SEC = 20 * 60;
+const soloNickKey = n => encodeURIComponent(String(n).toLowerCase());
+const soloSlug = n => String(n).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+const randKey = () => b64u(crypto.getRandomValues(new Uint8Array(32)));
+async function sha256Hex(str) { return [...new Uint8Array(await crypto.subtle.digest("SHA-256", enc(str)))].map(x => x.toString(16).padStart(2, "0")).join(""); }
+const safeEqual = (a, b) => a.length === b.length && [...a].reduce((t, ch, i) => t | (ch.charCodeAt(0) ^ b.charCodeAt(i)), 0) === 0;
+
+async function soloWipe(env, prof) {   // usuwa publiczne sesje gracza (nie profil)
+  for (const slug of prof.spots || []) await env.SOLO.delete(`sp:${slug}:${soloNickKey(prof.nick)}`);
+}
+async function soloAuth(b, env, m) {
+  if (!env.SOLO) return { err: json({ errors: [m.solo.off] }, 503) };
+  const nick = norm(b.nick);
+  if (!NICK_RE.test(nick) || typeof b.key !== "string" || b.key.length < 20 || b.key.length > 80) return { err: json({ errors: [m.solo.keyBad] }, 401) };
+  const prof = await env.SOLO.get("u:" + soloNickKey(nick), "json");
+  if (!prof || !safeEqual(prof.kh || "", await sha256Hex(b.key)) || Date.now() - (prof.synced || prof.created) > SOLO_IDLE_MS)
+    return { err: json({ errors: [m.solo.keyBad] }, 401) };
+  return { prof };
+}
+
+async function soloChallenge(b, env, request) {
+  const m = pickMsg(b);
+  if (!env.SOLO) return json({ errors: [m.solo.off] }, 503);
+  if (!(await turnstileOk(b.turnstileToken, env, request))) return json({ errors: [m.bot] }, 403);
+  const nick = norm(b.nick);
+  if (!NICK_RE.test(nick)) return json({ errors: [m.badNick(nick)] }, 400);
+  const c = await lookupCharacter(nick, env);
+  if (c.error) return c.transient ? json({ errors: [m.tempDown] }, 503) : json({ errors: [m.charFail(nick, c.error)] }, 422);
+  if (!c.name) return json({ errors: [m.notFound(nick)] }, 404);
+  const t = Date.now();
+  const code = await makeCode(env.CODE_SECRET, "solo", "", [c.name], t, "SO-");
+  return json({ code, t, expiresAt: t + CODE_TTL_MS, nick: c.name, world: c.world });
+}
+
+async function soloVerify(b, env, request) {
+  const m = pickMsg(b);
+  if (!env.SOLO) return json({ errors: [m.solo.off] }, 503);
+  if (!(await turnstileOk(b.turnstileToken, env, request))) return json({ errors: [m.bot] }, 403);
+  const nick = norm(b.nick);
+  if (!NICK_RE.test(nick)) return json({ errors: [m.badNick(nick)] }, 400);
+  const t = Number(b.t), now = Date.now();
+  if (!Number.isFinite(t) || t > now + 60e3 || now - t > CODE_TTL_MS) return json({ errors: [m.expired] }, 400);
+  const c = await lookupCharacter(nick, env);
+  if (c.error) return c.transient ? json({ errors: [m.tempDown] }, 503) : json({ errors: [m.charFail(nick, c.error)] }, 422);
+  if (!c.name) return json({ errors: [m.notFound(nick)] }, 404);
+  const code = await makeCode(env.CODE_SECRET, "solo", "", [c.name], t, "SO-");
+  if (!(c.comment || "").replace(/\s+/g, "").toUpperCase().includes(code)) return json({ errors: [m.noCode] }, 422);
+  // weryfikacja kodem = przejęcie nicku: poprzedni klucz przestaje działać, a dotychczasowe publiczne sesje są usuwane
+  const lk = "u:" + soloNickKey(c.name), old = await env.SOLO.get(lk, "json");
+  let wiped = false;
+  if (old) { await soloWipe(env, old); wiped = (old.count || 0) > 0; }
+  const key = randKey();
+  await env.SOLO.put(lk, JSON.stringify({ nick: c.name, world: c.world, vocation: c.vocation || "", level: c.level || 0, kh: await sha256Hex(key), created: now, synced: 0, count: 0, spots: [] }));
+  return json({ ok: true, key, nick: c.name, world: c.world, vocation: c.vocation || "", level: c.level || 0, wiped });
+}
+
+// walidacja jednej sesji z przeglądarki; zwracamy tylko to, co trafia do publicznych statystyk
+function cleanSoloSession(x, nowMs) {
+  const int = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+  if (!x || typeof x !== "object" || typeof x.id !== "string" || x.id.length > 90) return null;
+  const spot = norm(x.spot);
+  if (!SPOT_RE.test(spot) || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d$/.test(String(x.start))) return null;
+  const a = String(x.start).split(/[-T:]/).map(Number);
+  if (a[1] < 1 || a[1] > 12 || a[2] < 1 || a[2] > 31 || a[3] > 23 || a[4] > 59 || a[5] > 59) return null;
+  const startMs = Date.parse(warsawToUtcIso(a));
+  if (!(startMs < nowMs + 36 * 3600e3) || !(startMs > Date.UTC(2016, 0, 1))) return null;
+  if (!int(x.durationSec, 60, 86400) || !int(x.rawXp, 0, 1e11) || !int(x.killsTotal, 0, 2e6) || !int(x.balance, -1e11, 1e11)) return null;
+  const hrs = x.durationSec / 3600;
+  if (x.rawXp / hrs > 1e9 || x.killsTotal / hrs > 30000) return null;   // wartości nierealne
+  const out = { id: x.id, spot, start: String(x.start), durationSec: x.durationSec, rawXp: x.rawXp, killsTotal: x.killsTotal, balance: x.balance };
+  if (x.bonuses && typeof x.bonuses === "object") { const bon = cleanBonuses({ me: x.bonuses }, ["me"]); if (bon.err) return null; if (bon.value && bon.value.me) out.bonuses = bon.value.me; }
+  return out;
+}
+
+async function soloSync(b, env) {
+  const m = pickMsg(b);
+  const a = await soloAuth(b, env, m);
+  if (a.err) return a.err;
+  const prof = a.prof, list = Array.isArray(b.sessions) ? b.sessions : null;
+  if (!list) return json({ errors: [m.solo.bad] }, 400);
+  if (list.length > SOLO_MAX_SESSIONS) return json({ errors: [m.solo.tooMany(SOLO_MAX_SESSIONS)] }, 413);
+  const now = Date.now(), seen = new Set(), groups = new Map(); let skipped = 0;
+  for (const x of list) {
+    const s = cleanSoloSession(x, now);
+    if (!s || seen.has(s.id)) { skipped++; continue; }
+    seen.add(s.id);
+    const slug = soloSlug(s.spot); if (!slug) { skipped++; continue; }
+    if (!groups.has(slug)) groups.set(slug, []);
+    groups.get(slug).push(s);
+  }
+  if (groups.size > SOLO_MAX_SPOTS) return json({ errors: [m.solo.tooManySpots(SOLO_MAX_SPOTS)] }, 413);
+
+  // odświeżenie świata, profesji i levelu (jeśli API Tibii odpowie; błąd nie przerywa synchronizacji)
+  if (!prof.refreshed || now - prof.refreshed > 12 * 3600e3) {
+    try { const c = await lookupCharacter(prof.nick, env); if (c && !c.error && c.name && eq(c.name, prof.nick)) { prof.world = c.world || prof.world; prof.vocation = c.vocation || prof.vocation; prof.level = c.level || prof.level; prof.refreshed = now; } } catch { /* zostają stare dane */ }
+  }
+
+  const nk = soloNickKey(prof.nick), oldFp = prof.fp || {}, newFp = {};   // odcisk zawartości spota: niezmienionych spotów nie zapisujemy ponownie (oszczędza zapisy KV)
+  for (const [slug, sess] of groups) {
+    sess.sort((p, q) => q.start.localeCompare(p.start));
+    const sec = sess.reduce((t, s) => t + s.durationSec, 0), hrs = sec / 3600, cnt = {};
+    sess.forEach(s => { cnt[s.spot] = (cnt[s.spot] || 0) + 1; });
+    const name = Object.entries(cnt).sort((p, q) => q[1] - p[1])[0][0];
+    let best = 0, bt = "";
+    sess.forEach(s => { if (s.durationSec >= SOLO_REC_MIN_SEC) { const v = s.rawXp / (s.durationSec / 3600); if (v > best) { best = v; bt = s.start; } } });
+    const meta = { n: prof.nick, w: prof.world, v: prof.vocation, l: prof.level, sp: name, ns: sess.length, best: Math.round(best), bt,
+      avg: Math.round(sess.reduce((t, s) => t + s.rawXp, 0) / hrs), kh: Math.round(sess.reduce((t, s) => t + s.killsTotal, 0) / hrs),
+      bh: Math.round(sess.reduce((t, s) => t + s.balance, 0) / hrs), la: sess[0].start, hr: Math.round(hrs * 100) / 100 };
+    const val = JSON.stringify({ nick: prof.nick, spot: name, sessions: sess }), fp = await sha256Hex(val + JSON.stringify(meta));
+    newFp[slug] = fp;
+    if (oldFp[slug] !== fp || !(prof.spots || []).includes(slug)) await env.SOLO.put(`sp:${slug}:${nk}`, val, { metadata: meta });
+  }
+  for (const slug of prof.spots || []) if (!groups.has(slug)) await env.SOLO.delete(`sp:${slug}:${nk}`);
+  prof.spots = [...groups.keys()]; prof.fp = newFp; prof.count = seen.size; prof.synced = now;
+  await env.SOLO.put("u:" + nk, JSON.stringify(prof));
+  return json({ ok: true, count: prof.count, spots: prof.spots.length, skipped });
+}
+
+async function soloStatus(b, env) {
+  const m = pickMsg(b), a = await soloAuth(b, env, m);
+  if (a.err) return a.err;
+  const p = a.prof;
+  return json({ ok: true, nick: p.nick, world: p.world, vocation: p.vocation, level: p.level, count: p.count || 0, spots: (p.spots || []).length, synced: p.synced || 0 });
+}
+
+async function soloDelete(b, env) {
+  const m = pickMsg(b), a = await soloAuth(b, env, m);
+  if (a.err) return a.err;
+  await soloWipe(env, a.prof);
+  await env.SOLO.delete("u:" + soloNickKey(a.prof.nick));
+  return json({ ok: true });
+}
+
+// publiczny odczyt (bez logowania): lista spotów, wyniki graczy na spocie, sesje gracza na spocie
+async function soloList(env, prefix) {
+  const out = []; let cursor;
+  for (let i = 0; i < 5; i++) {   // do 5000 kluczy
+    const r = await env.SOLO.list({ prefix, cursor });
+    out.push(...r.keys);
+    if (r.list_complete) break;
+    cursor = r.cursor;
+  }
+  return out;
+}
+async function soloGet(url, env, ctx) {
+  if (!env.SOLO) return new Response(JSON.stringify({ errors: ["off"] }), { status: 503, headers: { "content-type": "application/json; charset=utf-8" } });
+  // odczyty są publiczne i wspólne dla wszystkich, więc przechowujemy je w pamięci podręcznej Cloudflare (oszczędza operacje listowania w KV)
+  const cache = caches.default, ck = new Request(url.toString());
+  const hit = await cache.match(ck);
+  if (hit) return hit;
+  const res = await soloGetFresh(url, env);
+  if (res.status === 200) ctx.waitUntil(cache.put(ck, res.clone()));
+  return res;
+}
+async function soloGetFresh(url, env) {
+  const headers = { "cache-control": "public, max-age=120" };
+  const reply = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { "content-type": "application/json; charset=utf-8", ...(status === 200 ? headers : {}) } });
+  if (!env.SOLO) return reply({ errors: ["off"] }, 503);
+  const slug = soloSlug(url.searchParams.get("slug") || "");
+  if (url.pathname === "/api/solo/spots") {
+    const spots = new Map();
+    for (const k of await soloList(env, "sp:")) {
+      const sl = k.name.split(":")[1], md = k.metadata || {};
+      const e = spots.get(sl) || { slug: sl, name: md.sp || sl, players: 0, sessions: 0 };
+      e.players++; e.sessions += md.ns || 0; spots.set(sl, e);
+    }
+    return reply({ spots: [...spots.values()].sort((p, q) => q.players - p.players || q.sessions - p.sessions || p.name.localeCompare(q.name)) });
+  }
+  if (url.pathname === "/api/solo/spot" && slug) {
+    const rows = (await soloList(env, `sp:${slug}:`)).map(k => k.metadata).filter(Boolean)
+      .map(md => ({ nick: md.n, world: md.w, vocation: md.v, level: md.l, spot: md.sp, sessions: md.ns, best: md.best, bestAt: md.bt, avg: md.avg, killsH: md.kh, balanceH: md.bh, last: md.la, hours: md.hr }));
+    return reply({ slug, name: (rows[0] && rows[0].spot) || slug, rows });
+  }
+  if (url.pathname === "/api/solo/sessions" && slug) {
+    const nick = norm(url.searchParams.get("nick") || "");
+    if (!NICK_RE.test(nick)) return reply({ errors: ["bad nick"] }, 400);
+    const d = await env.SOLO.get(`sp:${slug}:${soloNickKey(nick)}`, "json");
+    return d ? reply({ nick: d.nick, spot: d.spot, sessions: d.sessions.slice(0, 300) }) : reply({ errors: ["not found"] }, 404);
+  }
+  return reply({ errors: ["not found"] }, 404);
 }

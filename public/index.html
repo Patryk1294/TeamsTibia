@@ -164,6 +164,13 @@ tr.mday td{background:rgba(255,255,255,.04);font-size:14px;color:var(--muted)}
 tr.mday td.l{padding-left:44px}
 tr.mrow td{font-weight:700}
 h2.sec{margin:22px 0 8px;font-size:17px}
+.faqhint[hidden]{display:none}
+.faqhint{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:10px 14px;background:rgba(19,32,60,.92);border:2px solid var(--frame);border-radius:4px;font-size:14.5px}
+.faqhint a{color:var(--gold);font-weight:700}.faqhint button{min-width:0;padding:2px 10px;font-size:16px;margin-left:auto}
+.faqsearch{display:block;width:100%;max-width:460px;margin:0 0 12px;padding:9px 12px;font:inherit;color:var(--ink);background:#0a1020;border:2px solid var(--frame);border-radius:2px}
+.faqsteps{margin:0 0 4px 22px;padding:0;line-height:1.9}.faqsteps a,.faqa a{color:var(--gold)}
+.faqitem{border-bottom:1px solid var(--line);padding:2px 0}.faqitem summary{cursor:pointer;font-weight:700;color:var(--gold);padding:9px 0;font-size:16px}
+.faqa{padding:2px 6px 12px 18px;font-size:15px;line-height:1.6}.faqa ol,.faqa ul{margin:6px 0 6px 20px;padding:0}
 .bnl{display:block;margin:3px 0;white-space:nowrap}.bnl b{display:inline-block;min-width:96px;font-weight:700;font-size:13px;color:var(--muted)}
 .bni{display:inline-flex;align-items:center;gap:6px;margin:0 10px 4px 0;padding:4px 9px;border:1px solid var(--frame);border-radius:2px;background:#0a1020;vertical-align:middle;white-space:nowrap}
 .bni img{height:var(--bnsize,56px);width:auto}
@@ -207,7 +214,9 @@ tr.dsep td{border-top:2px solid var(--frame)}
     <button data-tab="dodaj" data-i18n="tab_add">Dodaj drużynę</button>
     <button data-tab="odzyskaj" data-i18n="tab_reclaim">Odzyskaj nick</button>
     <button data-tab="zarzadzaj" data-i18n="tab_manage">Zarządzaj drużyną</button>
+    <button data-tab="faq" data-i18n="tab_faq">FAQ</button>
   </nav>
+  <div id="faqHint" class="faqhint" hidden><span id="faqHintTxt"></span> <a href="#faq" id="faqHintGo"></a> <button id="faqHintX" type="button" aria-label="×">×</button></div>
   <div id="err"></div>
 
   <div class="filters" id="globalBar">
@@ -423,6 +432,13 @@ tr.dsep td{border-top:2px solid var(--frame)}
     </div>
   </div>
 
+  <div class="view" id="v-faq">
+    <section class="card"><h2 data-i18n="faq_quick_h">Szybki start</h2><ol class="faqsteps" id="faqSteps"></ol></section>
+    <section class="card"><h2 data-i18n="faq_h">Najczęstsze pytania</h2>
+      <input id="faqSearch" type="search" class="faqsearch" autocomplete="off">
+      <div id="faqList"></div><p id="faqEmpty" class="note" hidden data-i18n="faq_none"></p></section>
+  </div>
+
   <div class="view" id="v-solo">
     <p class="note" data-i18n="solo_pub_info"></p>
     <div class="filters">
@@ -532,7 +548,7 @@ tr.dsep td{border-top:2px solid var(--frame)}
 
 <footer class="foot">
   <p data-i18n="f1">Party Analyzer to nieoficjalna strona fanowska. Nie jest powiązana z CipSoft GmbH ani przez nią wspierana. Tibia oraz związane z nią nazwy i grafiki są własnością CipSoft GmbH.</p>
-  <p data-i18n-html="f2">Dane o postaciach pochodzą z <a href="https://tibiadata.com" target="_blank" rel="noopener">TibiaData</a> i są odświeżane co kilka godzin.</p>
+  <p data-i18n-html="f2">Dane o postaciach pochodzą z <a href="https://tibiadata.com" target="_blank" rel="noopener">TibiaData</a> i są odświeżane mniej więcej co 30 minut.</p>
   <p data-i18n-html="f3">Strona wyświetla publicznie dostępne dane postaci (nick, level, profesja, doświadczenie). Nicki dodane przez formularz są widoczne dla wszystkich. Jeśli chcesz usunąć swoją postać albo drużynę, <a href="https://github.com/Patryk1294/TeamsTibia/issues" target="_blank" rel="noopener">zgłoś to tutaj</a>.</p>
 </footer>
 
@@ -625,7 +641,7 @@ pl: {
   s5:"Po dodaniu drużyny możesz usunąć kod z komentarza.",
   btn_gen:"Generuj kod", btn_verify:"Zweryfikuj i dodaj drużynę", btn_reset:"Zacznij od nowa",
   f1:"Party Analyzer to nieoficjalna strona fanowska. Nie jest powiązana z CipSoft GmbH ani przez nią wspierana. Tibia oraz związane z nią nazwy i grafiki są własnością CipSoft GmbH.",
-  f2:'Dane o postaciach pochodzą z <a href="https://tibiadata.com" target="_blank" rel="noopener">TibiaData</a> i są odświeżane co kilka godzin.',
+  f2:'Dane o postaciach pochodzą z <a href="https://tibiadata.com" target="_blank" rel="noopener">TibiaData</a> i są odświeżane mniej więcej co 30 minut.',
   f3:'Strona wyświetla publicznie dostępne dane postaci (nick, level, profesja, doświadczenie). Nicki dodane przez formularz są widoczne dla wszystkich. Jeśli chcesz usunąć swoją postać albo drużynę, <a href="https://github.com/Patryk1294/TeamsTibia/issues" target="_blank" rel="noopener">zgłoś to tutaj</a>.',
   // dynamiczne
   all_teams:"Wszystkie drużyny", all_servers:"Wszystkie serwery", all_voc:"Wszystkie profesje",
@@ -748,6 +764,7 @@ pl: {
   note_chg_s:"Procent pod wartością to zmiana względem poprzedniej sesji w tabeli.", chg_title_s:"Zmiana względem poprzedniej sesji",
   th_total_h:"Razem / h",
   bn_unknown:"Nie ma takiego potwora na liście (sprawdź pisownię).",
+  tab_faq:"FAQ", faq_quick_h:"Szybki start", faq_h:"Najczęstsze pytania", faq_search:"Szukaj w pytaniach…", faq_none:"Nic nie znaleziono. Spróbuj innego słowa.", faq_hint:"Pierwszy raz tutaj? Zobacz szybki start i odpowiedzi na najczęstsze pytania.", faq_open:"Otwórz FAQ",
   tab_solo:"Solo Hunts", h_solo_share:"Udostępnianie wyników (Solo Hunts)", th_public:"Publiczna",
   lab_mypublic:"Oznacz tę sesję jako publiczną (będzie widoczna w Solo Hunts po synchronizacji)",
   solo_info:"Dobrowolnie i tylko dla sesji, które oznaczysz jako „Publiczna”. Nick potwierdzasz raz kodem w komentarzu postaci na tibia.com i dostajesz klucz zapisany w tej przeglądarce, więc później nie potrzebujesz kolejnych kodów. Publicznie widać: nick, serwer, profesję i level (także level z każdej sesji, jeśli go podasz), a dla każdej publicznej sesji spot, datę, czas, Raw XP, liczbę zabitych, balance i bonusy. Nie publikujemy obrażeń, leczenia, loota ani nazw zabitych potworów.",
@@ -807,7 +824,7 @@ en: {
   s5:"After the team is added you can remove the code from the comment.",
   btn_gen:"Generate code", btn_verify:"Verify and add team", btn_reset:"Start over",
   f1:"Party Analyzer is an unofficial fan site. It is not affiliated with or endorsed by CipSoft GmbH. Tibia and related names and graphics are the property of CipSoft GmbH.",
-  f2:'Character data comes from <a href="https://tibiadata.com" target="_blank" rel="noopener">TibiaData</a> and is refreshed every few hours.',
+  f2:'Character data comes from <a href="https://tibiadata.com" target="_blank" rel="noopener">TibiaData</a> and is refreshed about every 30 minutes.',
   f3:'This site displays publicly available character data (nickname, level, vocation, experience). Nicknames added through the form are visible to everyone. If you want your character or team removed, <a href="https://github.com/Patryk1294/TeamsTibia/issues" target="_blank" rel="noopener">report it here</a>.',
   all_teams:"All teams", all_servers:"All servers", all_voc:"All vocations",
   no_teams_h:"No teams", no_teams_p:"There are no teams on this server yet. Add the first one in the “Add team” tab.",
@@ -929,6 +946,7 @@ en: {
   note_chg_s:"The percentage under each value is the change compared with the previous session in the table.", chg_title_s:"Change vs the previous session",
   th_total_h:"Total / h",
   bn_unknown:"This monster is not on the list (check the spelling).",
+  tab_faq:"FAQ", faq_quick_h:"Quick start", faq_h:"Frequently asked questions", faq_search:"Search the questions…", faq_none:"Nothing found. Try another word.", faq_hint:"First time here? See the quick start and answers to common questions.", faq_open:"Open FAQ",
   tab_solo:"Solo Hunts", h_solo_share:"Sharing results (Solo Hunts)", th_public:"Public",
   lab_mypublic:"Mark this session as public (visible in Solo Hunts after syncing)",
   solo_info:"Voluntary, and only for sessions you mark as “Public”. You confirm your nickname once with a code in the character comment on tibia.com and get a key stored in this browser, so you do not need further codes later. Publicly visible: nickname, server, vocation and level (also the level from each session, if you enter it), and for each public session the spot, date, time, Raw XP, number of kills, balance and bonuses. We do not publish damage, healing, loot or the names of killed monsters.",
@@ -979,6 +997,7 @@ function applyLang(){
 let formRefresh = null, reclaimRefresh = null;
 function refreshLang(){
   applyLang();
+  if(faqRefresh) faqRefresh();   // FAQ jest statyczne, odświeża się niezależnie od wczytania danych
   if(!cfg) return;
   buildWf(); buildMy(); buildChips(); render();
   if(formRefresh) formRefresh();
@@ -2631,6 +2650,25 @@ function initSoloTab(){
   soloRefresh = () => { prev && prev(); if(!$("v-solo").hidden && $("v-solo").classList.contains("act")){ soFillSpots(); if(soSlug) soRender(); } };
 }
 
+// ----- FAQ: szybki start i najczęstsze pytania (PL/EN), z wyszukiwarką; pierwsza wizyta: podpowiedź o FAQ -----
+const FAQ_DATA = {"pl": {"faq": [["Czym jest ta strona?", "Party Analyzer pokazuje, ile expa zdobywają drużyny graczy Tibii (dane z rankingów TibiaData). Oprócz tego liczy podział lootu po polowaniu, zbiera statystyki polowań drużyny, pozwala prowadzić własny, prywatny dziennik huntów i dzielić się wynikami solo. To nieoficjalna strona fanowska, niezwiązana z CipSoft."], ["Jak liczona jest doba i Exp Gain?", "Doba trwa od server save (10:00 czasu polskiego) do następnego i nosi datę swojego początku. Exp Gain doby to różnica między pierwszym zapisem expa tej doby a pierwszym zapisem kolejnej. Zapisy robimy mniej więcej co 30 minut oraz tuż po server save. Znacznik „szac.” przy graczu oznacza exp oszacowany z levelu (gracz poza rankingiem)."], ["Jak dodać swoją drużynę?", "<ol><li>Wejdź w zakładkę <a href=\"#dodaj\">Dodaj drużynę</a>, wybierz serwer, wpisz nazwę i 3-4 nicki (z jednego serwera, żaden nie może być już w innej drużynie).</li><li>Wygenerowany kod wklej w komentarzu dowolnej z tych postaci na tibia.com i zapisz.</li><li>Wróć na stronę i kliknij Zweryfikuj. Drużyna pojawi się po kilku minutach.</li></ol>Postać, w której komentarzu był kod, zostaje liderem drużyny."], ["Weryfikacja kodem nie przechodzi, co robić?", "<ul><li>Kod musi być w polu komentarza postaci na tibia.com i zapisany.</li><li>Jest ważny 24 godziny, potem wygeneruj nowy.</li><li>Dane z tibia.com odświeżają się z opóźnieniem, odczekaj kilka minut.</li><li>Gdy serwis z danymi Tibii chwilowo nie działa, spróbuj później.</li></ul>"], ["Jak zmienić nazwę drużyny, dodać lub usunąć członka?", "W zakładce <a href=\"#zarzadzaj\">Zarządzaj drużyną</a>. Potrzebny jest kod w komentarzu postaci lidera, a potem jesteś zalogowany w tej przeglądarce przez 30 dni. Lider może zmienić nazwę, dodać członka (nowa postać potwierdza się własnym kodem), usunąć członka, przekazać rolę lidera albo rozwiązać drużynę. Zmiany pojawiają się po kilku minutach. Drużyny założone przed wprowadzeniem liderów nie mają lidera: pierwszy zweryfikowany członek może nim zostać."], ["Ktoś wpisał mój nick do swojej drużyny", "Użyj zakładki <a href=\"#odzyskaj\">Odzyskaj nick</a>: wygenerowany kod wklej w komentarzu tej postaci. Po weryfikacji nick zostanie usunięty z drużyny."], ["Jak działa Loot splitter?", "W grze otwórz Party Hunt Analyser, skopiuj log, wklej go w zakładce <a href=\"#loot\">Loot splitter</a> i kliknij Oblicz podział. Zobaczysz, kto komu ma przekazać gp (przyciski kopiują gotową komendę transfer) oraz statystyki polowania: zysk na godzinę, udział w obrażeniach i leczeniu, obrażenia na 1 gp supplies i inne."], ["Jak zapisać sesję w statystykach drużyny?", "Pod wynikiem podziału wpisz nazwę spota (podpowiedzi są z listy, ale możesz wpisać własną), opcjonalnie dodaj log osobisty i bonusy, poczekaj na weryfikację zabezpieczenia i kliknij Zapisz sesję. Wszyscy gracze z logu muszą należeć do jednej drużyny w bazie. Sesję zobaczysz w <a href=\"#polowania\">Statystykach polowań</a> po kilku minutach. Tej samej sesji nie da się zapisać dwa razy."], ["Po co log osobisty?", "Log party nie zawiera Raw XP ani zabitych potworów, a log z Hunt Analysera pojedynczego gracza tak. Po dopisaniu do sesji statystyki drużyny pokażą Raw XP/h, zabitych na godzinę, rekordy na spotach i tabelę zabitych potworów. Czas obu logów musi się zgadzać (różnica do 15 minut). Log możesz dopisać także później: wklej ponownie log party i log osobisty."], ["Co dają bonusy Prey i Bounty Task?", "To opcjonalne oznaczenia: do 3 Prey na gracza (rodzaj bonusu i potwór) oraz Bounty Task (z opcją Elite Bounty Task). Pojawiają się jako ikony przy sesjach, więc widać, przy jakich bonusach padły wyniki. Formularz podpowiada bonusy z poprzedniej sesji."], ["Gdzie są moje dane w zakładce Moje hunty?", "Tylko w Twojej przeglądarce i nikt inny ich nie widzi. Wyczyszczenie danych przeglądarki, inna przeglądarka lub urządzenie albo zmiana adresu strony oznaczają pustą zakładkę. Dlatego co jakiś czas użyj przycisku Eksportuj dane (plik JSON), a na nowym urządzeniu Importuj dane."], ["Czym jest Solo Hunts i jak dołączyć?", "To publiczne zestawienie wyników graczy solo na wybranym spocie. Aby dołączyć, w <a href=\"#moje\">Moich huntach</a> wejdź w Udostępnianie wyników, potwierdź nick kodem w komentarzu postaci (raz; dostajesz klucz zapisany w przeglądarce), oznacz wybrane sesje jako Publiczne i kliknij Synchronizuj teraz. Publicznie widać nick, serwer, profesję, level oraz dla sesji: spot, datę, czas, Raw XP, liczbę zabitych, balance i bonusy. Nie publikujemy obrażeń, leczenia, loota ani nazw potworów. Wyniki zgłaszają sami gracze i nie są weryfikowane."], ["Jak usunąć swoje wyniki z Solo Hunts?", "Odznacz sesje w kolumnie Publiczna i kliknij Synchronizuj teraz (odznaczone znikną z serwera) albo użyj Usuń moje dane z serwera. Uwaga: ponowne potwierdzenie nicku kodem (np. na nowym urządzeniu) usuwa sesje z serwera i wydaje nowy klucz. Aby przenieść profil bez kodu, pobierz plik odzyskiwania i zaimportuj go na nowym urządzeniu."], ["Dlaczego pojawia się ostrzeżenie o spóźnionym zapisie?", "Exp doby liczymy z zapisów danych. Jeśli pierwszy zapis doby powstał długo po server save, wynik jest zaniżony o exp z początku doby (a przy ostatnim zapisie zawyżony). Strona ostrzega, gdy różnica przekracza 30 minut. Serwisy liczące inaczej (np. GuildStats) mogą pokazać trochę inne wartości."], ["Co znaczy skala wykresów Dopasowana i Od zera?", "Dopasowana powiększa różnice (oś nie zaczyna się od zera), a Od zera pokazuje proporcje bez powiększenia. Przełącznik jest w pasku filtrów."], ["Jakie dane o mnie są publiczne i jak je usunąć?", "Jeśli Twoja postać jest w drużynie, jej nick i wyniki expa są publiczne w danych strony (w repozytorium GitHub). Usunięcie nicku z drużyny załatwia Odzyskaj nick albo lider drużyny, ale ślad w historii repozytorium może zostać. Dane w Moich huntach są tylko lokalne, a w Solo Hunts publiczne są wyłącznie sesje, które sam oznaczysz. W sprawach prywatności skontaktuj się z administratorem strony."], ["Strona nie ładuje danych", "Odśwież ją przez Ctrl+Shift+R. Dane pochodzą z repozytorium GitHub i odświeżają się co kilka minut. Jeśli błąd się utrzymuje, spróbuj później (źródła danych Tibii bywają chwilowo niedostępne)."]], "steps": ["Sprawdź swoją drużynę w <a href=\"#przeglad\">Przeglądzie</a> i wybierz swój serwer.", "Nie ma jej? <a href=\"#dodaj\">Dodaj drużynę</a> (kod w komentarzu postaci).", "Po polowaniu wklej log do <a href=\"#loot\">Loot splittera</a> i zapisz sesję w statystykach.", "Prowadź własne wyniki w <a href=\"#moje\">Moich huntach</a>, a jeśli chcesz, dziel się nimi w <a href=\"#solo\">Solo Hunts</a>."]}, "en": {"faq": [["What is this site?", "Party Analyzer shows how much exp Tibia player teams gain (data from the TibiaData rankings). It also calculates the loot split after a hunt, collects team hunt statistics, lets you keep your own private hunt journal and share solo results. It is an unofficial fan site, not affiliated with CipSoft."], ["How are the day and Exp Gain calculated?", "A day runs from server save (10:00 Polish time) to the next one and is named after its start date. A day’s Exp Gain is the difference between the first exp record of that day and the first record of the next. Records are taken roughly every 30 minutes and right after server save. The “est.” mark next to a player means exp estimated from level (a player outside the ranking)."], ["How do I add my team?", "<ol><li>Open the <a href=\"#dodaj\">Add team</a> tab, choose a server, enter a name and 3-4 nicknames (from one server, none of them may already be in another team).</li><li>Paste the generated code into the comment of any of those characters on tibia.com and save.</li><li>Come back and click Verify. The team appears within a few minutes.</li></ol>The character whose comment held the code becomes the team leader."], ["The code verification fails, what now?", "<ul><li>The code must be in the character’s comment field on tibia.com, and saved.</li><li>It is valid for 24 hours, then generate a new one.</li><li>Data from tibia.com refreshes with a delay, wait a few minutes.</li><li>If the Tibia data service is temporarily down, try again later.</li></ul>"], ["How do I rename the team, add or remove a member?", "In the <a href=\"#zarzadzaj\">Manage team</a> tab. You need a code in the leader character’s comment, and then you stay logged in in this browser for 30 days. The leader can rename the team, add a member (the new character confirms itself with its own code), remove a member, transfer leadership or disband the team. Changes appear after a few minutes. Teams created before leaders were introduced have no leader: the first verified member can become one."], ["Someone put my nickname into their team", "Use the <a href=\"#odzyskaj\">Reclaim nickname</a> tab: paste the generated code into that character’s comment. After verification the nickname is removed from the team."], ["How does the Loot splitter work?", "In the game open the Party Hunt Analyser, copy the log, paste it into the <a href=\"#loot\">Loot splitter</a> tab and click Calculate split. You will see who should transfer gp to whom (buttons copy the ready transfer command) and the hunt statistics: profit per hour, share of damage and healing, damage per 1 gp of supplies and more."], ["How do I save a session in the team statistics?", "Below the split result enter the spot name (suggestions come from a list, but you can type your own), optionally add a personal log and bonuses, wait for the security check and click Save session. All players from the log must belong to one team in the database. You will see the session in <a href=\"#polowania\">Hunt stats</a> after a few minutes. The same session cannot be saved twice."], ["What is the personal log for?", "The party log contains neither Raw XP nor killed monsters, but a single player’s Hunt Analyser log does. Once added to a session, the team statistics show Raw XP/h, kills per hour, records per spot and a killed-monsters table. The time of both logs must match (up to 15 minutes apart). You can also add the log later: paste the party log and the personal log again."], ["What do the Prey and Bounty Task bonuses do?", "They are optional marks: up to 3 Prey per player (bonus type and monster) and the Bounty Task (with the Elite Bounty Task option). They appear as icons next to sessions, so you can see under which bonuses the results were made. The form suggests the bonuses from the previous session."], ["Where is my data in the My hunts tab?", "Only in your browser, and nobody else can see it. Clearing the browser data, using another browser or device, or a change of the site address means an empty tab. So from time to time use the Export data button (a JSON file), and Import data on a new device."], ["What is Solo Hunts and how do I join?", "It is a public overview of solo players’ results at a chosen spot. To join, open <a href=\"#moje\">My hunts</a>, go to Sharing results, confirm the nickname with a code in the character comment (once; you get a key stored in the browser), mark chosen sessions as Public and click Sync now. Publicly visible are the nickname, server, vocation, level and, per session, the spot, date, time, Raw XP, number of kills, balance and bonuses. We do not publish damage, healing, loot or monster names. The results are reported by the players themselves and are not verified."], ["How do I remove my results from Solo Hunts?", "Untick the sessions in the Public column and click Sync now (unticked ones disappear from the server), or use Delete my data from the server. Note: confirming the nickname with a code again (e.g. on a new device) deletes the sessions from the server and issues a new key. To move your profile without a code, download the recovery file and import it on the new device."], ["Why is there a warning about a late record?", "A day’s exp is calculated from data records. If the first record of a day was made long after server save, the result is understated by the exp from the start of the day (and overstated for the last record). The site warns when the gap exceeds 30 minutes. Services that count differently (e.g. GuildStats) may show slightly different values."], ["What do the chart scales Fitted and From zero mean?", "Fitted magnifies differences (the axis does not start at zero), while From zero shows proportions without magnification. The switch is in the filter bar."], ["What data about me is public and how do I remove it?", "If your character is in a team, its nickname and exp results are public in the site’s data (in the GitHub repository). Reclaim nickname or the team leader removes the nickname from the team, but a trace may remain in the repository history. Data in My hunts is local only, and in Solo Hunts only the sessions you mark yourself are public. For privacy matters contact the site administrator."], ["The site does not load data", "Refresh it with Ctrl+Shift+R. The data comes from the GitHub repository and refreshes every few minutes. If the error persists, try later (Tibia data sources are sometimes temporarily unavailable)."]], "steps": ["Check your team in the <a href=\"#przeglad\">Overview</a> and choose your server.", "Not there? <a href=\"#dodaj\">Add the team</a> (code in the character comment).", "After a hunt paste the log into the <a href=\"#loot\">Loot splitter</a> and save the session in the statistics.", "Keep your own results in <a href=\"#moje\">My hunts</a> and, if you want, share them in <a href=\"#solo\">Solo Hunts</a>."]}};
+let faqRefresh = null;
+function renderFaq(){
+  const d = FAQ_DATA[lang] || FAQ_DATA.pl, q = normS($("faqSearch").value).toLowerCase();
+  $("faqSearch").placeholder = t("faq_search");
+  $("faqSteps").innerHTML = d.steps.map(x => `<li>${x}</li>`).join("");
+  const items = d.faq.filter(([a, b]) => !q || (a + " " + b.replace(/<[^>]+>/g, " ")).toLowerCase().includes(q));
+  $("faqList").innerHTML = items.map(([a, b]) => `<details class="faqitem"${q ? " open" : ""}><summary>${esc(a)}</summary><div class="faqa">${b}</div></details>`).join("");
+  $("faqEmpty").hidden = items.length > 0;
+  $("faqHintTxt").textContent = t("faq_hint"); $("faqHintGo").textContent = t("faq_open");
+}
+function initFaq(){
+  $("faqSearch").oninput = renderFaq;
+  $("faqHint").hidden = !!store.get("faqSeen");
+  $("faqHintX").onclick = () => { store.set("faqSeen", "1"); $("faqHint").hidden = true; };
+  $("faqHintGo").onclick = () => { store.set("faqSeen", "1"); $("faqHint").hidden = true; };
+  faqRefresh = renderFaq; renderFaq();
+}
 // ----- tło: losowe, zmienia się przy przejściu do innej zakładki -----
 const BG_LIST = [
   "https://tibiopedia.pl/images/static/news/pics/teaser_gnomprona1_framed.png",
@@ -2650,17 +2688,18 @@ function nextBg(){
   img.onerror = () => { bgBad.add(i); if(token === bgToken) nextBg(); };   // niedostępny obrazek pomijamy i losujemy inny
   img.src = BG_LIST[i];
 }
-const TABS = ["przeglad","druzyny","profesje","loot","polowania","moje","solo","dodaj","odzyskaj","zarzadzaj"];
+const TABS = ["przeglad","druzyny","profesje","loot","polowania","moje","solo","dodaj","odzyskaj","zarzadzaj","faq"];
 function showTab(t){
   if(!TABS.includes(t)) t = "przeglad";
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("act", v.id==="v-"+t));
   document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on", b.dataset.tab===t));
-  const noFilters = ["dodaj","odzyskaj","loot","zarzadzaj","moje","solo"].includes(t), noMeta = noFilters || t==="polowania";
+  const noFilters = ["dodaj","odzyskaj","loot","zarzadzaj","moje","solo","faq"].includes(t), noMeta = noFilters || t==="polowania";
   $("presetsWrap").style.display = noFilters ? "none" : "";
   if(t==="odzyskaj") mountReclaimTs();
   if(t==="loot") mountLootTs();
   if(t==="moje"){ bnMonListFor($("myLog").value, $("mySpot").value); mountSoloTs(); }
   if(t==="moje" || t==="loot") soLoadSpots();
+  if(t === "faq"){ store.set("faqSeen", "1"); $("faqHint").hidden = true; }
   if(bgTab !== null && t !== bgTab) nextBg();
   bgTab = t;   // podpowiedzi spotów wpisanych przez innych graczy (pobierane dopiero przy wejściu na te zakładki)
   if(t==="solo") soTabShow();
@@ -2680,6 +2719,7 @@ document.querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>{ lang=b.datas
 applyLang();
 
 nextBg();   // losowe tło na start
+initFaq();  // FAQ to treść statyczna, działa także wtedy, gdy dane się nie wczytają
 load().catch(e=>{ const el=$("err"); el.style.display="block";
   el.textContent=t("err_load",{msg:e.message});
   $("meta").textContent=""; });

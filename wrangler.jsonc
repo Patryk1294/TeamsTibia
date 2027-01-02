@@ -3,5 +3,8 @@
   "main": "src/worker.js",
   "compatibility_date": "2025-06-01",
   "assets": { "directory": "./public" },
-  "triggers": { "crons": ["20,50 * * * *", "1 8,9 * * *"] }
+  "triggers": { "crons": ["20,50 * * * *", "1 8,9 * * *"] },
+  "kv_namespaces": [
+    { "binding": "SOLO", "id": "f3a1c5e84e0e463096513fef5ae91cdc" }
+  ]
 }

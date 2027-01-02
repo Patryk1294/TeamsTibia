@@ -1,6 +1,1282 @@
 {
  "spots": [
   {
+   "id": "mirror",
+   "name": "Mirror",
+   "group": "Asuras"
+  },
+  {
+   "id": "palace",
+   "name": "Palace",
+   "group": "Asuras"
+  },
+  {
+   "id": "true-asuras",
+   "name": "True Asuras",
+   "group": "Asuras"
+  },
+  {
+   "id": "azilon-castle-1",
+   "name": "Azilon Castle +1",
+   "group": "Azilon Castle"
+  },
+  {
+   "id": "azilon-castle-2-3-4",
+   "name": "Azilon Castle +2 & +3 & 4",
+   "group": "Azilon Castle"
+  },
+  {
+   "id": "azilon-surface",
+   "name": "Azilon Surface",
+   "group": "Azilon Castle"
+  },
+  {
+   "id": "castle-catacombs-1",
+   "name": "Castle Catacombs -1",
+   "group": "Azilon Castle"
+  },
+  {
+   "id": "castle-catacombs-2",
+   "name": "Castle Catacombs -2",
+   "group": "Azilon Castle"
+  },
+  {
+   "id": "castle-catacombs-3",
+   "name": "Castle Catacombs -3",
+   "group": "Azilon Castle"
+  },
+  {
+   "id": "castle-catacombs-4",
+   "name": "Castle Catacombs -4",
+   "group": "Azilon Castle"
+  },
+  {
+   "id": "banuta-4",
+   "name": "Banuta -4",
+   "group": "Banuta"
+  },
+  {
+   "id": "banuta-5",
+   "name": "Banuta -5",
+   "group": "Banuta"
+  },
+  {
+   "id": "banuta-6",
+   "name": "Banuta -6",
+   "group": "Banuta"
+  },
+  {
+   "id": "banuta-7",
+   "name": "Banuta -7",
+   "group": "Banuta"
+  },
+  {
+   "id": "banuta-8",
+   "name": "Banuta -8",
+   "group": "Banuta"
+  },
+  {
+   "id": "banuta-apes",
+   "name": "Banuta Apes",
+   "group": "Banuta"
+  },
+  {
+   "id": "medusa-tower",
+   "name": "Medusa Tower",
+   "group": "Banuta",
+   "monsters": [
+    "Behemoth",
+    "Clay Guardian",
+    "Medusa",
+    "Omnivora",
+    "Serpent Spawn"
+   ],
+   "vocations": [
+    "MK",
+    "RP"
+   ]
+  },
+  {
+   "id": "chapter-ii",
+   "name": "Chapter Ii",
+   "group": "Book-World"
+  },
+  {
+   "id": "chapter-iii",
+   "name": "Chapter Iii",
+   "group": "Book-World"
+  },
+  {
+   "id": "chapter-iv",
+   "name": "Chapter Iv",
+   "group": "Book-World"
+  },
+  {
+   "id": "crumbling-caverns",
+   "name": "Crumbling Caverns",
+   "group": "Book-World"
+  },
+  {
+   "id": "lower-bulltaur",
+   "name": "Lower Bulltaur",
+   "group": "Bultaurs"
+  },
+  {
+   "id": "upper-bulltaur",
+   "name": "Upper Bulltaur",
+   "group": "Bultaurs"
+  },
+  {
+   "id": "floor-6",
+   "name": "Floor -6",
+   "group": "Buried Cathedral"
+  },
+  {
+   "id": "floor-7",
+   "name": "Floor -7",
+   "group": "Buried Cathedral"
+  },
+  {
+   "id": "floor-8",
+   "name": "Floor -8",
+   "group": "Buried Cathedral"
+  },
+  {
+   "id": "chocolate-mines",
+   "name": "Chocolate Mines",
+   "group": "Candia"
+  },
+  {
+   "id": "dessert-dungeons",
+   "name": "Dessert Dungeons",
+   "group": "Candia"
+  },
+  {
+   "id": "rocks-1-and-2",
+   "name": "Rocks -1 And -2",
+   "group": "Carnivoras"
+  },
+  {
+   "id": "rocks-3",
+   "name": "Rocks -3",
+   "group": "Carnivoras"
+  },
+  {
+   "id": "basement-1",
+   "name": "Basement -1",
+   "group": "Cobras"
+  },
+  {
+   "id": "bastion",
+   "name": "Bastion",
+   "group": "Cobras"
+  },
+  {
+   "id": "lower-dragolisk",
+   "name": "Lower Dragolisk",
+   "group": "Dragolisks"
+  },
+  {
+   "id": "upper-dragolisk",
+   "name": "Upper Dragolisk",
+   "group": "Dragolisks"
+  },
+  {
+   "id": "lizard-city",
+   "name": "Lizard City",
+   "group": "Drakens"
+  },
+  {
+   "id": "north-walls",
+   "name": "North Walls",
+   "group": "Drakens"
+  },
+  {
+   "id": "south-walls",
+   "name": "South Walls",
+   "group": "Drakens"
+  },
+  {
+   "id": "the-castle-draken-elite-abomination-1-2",
+   "name": "The Castle Draken Elite/Abomination -1/-2",
+   "group": "Drakens"
+  },
+  {
+   "id": "eagle",
+   "name": "Eagle",
+   "group": "Falcons"
+  },
+  {
+   "id": "falcon-bastion",
+   "name": "Falcon Bastion",
+   "group": "Falcons"
+  },
+  {
+   "id": "dt-seal-1",
+   "name": "Dt Seal -1",
+   "group": "Feru"
+  },
+  {
+   "id": "dt-seal-2",
+   "name": "Dt Seal -2",
+   "group": "Feru"
+  },
+  {
+   "id": "feru-way",
+   "name": "Feru Way",
+   "group": "Feru",
+   "monsters": [
+    "Demon",
+    "Grimeleech",
+    "Hellflayer",
+    "Vexclaw"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "juggernaut-seal",
+   "name": "Juggernaut Seal",
+   "group": "Feru"
+  },
+  {
+   "id": "mazoran-seal",
+   "name": "Mazoran Seal",
+   "group": "Feru"
+  },
+  {
+   "id": "plagirath-seal-1",
+   "name": "Plagirath Seal -1",
+   "group": "Feru"
+  },
+  {
+   "id": "plagirath-seal-2",
+   "name": "Plagirath Seal -2",
+   "group": "Feru"
+  },
+  {
+   "id": "pumin-boss-floor",
+   "name": "Pumin Boss Floor",
+   "group": "Feru"
+  },
+  {
+   "id": "pumin-seal",
+   "name": "Pumin Seal",
+   "group": "Feru"
+  },
+  {
+   "id": "undead-seal-1",
+   "name": "Undead Seal -1",
+   "group": "Feru"
+  },
+  {
+   "id": "undead-seal-2",
+   "name": "Undead Seal -2",
+   "group": "Feru"
+  },
+  {
+   "id": "flimsy-banuta",
+   "name": "Flimsy Banuta",
+   "group": "Filmsy"
+  },
+  {
+   "id": "flimsy-jakundaf-desert",
+   "name": "Flimsy Jakundaf Desert",
+   "group": "Filmsy"
+  },
+  {
+   "id": "flimsy-vengoth",
+   "name": "Flimsy Vengoth",
+   "group": "Filmsy"
+  },
+  {
+   "id": "headpeckers-north",
+   "name": "Headpeckers North",
+   "group": "Gnomprona"
+  },
+  {
+   "id": "headpeckers-south",
+   "name": "Headpeckers South",
+   "group": "Gnomprona"
+  },
+  {
+   "id": "prehemoths-wagons-1-2",
+   "name": "Prehemoths Wagons 1-2",
+   "group": "Gnomprona"
+  },
+  {
+   "id": "prehemoths-wagons-2-3",
+   "name": "Prehemoths Wagons 2-3",
+   "group": "Gnomprona",
+   "monsters": [
+    "Emerald Tortoise",
+    "Gore Horn",
+    "Gorerilla",
+    "Hulking Prehemoth",
+    "Sabretooth"
+   ]
+  },
+  {
+   "id": "spiders-east",
+   "name": "Spiders East",
+   "group": "Gnomprona"
+  },
+  {
+   "id": "spiders-west",
+   "name": "Spiders West",
+   "group": "Gnomprona"
+  },
+  {
+   "id": "inner-crypt",
+   "name": "Inner Crypt",
+   "group": "Graveborn"
+  },
+  {
+   "id": "outer-crypt",
+   "name": "Outer Crypt",
+   "group": "Graveborn"
+  },
+  {
+   "id": "unhallowed-crypt",
+   "name": "Unhallowed Crypt",
+   "group": "Graveborn"
+  },
+  {
+   "id": "otherworld-darama",
+   "name": "Otherworld Darama",
+   "group": "Hod"
+  },
+  {
+   "id": "otherworld-svargrond",
+   "name": "Otherworld Svargrond",
+   "group": "Hod"
+  },
+  {
+   "id": "otherworld-zao",
+   "name": "Otherworld Zao",
+   "group": "Hod"
+  },
+  {
+   "id": "void-edron",
+   "name": "Void - Edron",
+   "group": "Hod"
+  },
+  {
+   "id": "void-kazz",
+   "name": "Void - Kazz",
+   "group": "Hod"
+  },
+  {
+   "id": "ingol-1",
+   "name": "Ingol -1",
+   "group": "Ingol"
+  },
+  {
+   "id": "ingol-2",
+   "name": "Ingol -2",
+   "group": "Ingol"
+  },
+  {
+   "id": "ingol-3",
+   "name": "Ingol -3",
+   "group": "Ingol"
+  },
+  {
+   "id": "ingol-4",
+   "name": "Ingol -4",
+   "group": "Ingol"
+  },
+  {
+   "id": "ingol-5",
+   "name": "Ingol -5",
+   "group": "Ingol"
+  },
+  {
+   "id": "ingol-surface",
+   "name": "Ingol Surface",
+   "group": "Ingol"
+  },
+  {
+   "id": "the-arcanum",
+   "name": "The Arcanum",
+   "group": "Inquisition"
+  },
+  {
+   "id": "the-blood-halls",
+   "name": "The Blood Halls",
+   "group": "Inquisition"
+  },
+  {
+   "id": "the-crystal-caves",
+   "name": "The Crystal Caves",
+   "group": "Inquisition"
+  },
+  {
+   "id": "the-dark-path",
+   "name": "The Dark Path",
+   "group": "Inquisition"
+  },
+  {
+   "id": "the-hive",
+   "name": "The Hive",
+   "group": "Inquisition"
+  },
+  {
+   "id": "the-vats",
+   "name": "The Vats",
+   "group": "Inquisition"
+  },
+  {
+   "id": "exotic-cave",
+   "name": "Exotic Cave",
+   "group": "Issavi",
+   "monsters": [
+    "Exotic Bat",
+    "Exotic Cave Spider"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "issavi-sewers",
+   "name": "Issavi Sewers",
+   "group": "Issavi",
+   "monsters": [
+    "Black Sphinx Acolyte",
+    "Burning Gladiator",
+    "Priestess of the Wild Sun"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "kilmaresh-catacombs-1",
+   "name": "Kilmaresh Catacombs -1",
+   "group": "Issavi"
+  },
+  {
+   "id": "kilmaresh-catacombs-2",
+   "name": "Kilmaresh Catacombs -2",
+   "group": "Issavi"
+  },
+  {
+   "id": "pirat-mine",
+   "name": "Pirat Mine",
+   "group": "Issavi"
+  },
+  {
+   "id": "ruins-of-nuur-girtabilu",
+   "name": "Ruins Of Nuur Girtabilu",
+   "group": "Issavi"
+  },
+  {
+   "id": "salt-caves-bashmu",
+   "name": "Salt Caves Bashmu",
+   "group": "Issavi"
+  },
+  {
+   "id": "surface",
+   "name": "Surface",
+   "group": "Issavi"
+  },
+  {
+   "id": "the-wreckoning-1",
+   "name": "The Wreckoning -1",
+   "group": "Issavi"
+  },
+  {
+   "id": "the-wreckoning-2",
+   "name": "The Wreckoning -2",
+   "group": "Issavi"
+  },
+  {
+   "id": "calassa-quaras",
+   "name": "Calassa Quaras",
+   "group": "Low Lvl Spots"
+  },
+  {
+   "id": "carlin-cults",
+   "name": "Carlin Cults",
+   "group": "Low Lvl Spots"
+  },
+  {
+   "id": "darashia-wyrms",
+   "name": "Darashia Wyrms",
+   "group": "Low Lvl Spots"
+  },
+  {
+   "id": "edron-hero-cave-fortress-2",
+   "name": "Edron Hero Cave Fortress -2",
+   "group": "Low Lvl Spots"
+  },
+  {
+   "id": "edron-hero-cave-fortress-3",
+   "name": "Edron Hero Cave Fortress -3",
+   "group": "Low Lvl Spots"
+  },
+  {
+   "id": "forbidden-lands-behemonths",
+   "name": "Forbidden Lands Behemonths",
+   "group": "Low Lvl Spots"
+  },
+  {
+   "id": "forbidden-lands-hydras",
+   "name": "Forbidden Lands Hydras",
+   "group": "Low Lvl Spots"
+  },
+  {
+   "id": "goroma-demons",
+   "name": "Goroma Demons",
+   "group": "Low Lvl Spots"
+  },
+  {
+   "id": "grimvale-4",
+   "name": "Grimvale -4",
+   "group": "Low Lvl Spots"
+  },
+  {
+   "id": "krallos-nightmare",
+   "name": "Krallos Nightmare",
+   "group": "Low Lvl Spots"
+  },
+  {
+   "id": "liberty-bay-quaras-west",
+   "name": "Liberty Bay Quaras West",
+   "group": "Low Lvl Spots"
+  },
+  {
+   "id": "liberty-bay-wyrms-mountain",
+   "name": "Liberty Bay Wyrms Mountain",
+   "group": "Low Lvl Spots"
+  },
+  {
+   "id": "liberty-bay-wyrms-underground",
+   "name": "Liberty Bay Wyrms Underground",
+   "group": "Low Lvl Spots"
+  },
+  {
+   "id": "mother-of-scarab-lair",
+   "name": "Mother Of Scarab Lair",
+   "group": "Low Lvl Spots"
+  },
+  {
+   "id": "nibelor-ice-cave",
+   "name": "Nibelor Ice Cave",
+   "group": "Low Lvl Spots"
+  },
+  {
+   "id": "okolnir-frost-dragons",
+   "name": "Okolnir Frost Dragons",
+   "group": "Low Lvl Spots"
+  },
+  {
+   "id": "pits-of-inferno-dragon-lords",
+   "name": "Pits Of Inferno Dragon Lords",
+   "group": "Low Lvl Spots"
+  },
+  {
+   "id": "port-hope-giant-spiders",
+   "name": "Port Hope Giant Spiders",
+   "group": "Low Lvl Spots"
+  },
+  {
+   "id": "svargrond-sea-serpent-south-1",
+   "name": "Svargrond Sea Serpent South -1",
+   "group": "Low Lvl Spots"
+  },
+  {
+   "id": "svargrond-sea-serpent-south-2",
+   "name": "Svargrond Sea Serpent South -2",
+   "group": "Low Lvl Spots"
+  },
+  {
+   "id": "thais-minotaur-cults",
+   "name": "Thais Minotaur Cults",
+   "group": "Low Lvl Spots"
+  },
+  {
+   "id": "weremonsters-edron-south-1-2",
+   "name": "Weremonsters Edron South -1 & -2",
+   "group": "Low Lvl Spots"
+  },
+  {
+   "id": "yala-hellspawn-surface-and-1",
+   "name": "Yala Hellspawn Surface And -1",
+   "group": "Low Lvl Spots"
+  },
+  {
+   "id": "yalahar-demons-east",
+   "name": "Yalahar Demons East",
+   "group": "Low Lvl Spots"
+  },
+  {
+   "id": "yalahar-demons-west",
+   "name": "Yalahar Demons West",
+   "group": "Low Lvl Spots"
+  },
+  {
+   "id": "ab-barkless",
+   "name": "Ab Barkless",
+   "group": "Low Lvl Spots Vol2"
+  },
+  {
+   "id": "corruption-hole",
+   "name": "Corruption Hole",
+   "group": "Low Lvl Spots Vol2"
+  },
+  {
+   "id": "edron-vampires",
+   "name": "Edron Vampires",
+   "group": "Low Lvl Spots Vol2",
+   "monsters": [
+    "Vampire",
+    "Vampire Bride",
+    "Vampire Viscount"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "feyrist-baby-roshamuul",
+   "name": "Feyrist Baby Roshamuul",
+   "group": "Low Lvl Spots Vol2"
+  },
+  {
+   "id": "putried-mummies-darashia",
+   "name": "Putried Mummies Darashia",
+   "group": "Low Lvl Spots Vol2"
+  },
+  {
+   "id": "yalahar-quaras",
+   "name": "Yalahar Quaras",
+   "group": "Low Lvl Spots Vol2"
+  },
+  {
+   "id": "zao-temple-chosen",
+   "name": "Zao Temple Chosen",
+   "group": "Low Lvl Spots Vol2"
+  },
+  {
+   "id": "asura-citadel-1",
+   "name": "Asura Citadel -1",
+   "group": "Marapur"
+  },
+  {
+   "id": "asura-citadel-2",
+   "name": "Asura Citadel -2",
+   "group": "Marapur"
+  },
+  {
+   "id": "naga-temple",
+   "name": "Naga Temple",
+   "group": "Marapur"
+  },
+  {
+   "id": "turtle-1",
+   "name": "Turtle -1",
+   "group": "Marapur"
+  },
+  {
+   "id": "turtle-2",
+   "name": "Turtle -2",
+   "group": "Marapur"
+  },
+  {
+   "id": "norcferatu-dungeon-east",
+   "name": "Norcferatu Dungeon East",
+   "group": "Norcferatu"
+  },
+  {
+   "id": "norcferatu-dungeon-west",
+   "name": "Norcferatu Dungeon West",
+   "group": "Norcferatu"
+  },
+  {
+   "id": "norcferatu-fortress",
+   "name": "Norcferatu Fortress",
+   "group": "Norcferatu"
+  },
+  {
+   "id": "catacombs-east",
+   "name": "Catacombs East",
+   "group": "Oramond"
+  },
+  {
+   "id": "catacombs-west-and-mid",
+   "name": "Catacombs West And Mid",
+   "group": "Oramond"
+  },
+  {
+   "id": "glooth-bandits-east",
+   "name": "Glooth Bandits East",
+   "group": "Oramond",
+   "monsters": [
+    "Glooth Bandit",
+    "Glooth Brigand"
+   ],
+   "vocations": [
+    "ED",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "glooth-tower",
+   "name": "Glooth Tower",
+   "group": "Oramond",
+   "monsters": [
+    "Devourer",
+    "Glooth Golem",
+    "Rot Elemental",
+    "Rustheap Golem"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "oramond-furys",
+   "name": "Oramond Furys",
+   "group": "Oramond"
+  },
+  {
+   "id": "oramond-mountain-hideout",
+   "name": "Oramond Mountain Hideout",
+   "group": "Oramond",
+   "monsters": [
+    "Betrayed Wraith",
+    "Dark Torturer",
+    "Fury",
+    "Lost Soul",
+    "Undead Dragon"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "oramond-west",
+   "name": "Oramond West",
+   "group": "Oramond"
+  },
+  {
+   "id": "raid-east",
+   "name": "Raid East",
+   "group": "Oramond"
+  },
+  {
+   "id": "raid-west",
+   "name": "Raid West",
+   "group": "Oramond"
+  },
+  {
+   "id": "sewers",
+   "name": "Sewers",
+   "group": "Oramond"
+  },
+  {
+   "id": "roothing-1",
+   "name": "Roothing -1",
+   "group": "Podzilla"
+  },
+  {
+   "id": "roothing-2",
+   "name": "Roothing -2",
+   "group": "Podzilla"
+  },
+  {
+   "id": "underwater-quaras",
+   "name": "Underwater Quaras",
+   "group": "Podzilla"
+  },
+  {
+   "id": "radiants-lower",
+   "name": "Radiants Lower",
+   "group": "Radiants"
+  },
+  {
+   "id": "radiants-upper",
+   "name": "Radiants Upper",
+   "group": "Radiants"
+  },
+  {
+   "id": "greed-dimension",
+   "name": "Greed Dimension",
+   "group": "Rattica"
+  },
+  {
+   "id": "rattica-3",
+   "name": "Rattica -3",
+   "group": "Rattica"
+  },
+  {
+   "id": "rattica-5",
+   "name": "Rattica -5",
+   "group": "Rattica"
+  },
+  {
+   "id": "rattica-7",
+   "name": "Rattica -7",
+   "group": "Rattica"
+  },
+  {
+   "id": "raubritters-bastion",
+   "name": "Raubritters Bastion",
+   "group": "Raubritters"
+  },
+  {
+   "id": "raubritters-dungeon",
+   "name": "Raubritters Dungeon",
+   "group": "Raubritters"
+  },
+  {
+   "id": "raubritters-surface",
+   "name": "Raubritters Surface",
+   "group": "Raubritters"
+  },
+  {
+   "id": "darkfire-gorge-east",
+   "name": "Darkfire Gorge East",
+   "group": "Red Gullet"
+  },
+  {
+   "id": "darkfire-gorge-west",
+   "name": "Darkfire Gorge West",
+   "group": "Red Gullet"
+  },
+  {
+   "id": "onyx-massif",
+   "name": "Onyx Massif",
+   "group": "Red Gullet"
+  },
+  {
+   "id": "red-gullet",
+   "name": "Red Gullet",
+   "group": "Red Gullet"
+  },
+  {
+   "id": "lower-roshamuul",
+   "name": "Lower Roshamuul",
+   "group": "Roshamuul",
+   "monsters": [
+    "Frazzlemaw",
+    "Shock Head",
+    "Silencer"
+   ],
+   "vocations": [
+    "EK",
+    "MK",
+    "RP"
+   ]
+  },
+  {
+   "id": "prison-1",
+   "name": "Prison -1",
+   "group": "Roshamuul"
+  },
+  {
+   "id": "prison-2",
+   "name": "Prison -2",
+   "group": "Roshamuul",
+   "monsters": [
+    "Betrayed Wraith",
+    "Dark Torturer",
+    "Demon Outcast",
+    "Hellhound",
+    "Plaguesmith"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "prison-3",
+   "name": "Prison -3",
+   "group": "Roshamuul"
+  },
+  {
+   "id": "roshamuul-bones",
+   "name": "Roshamuul Bones",
+   "group": "Roshamuul",
+   "monsters": [
+    "Frazzlemaw",
+    "Guzzlemaw",
+    "Silencer"
+   ],
+   "vocations": [
+    "RP"
+   ]
+  },
+  {
+   "id": "roshamuul-mines",
+   "name": "Roshamuul Mines",
+   "group": "Roshamuul",
+   "monsters": [
+    "Feversleep",
+    "Terrorsleep"
+   ],
+   "vocations": [
+    "EK",
+    "RP"
+   ]
+  },
+  {
+   "id": "roshamuul-west",
+   "name": "Roshamuul West",
+   "group": "Roshamuul"
+  },
+  {
+   "id": "shocks",
+   "name": "Shocks",
+   "group": "Roshamuul"
+  },
+  {
+   "id": "upper-roshamuul",
+   "name": "Upper Roshamuul",
+   "group": "Roshamuul",
+   "monsters": [
+    "Choking Fear",
+    "Retching Horror",
+    "Silencer"
+   ],
+   "vocations": [
+    "EK",
+    "RP"
+   ]
+  },
+  {
+   "id": "darklight-core",
+   "name": "Darklight Core",
+   "group": "Rotten Blood"
+  },
+  {
+   "id": "gloom-pillars",
+   "name": "Gloom Pillars",
+   "group": "Rotten Blood"
+  },
+  {
+   "id": "jaded-roots",
+   "name": "Jaded Roots",
+   "group": "Rotten Blood"
+  },
+  {
+   "id": "jaded-roots-small-lap",
+   "name": "Jaded Roots (Small Lap)",
+   "group": "Rotten Blood"
+  },
+  {
+   "id": "putrefactory",
+   "name": "Putrefactory",
+   "group": "Rotten Blood"
+  },
+  {
+   "id": "earth-section",
+   "name": "Earth Section",
+   "group": "Secret Library"
+  },
+  {
+   "id": "energy-section",
+   "name": "Energy Section",
+   "group": "Secret Library"
+  },
+  {
+   "id": "fire-section",
+   "name": "Fire Section",
+   "group": "Secret Library"
+  },
+  {
+   "id": "ice-section",
+   "name": "Ice Section",
+   "group": "Secret Library"
+  },
+  {
+   "id": "brachiodemons",
+   "name": "Brachiodemons",
+   "group": "Soul War"
+  },
+  {
+   "id": "crater",
+   "name": "Crater",
+   "group": "Soul War"
+  },
+  {
+   "id": "dark-thais",
+   "name": "Dark Thais",
+   "group": "Soul War"
+  },
+  {
+   "id": "fishes",
+   "name": "Fishes",
+   "group": "Soul War"
+  },
+  {
+   "id": "rottens-northeast-southwest",
+   "name": "Rottens Northeast Southwest",
+   "group": "Soul War"
+  },
+  {
+   "id": "rottens-northwest-southeast",
+   "name": "Rottens Northwest Southeast",
+   "group": "Soul War"
+  },
+  {
+   "id": "haunted-cellar",
+   "name": "Haunted Cellar",
+   "group": "Spectres"
+  },
+  {
+   "id": "haunted-temple",
+   "name": "Haunted Temple",
+   "group": "Spectres"
+  },
+  {
+   "id": "haunted-tomb",
+   "name": "Haunted Tomb",
+   "group": "Spectres"
+  },
+  {
+   "id": "court-of-summer",
+   "name": "Court Of Summer",
+   "group": "The Dream Courts"
+  },
+  {
+   "id": "court-of-winter",
+   "name": "Court Of Winter",
+   "group": "The Dream Courts"
+  },
+  {
+   "id": "carnisylvans",
+   "name": "Carnisylvans",
+   "group": "Various",
+   "monsters": [
+    "Carnisylvan Sapling",
+    "Dark Carnisylvan",
+    "Hulking Carnisylvan",
+    "Poisonous Carnisylvan"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "crypt-warrior",
+   "name": "Crypt Warrior",
+   "group": "Various"
+  },
+  {
+   "id": "deathlings-gray-beach",
+   "name": "Deathlings Gray Beach",
+   "group": "Various"
+  },
+  {
+   "id": "elite-skeletons",
+   "name": "Elite Skeletons",
+   "group": "Various"
+  },
+  {
+   "id": "grim-reaper-drefia",
+   "name": "Grim Reaper Drefia",
+   "group": "Various"
+  },
+  {
+   "id": "grim-reaper-yalahar",
+   "name": "Grim Reaper Yalahar",
+   "group": "Various"
+  },
+  {
+   "id": "iksupan-last-stand",
+   "name": "Iksupan Last Stand",
+   "group": "Various",
+   "monsters": [
+    "Iks Yapunac",
+    "Mitmah Scout",
+    "Mitmah Seer"
+   ],
+   "vocations": [
+    "ED",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "iksupan-occupied-santuary",
+   "name": "Iksupan Occupied Santuary",
+   "group": "Various"
+  },
+  {
+   "id": "nightmare-isles",
+   "name": "Nightmare Isles",
+   "group": "Various"
+  },
+  {
+   "id": "ravenous-lava-lurker",
+   "name": "Ravenous Lava Lurker",
+   "group": "Various"
+  },
+  {
+   "id": "warzone-1",
+   "name": "Warzone 1",
+   "group": "Warzones"
+  },
+  {
+   "id": "warzone-2",
+   "name": "Warzone 2",
+   "group": "Warzones",
+   "monsters": [
+    "Infected Weeper",
+    "Lava Golem",
+    "Lost Berserker",
+    "Magma Crawler",
+    "Weeper"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "warzone-3",
+   "name": "Warzone 3",
+   "group": "Warzones",
+   "monsters": [
+    "Cliff Strider",
+    "Ironblight",
+    "Lost Berserker",
+    "Orewalker"
+   ],
+   "vocations": [
+    "EK",
+    "RP"
+   ]
+  },
+  {
+   "id": "warzone-4",
+   "name": "Warzone 4",
+   "group": "Warzones",
+   "monsters": [
+    "Chasm Spawn",
+    "Drillworm",
+    "Elder Wyrm",
+    "Lava Lurker",
+    "Mole"
+   ],
+   "vocations": [
+    "MK",
+    "RP"
+   ]
+  },
+  {
+   "id": "warzone-5",
+   "name": "Warzone 5",
+   "group": "Warzones",
+   "monsters": [
+    "Cave Devourer",
+    "High Voltage Elemental",
+    "Tunnel Tyrant"
+   ],
+   "vocations": [
+    "ED",
+    "EK",
+    "MK",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "warzone-6",
+   "name": "Warzone 6",
+   "group": "Warzones",
+   "monsters": [
+    "Deepworm",
+    "Diremaw",
+    "Humongous Fungus",
+    "Spit Nettle"
+   ],
+   "vocations": [
+    "ED",
+    "MS",
+    "RP"
+   ]
+  },
+  {
+   "id": "warzone-7",
+   "name": "Warzone 7",
+   "group": "Warzones"
+  },
+  {
+   "id": "warzone-8",
+   "name": "Warzone 8",
+   "group": "Warzones",
+   "monsters": [
+    "Lavafungus",
+    "Lavaworm",
+    "Streaked Devourer"
+   ],
+   "vocations": [
+    "EK"
+   ]
+  },
+  {
+   "id": "warzone-9",
+   "name": "Warzone 9",
+   "group": "Warzones"
+  },
+  {
+   "id": "werecrocodile-1",
+   "name": "Werecrocodile -1",
+   "group": "Weremonster"
+  },
+  {
+   "id": "werecrocodile-2",
+   "name": "Werecrocodile -2",
+   "group": "Weremonster"
+  },
+  {
+   "id": "werehyaena-1",
+   "name": "Werehyaena -1",
+   "group": "Weremonster"
+  },
+  {
+   "id": "werehyaena-2-north",
+   "name": "Werehyaena -2 North",
+   "group": "Weremonster"
+  },
+  {
+   "id": "werehyaena-2-south",
+   "name": "Werehyaena -2 South",
+   "group": "Weremonster"
+  },
+  {
+   "id": "werelion-1",
+   "name": "Werelion -1",
+   "group": "Weremonster"
+  },
+  {
+   "id": "werelion-2",
+   "name": "Werelion -2",
+   "group": "Weremonster"
+  },
+  {
+   "id": "weretiger-1",
+   "name": "Weretiger -1",
+   "group": "Weremonster"
+  },
+  {
+   "id": "weretiger-2",
+   "name": "Weretiger -2",
+   "group": "Weremonster"
+  },
+  {
    "id": "abdendriel-elf-cave",
    "name": "Ab'Dendriel Elf Cave",
    "monsters": [
@@ -289,19 +1565,6 @@
    ]
   },
   {
-   "id": "carnisylvans",
-   "name": "Carnisylvans",
-   "monsters": [
-    "Carnisylvan Sapling",
-    "Dark Carnisylvan",
-    "Hulking Carnisylvan",
-    "Poisonous Carnisylvan"
-   ],
-   "vocations": [
-    "EK"
-   ]
-  },
-  {
    "id": "carnivoras",
    "name": "Carnivoras",
    "monsters": [
@@ -536,21 +1799,6 @@
    ]
   },
   {
-   "id": "edron-vampires",
-   "name": "Edron Vampires",
-   "monsters": [
-    "Vampire",
-    "Vampire Bride",
-    "Vampire Viscount"
-   ],
-   "vocations": [
-    "ED",
-    "EK",
-    "MS",
-    "RP"
-   ]
-  },
-  {
    "id": "edron-were-mobs",
    "name": "Edron Were Mobs",
    "monsters": [
@@ -582,20 +1830,6 @@
    ]
   },
   {
-   "id": "exotic-cave",
-   "name": "Exotic Cave",
-   "monsters": [
-    "Exotic Bat",
-    "Exotic Cave Spider"
-   ],
-   "vocations": [
-    "ED",
-    "EK",
-    "MS",
-    "RP"
-   ]
-  },
-  {
    "id": "fenrock-dragon-lords",
    "name": "Fenrock Dragon Lords",
    "monsters": [
@@ -606,19 +1840,6 @@
     "EK",
     "MK",
     "RP"
-   ]
-  },
-  {
-   "id": "feru-way",
-   "name": "Feru Way",
-   "monsters": [
-    "Demon",
-    "Grimeleech",
-    "Hellflayer",
-    "Vexclaw"
-   ],
-   "vocations": [
-    "EK"
    ]
   },
   {
@@ -652,32 +1873,6 @@
    "monsters": [
     "Flimsy Lost Soul",
     "Grim Reaper"
-   ],
-   "vocations": [
-    "EK"
-   ]
-  },
-  {
-   "id": "glooth-bandits-east",
-   "name": "Glooth Bandits East",
-   "monsters": [
-    "Glooth Bandit",
-    "Glooth Brigand"
-   ],
-   "vocations": [
-    "ED",
-    "MS",
-    "RP"
-   ]
-  },
-  {
-   "id": "glooth-tower",
-   "name": "Glooth Tower",
-   "monsters": [
-    "Devourer",
-    "Glooth Golem",
-    "Rot Elemental",
-    "Rustheap Golem"
    ],
    "vocations": [
     "EK"
@@ -753,21 +1948,6 @@
    ]
   },
   {
-   "id": "iksupan-last-stand",
-   "name": "Iksupan Last Stand",
-   "monsters": [
-    "Iks Yapunac",
-    "Mitmah Scout",
-    "Mitmah Seer"
-   ],
-   "vocations": [
-    "ED",
-    "MK",
-    "MS",
-    "RP"
-   ]
-  },
-  {
    "id": "infernatil-seal",
    "name": "Infernatil Seal",
    "monsters": [
@@ -792,18 +1972,6 @@
    "vocations": [
     "ED",
     "MS"
-   ]
-  },
-  {
-   "id": "issavi-sewers",
-   "name": "Issavi Sewers",
-   "monsters": [
-    "Black Sphinx Acolyte",
-    "Burning Gladiator",
-    "Priestess of the Wild Sun"
-   ],
-   "vocations": [
-    "EK"
    ]
   },
   {
@@ -898,20 +2066,6 @@
    ]
   },
   {
-   "id": "lower-roshamuul",
-   "name": "Lower Roshamuul",
-   "monsters": [
-    "Frazzlemaw",
-    "Shock Head",
-    "Silencer"
-   ],
-   "vocations": [
-    "EK",
-    "MK",
-    "RP"
-   ]
-  },
-  {
    "id": "marapur-nagas",
    "name": "Marapur Nagas",
    "monsters": [
@@ -932,21 +2086,6 @@
    ],
    "vocations": [
     "EK",
-    "RP"
-   ]
-  },
-  {
-   "id": "medusa-tower",
-   "name": "Medusa Tower",
-   "monsters": [
-    "Behemoth",
-    "Clay Guardian",
-    "Medusa",
-    "Omnivora",
-    "Serpent Spawn"
-   ],
-   "vocations": [
-    "MK",
     "RP"
    ]
   },
@@ -1116,20 +2255,6 @@
    ]
   },
   {
-   "id": "oramond-mountain-hideout",
-   "name": "Oramond Mountain Hideout",
-   "monsters": [
-    "Betrayed Wraith",
-    "Dark Torturer",
-    "Fury",
-    "Lost Soul",
-    "Undead Dragon"
-   ],
-   "vocations": [
-    "EK"
-   ]
-  },
-  {
    "id": "oskayaat-weretigers",
    "name": "Oskayaat Weretigers",
    "monsters": [
@@ -1241,20 +2366,6 @@
    ]
   },
   {
-   "id": "prison-2",
-   "name": "Prison -2",
-   "monsters": [
-    "Betrayed Wraith",
-    "Dark Torturer",
-    "Demon Outcast",
-    "Hellhound",
-    "Plaguesmith"
-   ],
-   "vocations": [
-    "EK"
-   ]
-  },
-  {
    "id": "putrid-mummies",
    "name": "Putrid Mummies",
    "monsters": [
@@ -1281,30 +2392,6 @@
     "ED",
     "MK",
     "MS",
-    "RP"
-   ]
-  },
-  {
-   "id": "roshamuul-bones",
-   "name": "Roshamuul Bones",
-   "monsters": [
-    "Frazzlemaw",
-    "Guzzlemaw",
-    "Silencer"
-   ],
-   "vocations": [
-    "RP"
-   ]
-  },
-  {
-   "id": "roshamuul-mines",
-   "name": "Roshamuul Mines",
-   "monsters": [
-    "Feversleep",
-    "Terrorsleep"
-   ],
-   "vocations": [
-    "EK",
     "RP"
    ]
   },
@@ -1467,19 +2554,6 @@
    ]
   },
   {
-   "id": "upper-roshamuul",
-   "name": "Upper Roshamuul",
-   "monsters": [
-    "Choking Fear",
-    "Retching Horror",
-    "Silencer"
-   ],
-   "vocations": [
-    "EK",
-    "RP"
-   ]
-  },
-  {
    "id": "venore-dragon-lair",
    "name": "Venore Dragon Lair",
    "monsters": [
@@ -1503,92 +2577,6 @@
     "MK",
     "MS",
     "RP"
-   ]
-  },
-  {
-   "id": "warzone-2",
-   "name": "Warzone 2",
-   "monsters": [
-    "Infected Weeper",
-    "Lava Golem",
-    "Lost Berserker",
-    "Magma Crawler",
-    "Weeper"
-   ],
-   "vocations": [
-    "EK"
-   ]
-  },
-  {
-   "id": "warzone-3",
-   "name": "Warzone 3",
-   "monsters": [
-    "Cliff Strider",
-    "Ironblight",
-    "Lost Berserker",
-    "Orewalker"
-   ],
-   "vocations": [
-    "EK",
-    "RP"
-   ]
-  },
-  {
-   "id": "warzone-4",
-   "name": "Warzone 4",
-   "monsters": [
-    "Chasm Spawn",
-    "Drillworm",
-    "Elder Wyrm",
-    "Lava Lurker",
-    "Mole"
-   ],
-   "vocations": [
-    "MK",
-    "RP"
-   ]
-  },
-  {
-   "id": "warzone-5",
-   "name": "Warzone 5",
-   "monsters": [
-    "Cave Devourer",
-    "High Voltage Elemental",
-    "Tunnel Tyrant"
-   ],
-   "vocations": [
-    "ED",
-    "EK",
-    "MK",
-    "MS",
-    "RP"
-   ]
-  },
-  {
-   "id": "warzone-6",
-   "name": "Warzone 6",
-   "monsters": [
-    "Deepworm",
-    "Diremaw",
-    "Humongous Fungus",
-    "Spit Nettle"
-   ],
-   "vocations": [
-    "ED",
-    "MS",
-    "RP"
-   ]
-  },
-  {
-   "id": "warzone-8",
-   "name": "Warzone 8",
-   "monsters": [
-    "Lavafungus",
-    "Lavaworm",
-    "Streaked Devourer"
-   ],
-   "vocations": [
-    "EK"
    ]
   },
   {
@@ -1786,18 +2774,6 @@
    "monsters": [
     "Draken Spellweaver",
     "Draken Warmaster"
-   ],
-   "vocations": [
-    "EK",
-    "MK",
-    "RP"
-   ]
-  },
-  {
-   "id": "prehemoths-wagons-2-3",
-   "name": "Prehemoths Wagons 2-3",
-   "monsters": [
-    "Hulking Prehemoth"
    ],
    "vocations": [
     "EK",

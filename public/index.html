@@ -186,6 +186,7 @@ tr.dsep td{border-top:2px solid var(--frame)}
     <button data-tab="loot" data-i18n="tab_loot">Loot splitter</button>
     <button data-tab="polowania" data-i18n="tab_hunts">Statystyki polowań</button>
     <button data-tab="moje" data-i18n="tab_my">Moje polowania</button>
+    <button data-tab="solo" data-i18n="tab_solo">Solo Hunts</button>
     <button data-tab="dodaj" data-i18n="tab_add">Dodaj drużynę</button>
     <button data-tab="odzyskaj" data-i18n="tab_reclaim">Odzyskaj nick</button>
     <button data-tab="zarzadzaj" data-i18n="tab_manage">Zarządzaj drużyną</button>
@@ -331,6 +332,7 @@ tr.dsep td{border-top:2px solid var(--frame)}
       <p class="note" data-i18n="my_info"></p>
       <label><span data-i18n="lab_mylog">Log z Hunt Analysera (solo)</span><textarea id="myLog" rows="8" autocomplete="off" spellcheck="false"></textarea></label>
       <label><span data-i18n="lab_spot">Nazwa spota</span><input id="mySpot" list="spotList" maxlength="60" autocomplete="off"></label>
+      <label class="chkrow"><input type="checkbox" id="myPublic"><span data-i18n="lab_mypublic">Oznacz tę sesję jako publiczną (będzie widoczna w Solo Hunts po synchronizacji)</span></label>
       <details id="myBonus" open>
         <summary id="myBonusSum"></summary>
         <p class="note" data-i18n="bn_hint_my"></p>
@@ -344,6 +346,46 @@ tr.dsep td{border-top:2px solid var(--frame)}
         <button id="myImportBtn" data-i18n="btn_import">Importuj dane</button>
         <input type="file" id="myImport" accept="application/json,.json" hidden>
       </div>
+    </section>
+    <section class="card form" id="soloCard">
+      <h2 data-i18n="h_solo_share">Udostępnianie wyników (Solo Hunts)</h2>
+      <p class="note" data-i18n="solo_info"></p>
+      <div id="soloOff">
+        <label><span data-i18n="lab_rnick">Nick postaci</span><input id="sNick" maxlength="30" autocomplete="off"></label>
+        <label class="chkrow"><input type="checkbox" id="sConsent"><span data-i18n="solo_consent"></span></label>
+        <p class="note" data-i18n="solo_warn_takeover"></p>
+        <div id="sCodeBox" hidden>
+          <p style="margin:0" id="sWho"></p>
+          <div class="codebox" id="sCode"></div>
+          <ol class="steps">
+            <li data-i18n="s1">Zaloguj się na tibia.com.</li>
+            <li><span data-i18n="r_s2a"></span> <strong id="sNickShow"></strong> <span data-i18n="r_s2b"></span></li>
+            <li data-i18n="s3">Wklej tam kod i zapisz zmiany.</li>
+            <li data-i18n="solo_s4"></li>
+          </ol>
+        </div>
+        <div id="tsBox5" style="margin:6px 0 12px;min-height:65px"></div>
+        <div class="row">
+          <button id="sSend" disabled data-i18n="btn_gen">Generuj kod</button>
+          <button id="sVerify" hidden disabled data-i18n="btn_solo_verify">Zweryfikuj</button>
+          <button id="sReset" hidden data-i18n="btn_reset">Zacznij od nowa</button>
+          <button id="sImportKey" class="mini" data-i18n="btn_solo_import">Importuj plik odzyskiwania</button>
+          <input type="file" id="sKeyFile" accept="application/json,.json" hidden>
+        </div>
+      </div>
+      <div id="soloOn" hidden>
+        <p id="sStatus"></p>
+        <div class="row"><button id="sSync" data-i18n="btn_solo_sync">Synchronizuj teraz</button></div>
+        <label class="chkrow"><input type="checkbox" id="sAuto"><span data-i18n="solo_auto"></span></label>
+        <label class="chkrow"><input type="checkbox" id="sDefPub"><span data-i18n="solo_defpub"></span></label>
+        <div class="row">
+          <button id="sRecov" class="mini" data-i18n="btn_solo_recov">Pobierz plik odzyskiwania</button>
+          <button id="sDelete" class="mini" data-i18n="btn_solo_delete">Usuń moje dane z serwera</button>
+          <button id="sForget" class="mini" data-i18n="btn_solo_forget">Zapomnij klucz w tej przeglądarce</button>
+        </div>
+        <p class="note" data-i18n="solo_recov_warn"></p>
+      </div>
+      <p id="sMsg" role="status"></p>
     </section>
     <div class="filters">
       <div><span class="lab" data-i18n="lab_mperiod">Okres (do doby ostatniej sesji)</span>
@@ -361,6 +403,19 @@ tr.dsep td{border-top:2px solid var(--frame)}
       <section class="card"><h2 id="ttlMy"></h2><div class="chartbox"><canvas id="cMy"></canvas></div></section>
       <section class="card"><h2 data-i18n="h_mymon">Zabite potwory</h2><p><button class="mini" id="myMonAll"></button></p><div class="scroll"><table id="myMon"></table></div></section>
     </div>
+  </div>
+
+  <div class="view" id="v-solo">
+    <p class="note" data-i18n="solo_pub_info"></p>
+    <div class="filters">
+      <div><span class="lab" data-i18n="lab_so_spot">Spot</span><select id="soSpot"></select></div>
+      <div><span class="lab" data-i18n="lab_so_world">Serwer</span><select id="soWorld"></select></div>
+      <div><span class="lab" data-i18n="lab_so_sort">Sortuj wg</span><select id="soSort">
+        <option value="best" data-i18n="so_sort_best">Rekord Raw XP / h</option><option value="avg" data-i18n="so_sort_avg">Średnia Raw XP / h</option>
+        <option value="killsH" data-i18n="so_sort_kills">Zabici / h</option><option value="balanceH" data-i18n="so_sort_bal">Balance / h</option></select></div>
+    </div>
+    <p id="soMsg"></p>
+    <section class="card" id="soCard" hidden><div class="scroll"><table id="soTable"></table></div><p class="note" data-i18n="so_note_unver"></p></section>
   </div>
 
   <div class="view" id="v-dodaj">
@@ -672,6 +727,30 @@ pl: {
   note_chg_s:"Procent pod wartością to zmiana względem poprzedniej sesji w tabeli.", chg_title_s:"Zmiana względem poprzedniej sesji",
   th_total_h:"Razem / h",
   bn_unknown:"Nie ma takiego potwora na liście (sprawdź pisownię).",
+  tab_solo:"Solo Hunts", h_solo_share:"Udostępnianie wyników (Solo Hunts)", th_public:"Publiczna",
+  lab_mypublic:"Oznacz tę sesję jako publiczną (będzie widoczna w Solo Hunts po synchronizacji)",
+  solo_info:"Dobrowolnie i tylko dla sesji, które oznaczysz jako „Publiczna”. Nick potwierdzasz raz kodem w komentarzu postaci na tibia.com i dostajesz klucz zapisany w tej przeglądarce, więc później nie potrzebujesz kolejnych kodów. Publicznie widać: nick, serwer, profesję i level, a dla każdej publicznej sesji spot, datę, czas, Raw XP, liczbę zabitych, balance i bonusy. Nie publikujemy obrażeń, leczenia, loota ani nazw zabitych potworów.",
+  solo_consent:"Rozumiem, że sesje oznaczone jako publiczne będą widoczne dla wszystkich w zakładce Solo Hunts i że mogę je w każdej chwili usunąć z serwera.",
+  solo_warn_takeover:"Uwaga: weryfikacja nicku unieważnia poprzedni klucz i usuwa Twoje sesje z serwera (potem wyślesz je ponownie przyciskiem „Synchronizuj teraz”). Na nowym urządzeniu zamiast kodu możesz zaimportować plik odzyskiwania.",
+  solo_who:"Nick {nick} (serwer {world}). Wpisz poniższy kod w komentarzu tej postaci:", solo_s4:"Wróć tutaj i kliknij „Zweryfikuj”. Po weryfikacji możesz usunąć kod z komentarza.",
+  btn_solo_verify:"Zweryfikuj", btn_solo_import:"Importuj plik odzyskiwania", btn_solo_sync:"Synchronizuj teraz", btn_solo_recov:"Pobierz plik odzyskiwania",
+  btn_solo_delete:"Usuń moje dane z serwera", btn_solo_forget:"Zapomnij klucz w tej przeglądarce",
+  solo_auto:"Synchronizuj automatycznie po każdej zmianie publicznych sesji", solo_defpub:"Nowe sesje domyślnie oznaczaj jako publiczne",
+  solo_recov_warn:"Plik odzyskiwania zawiera Twój klucz: przechowuj go prywatnie. Kto go ma, może wysyłać i usuwać wyniki pod Twoim nickiem.",
+  solo_connected:"Połączono jako {nick} ({world}, {vocation}, level {level}).", solo_counts:"Publicznych sesji na serwerze: {n}, spotów: {s}.",
+  solo_last:"Ostatnia synchronizacja: {when}.", solo_never:"jeszcze nie synchronizowano", solo_dirty:"Masz zmiany, które nie zostały jeszcze zsynchronizowane.",
+  solo_synced:"Zsynchronizowano: publicznych sesji {n}, spotów {s}.", solo_skipped:" Pominięto niepoprawne sesje: {k}.",
+  solo_verified:"Nick potwierdzony. Klucz zapisano w tej przeglądarce.", solo_wiped:" Poprzednie sesje na serwerze zostały usunięte.",
+  solo_deleted:"Dane z serwera usunięte.", solo_forgot:"Klucz usunięty z tej przeglądarki.", solo_key_lost:"Klucz jest nieważny albo wygasł. Zweryfikuj nick ponownie.",
+  solo_import_ok:"Klucz zaimportowano.", solo_import_bad:"Nieprawidłowy plik odzyskiwania.",
+  solo_confirm_delete:"Usunąć z serwera wszystkie Twoje publiczne sesje i klucz? Dane lokalne w przeglądarce zostaną.",
+  solo_confirm_forget:"Zapomnieć klucz w tej przeglądarce? Dane na serwerze zostaną (usuniesz je później albo połączysz się znów plikiem odzyskiwania).",
+  solo_pub_info:"Wyniki polowań graczy solo. Wybierz spot, a zobaczysz wyniki wszystkich, którzy udostępnili tam swoje sesje. Nick każdego gracza jest potwierdzony kodem w komentarzu postaci, ale same wartości zgłaszają gracze i nie są weryfikowane. Chcesz dołączyć? Zakładka „Moje polowania”, sekcja „Udostępnianie wyników”.",
+  lab_so_spot:"Spot", lab_so_world:"Serwer", lab_so_sort:"Sortuj wg", so_pick:"(wybierz spot)", so_spot_opt:"{name} · graczy: {n}", so_all_worlds:"Wszystkie serwery",
+  so_sort_best:"Rekord Raw XP / h", so_sort_avg:"Średnia Raw XP / h", so_sort_kills:"Zabici / h", so_sort_bal:"Balance / h",
+  so_none:"Nikt jeszcze nie udostępnił wyników.", so_none_spot:"Brak wyników dla tych filtrów.", so_loading:"Wczytywanie…", so_err:"Nie udało się pobrać danych. Spróbuj za chwilę.",
+  th_so_player:"Gracz", th_so_world:"Serwer", th_so_voc:"Profesja", th_so_level:"Level", th_so_best:"Rekord Raw XP / h", th_so_avg:"Śr. Raw XP / h", th_so_last:"Ostatnia sesja",
+  so_note_unver:"Wyniki zgłaszają sami gracze: nick jest potwierdzony kodem w komentarzu postaci, ale wartości nie są weryfikowane.",
   also_mine:"Dodaj ten log osobisty także do „Moje polowania” (tylko w tej przeglądarce)", lab_who:"Który gracz to Ty? (jego bonusy z tabeli poniżej trafią do Twoich bonusów)",
   who_none:"(nie wybieram: użyję moich ostatnich bonusów)", btn_mine_only:"Dodaj tylko do Moich polowań", mine_added:"Dodano do „Moje polowania”.",
   mine_dup:"Ten log jest już w „Moje polowania”.", mine_need_spot:"Wpisz nazwę spota, żeby dodać log do „Moje polowania”.", mine_bad:"Nie udało się dodać logu do „Moje polowania”.",
@@ -826,6 +905,30 @@ en: {
   note_chg_s:"The percentage under each value is the change compared with the previous session in the table.", chg_title_s:"Change vs the previous session",
   th_total_h:"Total / h",
   bn_unknown:"This monster is not on the list (check the spelling).",
+  tab_solo:"Solo Hunts", h_solo_share:"Sharing results (Solo Hunts)", th_public:"Public",
+  lab_mypublic:"Mark this session as public (visible in Solo Hunts after syncing)",
+  solo_info:"Voluntary, and only for sessions you mark as “Public”. You confirm your nickname once with a code in the character comment on tibia.com and get a key stored in this browser, so you do not need further codes later. Publicly visible: nickname, server, vocation and level, and for each public session the spot, date, time, Raw XP, number of kills, balance and bonuses. We do not publish damage, healing, loot or the names of killed monsters.",
+  solo_consent:"I understand that sessions marked as public will be visible to everyone in the Solo Hunts tab and that I can remove them from the server at any time.",
+  solo_warn_takeover:"Note: verifying the nickname invalidates the previous key and deletes your sessions from the server (you then send them again with “Sync now”). On a new device you can import the recovery file instead of using a code.",
+  solo_who:"Nickname {nick} (server {world}). Enter the code below in the comment of this character:", solo_s4:"Come back here and click “Verify”. After verification you can remove the code from the comment.",
+  btn_solo_verify:"Verify", btn_solo_import:"Import recovery file", btn_solo_sync:"Sync now", btn_solo_recov:"Download recovery file",
+  btn_solo_delete:"Delete my data from the server", btn_solo_forget:"Forget the key in this browser",
+  solo_auto:"Sync automatically after every change to public sessions", solo_defpub:"Mark new sessions as public by default",
+  solo_recov_warn:"The recovery file contains your key: keep it private. Whoever has it can send and delete results under your nickname.",
+  solo_connected:"Connected as {nick} ({world}, {vocation}, level {level}).", solo_counts:"Public sessions on the server: {n}, spots: {s}.",
+  solo_last:"Last sync: {when}.", solo_never:"not synced yet", solo_dirty:"You have changes that have not been synced yet.",
+  solo_synced:"Synced: public sessions {n}, spots {s}.", solo_skipped:" Skipped invalid sessions: {k}.",
+  solo_verified:"Nickname confirmed. The key has been saved in this browser.", solo_wiped:" The previous sessions on the server were deleted.",
+  solo_deleted:"Data deleted from the server.", solo_forgot:"Key removed from this browser.", solo_key_lost:"The key is invalid or has expired. Verify the nickname again.",
+  solo_import_ok:"Key imported.", solo_import_bad:"Invalid recovery file.",
+  solo_confirm_delete:"Delete all your public sessions and the key from the server? Local data in the browser stays.",
+  solo_confirm_forget:"Forget the key in this browser? The data on the server stays (you can delete it later or reconnect with the recovery file).",
+  solo_pub_info:"Results of solo players’ hunts. Choose a spot to see the results of everyone who shared their sessions there. Each player’s nickname is confirmed with a code in the character comment, but the values are reported by the players and not verified. Want to join? “My hunts” tab, “Sharing results” section.",
+  lab_so_spot:"Spot", lab_so_world:"Server", lab_so_sort:"Sort by", so_pick:"(choose a spot)", so_spot_opt:"{name} · players: {n}", so_all_worlds:"All servers",
+  so_sort_best:"Raw XP / h record", so_sort_avg:"Average Raw XP / h", so_sort_kills:"Kills / h", so_sort_bal:"Balance / h",
+  so_none:"Nobody has shared results yet.", so_none_spot:"No results for these filters.", so_loading:"Loading…", so_err:"Could not fetch the data. Try again in a moment.",
+  th_so_player:"Player", th_so_world:"Server", th_so_voc:"Vocation", th_so_level:"Level", th_so_best:"Raw XP / h record", th_so_avg:"Avg Raw XP / h", th_so_last:"Last session",
+  so_note_unver:"The results are reported by the players themselves: the nickname is confirmed with a code in the character comment, but the values are not verified.",
   also_mine:"Also add this personal log to “My hunts” (in this browser only)", lab_who:"Which player are you? (their bonuses from the table below go to your bonuses)",
   who_none:"(none: use my latest bonuses)", btn_mine_only:"Add to My hunts only", mine_added:"Added to “My hunts”.",
   mine_dup:"This log is already in “My hunts”.", mine_need_spot:"Enter the spot name to add the log to “My hunts”.", mine_bad:"Could not add the log to “My hunts”.",
@@ -856,6 +959,7 @@ function refreshLang(){
   if(lootRefresh) lootRefresh();
   if(manageRefresh) manageRefresh();
   if(myRefresh) myRefresh();
+  if(soloRefresh) soloRefresh();
 }
 // ========================================
 
@@ -941,6 +1045,7 @@ async function load(){
   initHunts();
   initManage();
   initMy();
+  initSolo();
 }
 
 const fmtDay = d => `${d.slice(8)}.${d.slice(5,7)}.${d.slice(0,4)}`;
@@ -1639,7 +1744,7 @@ function mountLootTs(){
   mount();
 }
 function initLoot(){
-  $("spotList").innerHTML = spotNames.map(n=>`<option value="${esc(n)}">`).join("");
+  refreshSpotList();
   $("lLog").oninput = lButtons; $("lSpot").oninput = lButtons; $("lPLog").oninput = lButtons;
   $("lMakeTeam").onclick = () => {
     if(!lParsed) return;
@@ -2066,7 +2171,7 @@ function myPctChange(cur, old){
 const MY_KEY = "myHunts";
 let myOpen = new Set(), myHunts = [], myPeriod = "30", mySpotF = "", myMetric = "killsH", myRefresh = null;
 function myLoad(){ try{ const d = JSON.parse(store.get(MY_KEY)||"[]"); myHunts = Array.isArray(d) ? d : []; }catch(e){ myHunts = []; } }
-function mySave(){ const txt = JSON.stringify(myHunts); store.set(MY_KEY, txt); return store.get(MY_KEY) === txt; }
+function mySave(){ const txt = JSON.stringify(myHunts); store.set(MY_KEY, txt); soloChanged(); return store.get(MY_KEY) === txt; }
 const myName = s => s.charAt(0).toUpperCase() + s.slice(1);
 const myMetrics = ["killsH","rawXpH","balanceH","kills"];
 const myRate = (a, m) => m==="kills" ? a.kills : a[m];
@@ -2175,9 +2280,10 @@ function renderMy(){
   renderMonsterTree("myMon", "myMonAll", list, myOpen);
 
   // sesje
-  $("mySess").innerHTML = `<thead><tr><th class="l">${t("th_when")}</th><th class="l">${t("th_spot")}</th><th class="r">${t("th_dur")}</th><th class="r">${t("th_kills")}</th><th class="r">${t("th_killsH")}</th><th class="r">${t("th_rawxph")}</th><th class="r">${t("th_bal")}</th><th class="l">${t("th_bonus")}</th><th></th></tr></thead><tbody>`+
+  $("mySess").innerHTML = `<thead><tr><th class="l">${t("th_when")}</th><th class="l">${t("th_spot")}</th><th class="r">${t("th_dur")}</th><th class="r">${t("th_kills")}</th><th class="r">${t("th_killsH")}</th><th class="r">${t("th_rawxph")}</th><th class="r">${t("th_bal")}</th><th class="l">${t("th_bonus")}</th><th class="r">${t("th_public")}</th><th></th></tr></thead><tbody>`+
     [...list].sort((a,b)=>b.start.localeCompare(a.start)).map(s=>{ const h = s.durationSec/3600;
-      return `<tr><td class="l">${esc(s.start.replace("T"," ").slice(0,16))}</td><td class="l">${esc(s.spot)}</td><td class="r">${hms(s.durationSec)}</td><td class="r">${fmtAbs(s.killsTotal)}</td><td class="r">${fmtAbs(s.killsTotal/h)}</td><td class="r">${fmtAbs(s.rawXp/h)}</td><td class="r ${cls(s.balance)}">${fmt(s.balance)}</td><td class="l">${bnIconsFor("me", [{bonuses:{me:s.bonuses||{}}, players:[{name:"me"}]}]) || "–"}</td><td class="r"><button class="mini" data-edit="${esc(s.id)}" title="${esc(t("my_edit_bonus"))}">✎</button> <button class="mini" data-del="${esc(s.id)}">${t("btn_del")}</button></td></tr>`; }).join("")+`</tbody>`;
+      return `<tr><td class="l">${esc(s.start.replace("T"," ").slice(0,16))}</td><td class="l">${esc(s.spot)}</td><td class="r">${hms(s.durationSec)}</td><td class="r">${fmtAbs(s.killsTotal)}</td><td class="r">${fmtAbs(s.killsTotal/h)}</td><td class="r">${fmtAbs(s.rawXp/h)}</td><td class="r ${cls(s.balance)}">${fmt(s.balance)}</td><td class="l">${bnIconsFor("me", [{bonuses:{me:s.bonuses||{}}, players:[{name:"me"}]}]) || "–"}</td><td class="r"><input type="checkbox" data-pub="${esc(s.id)}"${s.public===true?" checked":""} title="${esc(t("lab_mypublic"))}"></td><td class="r"><button class="mini" data-edit="${esc(s.id)}" title="${esc(t("my_edit_bonus"))}">✎</button> <button class="mini" data-del="${esc(s.id)}">${t("btn_del")}</button></td></tr>`; }).join("")+`</tbody>`;
+  document.querySelectorAll("#mySess [data-pub]").forEach(c=>c.onchange=()=>{ const x = myHunts.find(y=>y.id===c.dataset.pub); if(!x) return; x.public = c.checked; mySave(); soloRender(); });
   document.querySelectorAll("#mySess [data-edit]").forEach(b=>b.onclick=()=>{
     const s = myHunts.find(x => x.id === b.dataset.edit); if(!s) return;
     myEditId = s.id; myBon = myBonClone(s.bonuses); $("myBonus").open = true; renderMyBonus(); updateMyEditUI(); myButtons();
@@ -2243,6 +2349,7 @@ function initMy(){
     const s = myMakeSession(p, normS($("mySpot").value), SS_HOUR);
     if(myHunts.some(x=>x.id===s.id)){ mySetMsg(t("my_dup"), "err"); return; }
     const bc = myBonClean(myBon); if(bc) s.bonuses = bc;
+    s.public = $("myPublic").checked; $("myPublic").checked = soloPrefs.defPub;
     store.set("myBonusMem", JSON.stringify(bc || {}));   // przy następnej sesji podpowiem te same bonusy
     myHunts.push(s);
     if(!mySave()){ mySetMsg(t("my_nostore"), "err"); }
@@ -2273,7 +2380,7 @@ function initMy(){
         if(myHunts.some(x=>x.id===s.id)){ dup++; continue; }
         myHunts.push({id:s.id, spot:normS(s.spot).slice(0,60), day:myNaiveDay(s.start.slice(0,19).split(/[-T:]/).map(Number), SS_HOUR), start:s.start.slice(0,19),
           durationSec:s.durationSec, rawXp:s.rawXp, xp:s.xp, loot:s.loot, supplies:s.supplies, balance:s.balance, damage:s.damage, healing:s.healing,
-          kills:Object.fromEntries(Object.entries(s.kills).filter(([k,v])=>Number.isFinite(v)).map(([k,v])=>[String(k).toLowerCase().slice(0,60), v])), killsTotal:s.killsTotal, added:Date.now(), ...(myBonClean(s.bonuses && typeof s.bonuses === "object" ? {prey:s.bonuses.prey, bounty:s.bonuses.bounty, elite:s.bonuses.elite} : null) ? {bonuses: myBonClean({prey:s.bonuses.prey, bounty:s.bonuses.bounty, elite:s.bonuses.elite})} : {})});
+          kills:Object.fromEntries(Object.entries(s.kills).filter(([k,v])=>Number.isFinite(v)).map(([k,v])=>[String(k).toLowerCase().slice(0,60), v])), killsTotal:s.killsTotal, added:Date.now(), ...(s.public === true ? {public:true} : {}), ...(myBonClean(s.bonuses && typeof s.bonuses === "object" ? {prey:s.bonuses.prey, bounty:s.bonuses.bounty, elite:s.bonuses.elite} : null) ? {bonuses: myBonClean({prey:s.bonuses.prey, bounty:s.bonuses.bounty, elite:s.bonuses.elite})} : {})});
         added++;
       }
       mySave(); mySetMsg(t("my_imported",{n:added, d:dup}), "ok"); renderMy();
@@ -2283,16 +2390,212 @@ function initMy(){
   myButtons(); renderMy(); renderMyBonus(); updateMyEditUI();
 }
 
-const TABS = ["przeglad","druzyny","profesje","loot","polowania","moje","dodaj","odzyskaj","zarzadzaj"];
+// ----- Solo Hunts: udostępnianie wyników (klucz gracza) i publiczna zakładka -----
+const SOLO_KEY = "soloKey", SOLO_PREFS = "soloPrefs";
+let soloKeyData = null, soloPrefs = {auto:false, defPub:false}, sPending = null, sTok = null, sTsId = null, sTsMounted = false, sBusy = false, soloDirty = false, soloRefresh = null, soloTimer = null;
+let soloSpots = [], soSpotsAt = 0, soRows = [], soSlug = "", soOpen = new Set(), soSess = {};
+function soloLoad(){
+  try{ soloKeyData = JSON.parse(store.get(SOLO_KEY) || "null"); if(soloKeyData && !(soloKeyData.nick && soloKeyData.key)) soloKeyData = null; }catch(e){ soloKeyData = null; }
+  try{ soloPrefs = {auto:false, defPub:false, ...JSON.parse(store.get(SOLO_PREFS) || "{}")}; }catch(e){}
+}
+const soloStore = () => store.set(SOLO_KEY, soloKeyData ? JSON.stringify(soloKeyData) : "");
+const soloPrefSave = () => store.set(SOLO_PREFS, JSON.stringify(soloPrefs));
+function sSetMsg(text, kind){ $("sMsg").textContent = text || ""; $("sMsg").className = kind || ""; }
+async function soloFetch(path, body, withTs){
+  const payload = {...body, lang}; if(withTs) payload.turnstileToken = sTok;
+  try{
+    const r = await fetch(path, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify(payload)});
+    let d = {}; try{ d = await r.json(); }catch(e){}
+    return {ok:r.ok, status:r.status, data:d};
+  }catch(e){ return {ok:false, status:0, data:{errors:[t("err_conn")]}}; }
+}
+const soloErr = r => (r.data.errors || [t("err_generic")]).join(" ");
+function soloKeyLost(){ soloKeyData = null; soloStore(); soloRender(); sSetMsg(t("solo_key_lost"), "err"); }
+// publiczne sesje w postaci wysyłanej na serwer (bez obrażeń, leczenia, loota i nazw potworów)
+const soloPublic = () => myHunts.filter(s => s.public === true).map(s => ({id:s.id, spot:s.spot, start:s.start, durationSec:s.durationSec, rawXp:s.rawXp, killsTotal:s.killsTotal, balance:s.balance, ...(s.bonuses ? {bonuses:s.bonuses} : {})}));
+async function soloSyncNow(showMsg){
+  if(!soloKeyData || sBusy) return;
+  sBusy = true; if(showMsg) sSetMsg(t("checking"));
+  const r = await soloFetch("/api/solo/sync", {nick:soloKeyData.nick, key:soloKeyData.key, sessions:soloPublic()});
+  sBusy = false;
+  if(r.ok){
+    soloKeyData.count = r.data.count; soloKeyData.spots = r.data.spots; soloKeyData.synced = Date.now(); soloDirty = false; soloStore();
+    sSetMsg(t("solo_synced",{n:r.data.count, s:r.data.spots}) + (r.data.skipped ? t("solo_skipped",{k:r.data.skipped}) : ""), "ok");
+  } else if(r.status === 401) soloKeyLost();
+  else sSetMsg(soloErr(r), "err");
+  soloRender();
+}
+function soloChanged(){   // wywoływane po każdym zapisie sesji lokalnych
+  if(!soloKeyData) return;
+  soloDirty = true;
+  if(soloPrefs.auto){ clearTimeout(soloTimer); soloTimer = setTimeout(() => soloSyncNow(false), 1500); }
+  soloRender();
+}
+function sButtons(){
+  const nickOk = NICK_OK.test(normS($("sNick").value)), c = $("sConsent").checked;
+  $("sSend").disabled = sBusy || !nickOk || !c || !sTok; $("sVerify").disabled = sBusy || !c || !sTok;
+}
+function soloRender(){
+  const on = !!soloKeyData;
+  $("soloOff").hidden = on; $("soloOn").hidden = !on;
+  $("sAuto").checked = !!soloPrefs.auto; $("sDefPub").checked = !!soloPrefs.defPub;
+  if(on){ const k = soloKeyData;
+    $("sStatus").innerHTML = esc(t("solo_connected",{nick:k.nick, world:k.world||"?", vocation:k.vocation||"?", level:k.level||"?"})) + "<br>" +
+      esc(t("solo_counts",{n:k.count||0, s:k.spots||0}) + " " + t("solo_last",{when:k.synced ? fmtTime(new Date(k.synced)) : t("solo_never")})) +
+      (soloDirty ? `<br><span class="err">${esc(t("solo_dirty"))}</span>` : ""); }
+  else {
+    $("sCodeBox").hidden = !sPending; $("sSend").hidden = !!sPending; $("sVerify").hidden = !sPending; $("sReset").hidden = !sPending; $("sNick").disabled = !!sPending;
+    if(sPending){ $("sWho").textContent = t("solo_who",{nick:sPending.nick, world:sPending.world}); $("sCode").textContent = sPending.code; $("sNickShow").textContent = sPending.nick; }
+    sButtons();
+  }
+}
+function mountSoloTs(){
+  if(sTsMounted || soloKeyData) return;
+  if(TURNSTILE_SITEKEY.startsWith("WKLEJ")){ sSetMsg(t("err_ts_conf"), "err"); return; }
+  sTsMounted = true; let tries = 0;
+  const mount = () => {
+    if(window.turnstile){
+      sTsId = turnstile.render("#tsBox5", {sitekey:TURNSTILE_SITEKEY, theme:"dark", language:lang,
+        callback:x=>{ sTok=x; sButtons(); }, "expired-callback":()=>{ sTok=null; sButtons(); }, "error-callback":()=>{ sTok=null; sButtons(); }});
+    } else if(tries++ < 50) setTimeout(mount, 200); else sSetMsg(t("err_ts_load"), "err");
+  };
+  mount();
+}
+const sTsReset = () => { sTok = null; sButtons(); try{ if(window.turnstile && sTsId!==null) turnstile.reset(sTsId); }catch(e){} };
+function initSolo(){
+  soloLoad();
+  $("myPublic").checked = soloPrefs.defPub;
+  $("sNick").value = (soloKeyData && soloKeyData.nick) || store.get("myNick") || "";
+  $("sNick").oninput = sButtons; $("sConsent").onchange = sButtons;
+  $("sSend").onclick = async () => {
+    sBusy = true; sButtons(); sSetMsg(t("checking"));
+    const r = await soloFetch("/api/solo/challenge", {nick:normS($("sNick").value)}, true); sBusy = false; sTsReset();
+    if(!r.ok){ sSetMsg(soloErr(r), "err"); return; }
+    sPending = {nick:r.data.nick, world:r.data.world, code:r.data.code, t:r.data.t}; sSetMsg(""); soloRender();
+  };
+  $("sVerify").onclick = async () => {
+    sBusy = true; sButtons(); sSetMsg(t("checking"));
+    const r = await soloFetch("/api/solo/verify", {nick:sPending.nick, t:sPending.t}, true); sBusy = false; sTsReset();
+    if(!r.ok){ sSetMsg(soloErr(r), "err"); return; }
+    const d = r.data;
+    soloKeyData = {nick:d.nick, key:d.key, world:d.world, vocation:d.vocation, level:d.level, created:Date.now(), count:0, spots:0, synced:0};
+    soloStore(); sPending = null; soloDirty = false; soloRender();
+    sSetMsg(t("solo_verified") + (d.wiped ? t("solo_wiped") : ""), "ok");
+    if(soloPublic().length) soloSyncNow(false);   // od razu wysyłamy sesje już oznaczone jako publiczne
+  };
+  $("sReset").onclick = () => { sPending = null; sSetMsg(""); soloRender(); };
+  $("sSync").onclick = () => soloSyncNow(true);
+  $("sAuto").onchange = () => { soloPrefs.auto = $("sAuto").checked; soloPrefSave(); if(soloPrefs.auto && soloDirty) soloSyncNow(false); };
+  $("sDefPub").onchange = () => { soloPrefs.defPub = $("sDefPub").checked; soloPrefSave(); $("myPublic").checked = soloPrefs.defPub; };
+  $("sRecov").onclick = () => {
+    const k = soloKeyData; if(!k) return;
+    const blob = new Blob([JSON.stringify({type:"teamstibia-solo-key", version:1, nick:k.nick, key:k.key, world:k.world, vocation:k.vocation, level:k.level}, null, 1)], {type:"application/json"});
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "solo-klucz-" + k.nick.replace(/[^A-Za-z0-9]+/g, "-") + ".json"; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  $("sImportKey").onclick = () => $("sKeyFile").click();
+  $("sKeyFile").onchange = async e => {
+    const f = e.target.files[0]; if(!f) return;
+    const text = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => res(""); r.readAsText(f); }); e.target.value = "";
+    let d = null; try{ d = JSON.parse(text); }catch(err){}
+    if(!d || d.type !== "teamstibia-solo-key" || !NICK_OK.test(String(d.nick||"")) || typeof d.key !== "string"){ sSetMsg(t("solo_import_bad"), "err"); return; }
+    const r = await soloFetch("/api/solo/status", {nick:d.nick, key:d.key});
+    if(!r.ok){ sSetMsg(r.status === 401 ? t("solo_key_lost") : soloErr(r), "err"); return; }
+    soloKeyData = {nick:r.data.nick, key:d.key, world:r.data.world, vocation:r.data.vocation, level:r.data.level, created:Date.now(), count:r.data.count, spots:r.data.spots, synced:r.data.synced};
+    soloStore(); soloRender(); sSetMsg(t("solo_import_ok"), "ok");
+  };
+  $("sDelete").onclick = async () => {
+    if(!soloKeyData || !confirm(t("solo_confirm_delete"))) return;
+    const r = await soloFetch("/api/solo/delete", {nick:soloKeyData.nick, key:soloKeyData.key});
+    if(r.ok || r.status === 401){ soloKeyData = null; soloStore(); soloRender(); sSetMsg(t("solo_deleted"), "ok"); } else sSetMsg(soloErr(r), "err");
+  };
+  $("sForget").onclick = () => { if(!soloKeyData || !confirm(t("solo_confirm_forget"))) return; soloKeyData = null; soloStore(); soloRender(); sSetMsg(t("solo_forgot"), "ok"); };
+  soloRefresh = () => { sSetMsg(""); soloRender(); };
+  soloRender();
+  if(soloKeyData) soloFetch("/api/solo/status", {nick:soloKeyData.nick, key:soloKeyData.key}).then(r => {   // odświeżenie liczników; 401 = klucz nieważny
+    if(r.ok){ Object.assign(soloKeyData, {world:r.data.world, vocation:r.data.vocation, level:r.data.level, count:r.data.count, spots:r.data.spots, synced:r.data.synced}); soloStore(); soloRender(); }
+    else if(r.status === 401) soloKeyLost(); });
+  initSoloTab();
+}
+
+// ----- publiczna zakładka Solo Hunts -----
+function refreshSpotList(){   // podpowiedzi spotów: lista z pliku i spoty wpisane przez graczy (przyjmujemy też dowolną własną nazwę)
+  const seen = new Set(), names = [];
+  [...spotNames, ...soloSpots.map(x => x.name)].forEach(n => { const k = n.toLowerCase().replace(/[^a-z0-9]+/g, ""); if(k && !seen.has(k)){ seen.add(k); names.push(n); } });
+  $("spotList").innerHTML = names.map(n => `<option value="${esc(n)}">`).join("");
+}
+async function soLoadSpots(){
+  if(Date.now() - soSpotsAt < 60000 && soloSpots.length) return true;
+  try{ const r = await fetch("/api/solo/spots"); if(!r.ok) return false; soloSpots = (await r.json()).spots || []; soSpotsAt = Date.now(); refreshSpotList(); return true; }catch(e){ return false; }
+}
+function soFillSpots(){
+  const cur = soSlug;
+  $("soSpot").innerHTML = `<option value="">${esc(t("so_pick"))}</option>` + soloSpots.map(x => `<option value="${esc(x.slug)}">${esc(t("so_spot_opt",{name:x.name, n:x.players}))}</option>`).join("");
+  $("soSpot").value = soloSpots.some(x => x.slug === cur) ? cur : "";
+}
+async function soTabShow(){
+  $("soMsg").textContent = t("so_loading");
+  const ok = await soLoadSpots();
+  $("soMsg").textContent = ok ? (soloSpots.length ? "" : t("so_none")) : t("so_err");
+  soFillSpots(); $("soWorld").innerHTML = `<option value="">${esc(t("so_all_worlds"))}</option>`;
+  if(soSlug && soloSpots.some(x => x.slug === soSlug)) soLoadSpot(soSlug); else $("soCard").hidden = true;
+}
+async function soLoadSpot(slug){
+  soSlug = slug; soOpen = new Set(); soSess = {};
+  if(!slug){ $("soCard").hidden = true; return; }
+  $("soMsg").textContent = t("so_loading");
+  try{ const r = await fetch("/api/solo/spot?slug=" + encodeURIComponent(slug)); if(!r.ok) throw 0; soRows = (await r.json()).rows || []; $("soMsg").textContent = ""; }
+  catch(e){ soRows = []; $("soMsg").textContent = t("so_err"); $("soCard").hidden = true; return; }
+  const worlds = [...new Set(soRows.map(x => x.world).filter(Boolean))].sort(), cur = $("soWorld").value;
+  $("soWorld").innerHTML = `<option value="">${esc(t("so_all_worlds"))}</option>` + worlds.map(w => `<option value="${esc(w)}">${esc(w)}</option>`).join(""); $("soWorld").value = worlds.includes(cur) ? cur : "";
+  soRender();
+}
+function soRender(){
+  const w = $("soWorld").value, key = $("soSort").value;
+  const rows = soRows.filter(x => !w || x.world === w).sort((a,b) => (b[key]||0) - (a[key]||0));
+  $("soCard").hidden = false;
+  if(!rows.length){ $("soTable").innerHTML = `<tbody><tr><td class="l">${esc(t("so_none_spot"))}</td></tr></tbody>`; return; }
+  const nickKey = x => soSlug + "|" + x.nick.toLowerCase();
+  $("soTable").innerHTML = `<thead><tr><th class="l">${t("th_so_player")}</th><th class="l">${t("th_so_world")}</th><th class="l">${t("th_so_voc")}</th><th class="r">${t("th_so_level")}</th><th class="r">${t("th_sessions")}</th><th class="r">${t("th_hours")}</th><th class="r">${t("th_so_best")}</th><th class="r">${t("th_so_avg")}</th><th class="r">${t("th_killsH")}</th><th class="r">${t("mc_balanceH")}</th><th class="l">${t("th_so_last")}</th></tr></thead><tbody>`+
+    rows.map(x => { const k = nickKey(x), open = soOpen.has(k);
+      const head = `<tr class="mrow"><td class="l"><button class="tog" data-so="${esc(x.nick)}" aria-expanded="${open}">${open?"−":"+"}</button>${esc(x.nick)}</td><td class="l">${esc(x.world||"")}</td><td class="l">${esc(x.vocation||"")}</td><td class="r">${x.level||"–"}</td><td class="r">${x.sessions}</td><td class="r">${fmtDur(Math.round(x.hours*60))}</td><td class="r">${x.best?`<strong>${fmtAbs(x.best)}</strong><div class="ss">${esc((x.bestAt||"").replace("T"," ").slice(0,10))}</div>`:"–"}</td><td class="r">${fmtAbs(x.avg)}</td><td class="r">${fmtAbs(x.killsH)}</td><td class="r ${cls(x.balanceH)}">${fmt(x.balanceH)}</td><td class="l">${esc((x.last||"").replace("T"," ").slice(0,16))}</td></tr>`;
+      return head + (open ? soSessRows(x) : ""); }).join("")+`</tbody>`;
+  $("soTable").querySelectorAll("[data-so]").forEach(b => b.onclick = () => soToggle(b.dataset.so));
+}
+function soSessRows(x){
+  const list = soSess[soSlug + "|" + x.nick.toLowerCase()];
+  if(!list) return `<tr class="mday"><td class="l" colspan="11">${esc(t("so_loading"))}</td></tr>`;
+  return list.map(s => { const h = s.durationSec/3600;
+    return `<tr class="mday"><td class="l">${esc(s.start.replace("T"," ").slice(0,16))}</td><td class="l" colspan="3">${esc(s.spot)}</td><td class="r">${fmtDur(Math.round(s.durationSec/60))}</td><td class="r"></td><td class="r">${fmtAbs(s.rawXp/h)}</td><td class="r"></td><td class="r">${fmtAbs(s.killsTotal/h)}</td><td class="r ${cls(s.balance)}">${fmt(s.balance/h)}</td><td class="l">${bnIconsFor("me", [{bonuses:{me:s.bonuses||{}}, players:[{name:"me"}]}])}</td></tr>`; }).join("");
+}
+async function soToggle(nick){
+  const k = soSlug + "|" + nick.toLowerCase();
+  if(soOpen.has(k)){ soOpen.delete(k); soRender(); return; }
+  soOpen.add(k); soRender();
+  if(!soSess[k]){
+    try{ const r = await fetch(`/api/solo/sessions?slug=${encodeURIComponent(soSlug)}&nick=${encodeURIComponent(nick)}`); soSess[k] = r.ok ? ((await r.json()).sessions || []) : []; }catch(e){ soSess[k] = []; }
+    soRender();
+  }
+}
+function initSoloTab(){
+  $("soSpot").onchange = () => soLoadSpot($("soSpot").value);
+  $("soWorld").onchange = soRender; $("soSort").onchange = soRender;
+  const prev = soloRefresh;
+  soloRefresh = () => { prev && prev(); if(!$("v-solo").hidden && $("v-solo").classList.contains("act")){ soFillSpots(); if(soSlug) soRender(); } };
+}
+
+const TABS = ["przeglad","druzyny","profesje","loot","polowania","moje","solo","dodaj","odzyskaj","zarzadzaj"];
 function showTab(t){
   if(!TABS.includes(t)) t = "przeglad";
   document.querySelectorAll(".view").forEach(v=>v.classList.toggle("act", v.id==="v-"+t));
   document.querySelectorAll("[data-tab]").forEach(b=>b.classList.toggle("on", b.dataset.tab===t));
-  const noFilters = ["dodaj","odzyskaj","loot","zarzadzaj","moje"].includes(t), noMeta = noFilters || t==="polowania";
+  const noFilters = ["dodaj","odzyskaj","loot","zarzadzaj","moje","solo"].includes(t), noMeta = noFilters || t==="polowania";
   $("presetsWrap").style.display = noFilters ? "none" : "";
   if(t==="odzyskaj") mountReclaimTs();
   if(t==="loot") mountLootTs();
-  if(t==="moje") bnMonListFor($("myLog").value, $("mySpot").value);
+  if(t==="moje"){ bnMonListFor($("myLog").value, $("mySpot").value); mountSoloTs(); }
+  if(t==="moje" || t==="loot") soLoadSpots();   // podpowiedzi spotów wpisanych przez innych graczy (pobierane dopiero przy wejściu na te zakładki)
+  if(t==="solo") soTabShow();
   if(t==="loot" && lParsed) bnMonList();
   if(t==="zarzadzaj") mountManageTs();
   $("metricWrap").style.display = (t==="przeglad" || t==="druzyny") ? "" : "none";

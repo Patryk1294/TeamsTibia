@@ -410,6 +410,9 @@ tr.dsep td{border-top:2px solid var(--frame)}
     <div class="filters">
       <div><span class="lab" data-i18n="lab_so_spot">Spot</span><select id="soSpot"></select></div>
       <div><span class="lab" data-i18n="lab_so_world">Serwer</span><select id="soWorld"></select></div>
+      <div><span class="lab" data-i18n="lab_so_bonus">Bonusy</span><select id="soBonus">
+        <option value="" data-i18n="so_b_all">Wszyscy</option><option value="bounty" data-i18n="so_b_bounty">z Bounty Task</option>
+        <option value="elite" data-i18n="so_b_elite">z Elite Bounty Task</option><option value="prey" data-i18n="so_b_prey">z Prey</option></select></div>
       <div><span class="lab" data-i18n="lab_so_sort">Sortuj wg</span><select id="soSort">
         <option value="best" data-i18n="so_sort_best">Rekord Raw XP / h</option><option value="avg" data-i18n="so_sort_avg">Średnia Raw XP / h</option>
         <option value="killsH" data-i18n="so_sort_kills">Zabici / h</option><option value="balanceH" data-i18n="so_sort_bal">Balance / h</option></select></div>
@@ -746,6 +749,7 @@ pl: {
   solo_confirm_delete:"Usunąć z serwera wszystkie Twoje publiczne sesje i klucz? Dane lokalne w przeglądarce zostaną.",
   solo_confirm_forget:"Zapomnieć klucz w tej przeglądarce? Dane na serwerze zostaną (usuniesz je później albo połączysz się znów plikiem odzyskiwania).",
   solo_pub_info:"Wyniki polowań graczy solo. Wybierz spot, a zobaczysz wyniki wszystkich, którzy udostępnili tam swoje sesje. Nick każdego gracza jest potwierdzony kodem w komentarzu postaci, ale same wartości zgłaszają gracze i nie są weryfikowane. Chcesz dołączyć? Zakładka „Moje polowania”, sekcja „Udostępnianie wyników”.",
+  lab_so_bonus:"Bonusy", so_b_all:"Wszyscy", so_b_bounty:"z Bounty Task", so_b_elite:"z Elite Bounty Task", so_b_prey:"z Prey",
   lab_so_spot:"Spot", lab_so_world:"Serwer", lab_so_sort:"Sortuj wg", so_pick:"(wybierz spot)", so_spot_opt:"{name} · graczy: {n}", so_all_worlds:"Wszystkie serwery",
   so_sort_best:"Rekord Raw XP / h", so_sort_avg:"Średnia Raw XP / h", so_sort_kills:"Zabici / h", so_sort_bal:"Balance / h",
   so_none:"Nikt jeszcze nie udostępnił wyników.", so_none_spot:"Brak wyników dla tych filtrów.", so_loading:"Wczytywanie…", so_err:"Nie udało się pobrać danych. Spróbuj za chwilę.",
@@ -924,6 +928,7 @@ en: {
   solo_confirm_delete:"Delete all your public sessions and the key from the server? Local data in the browser stays.",
   solo_confirm_forget:"Forget the key in this browser? The data on the server stays (you can delete it later or reconnect with the recovery file).",
   solo_pub_info:"Results of solo players’ hunts. Choose a spot to see the results of everyone who shared their sessions there. Each player’s nickname is confirmed with a code in the character comment, but the values are reported by the players and not verified. Want to join? “My hunts” tab, “Sharing results” section.",
+  lab_so_bonus:"Bonuses", so_b_all:"Everyone", so_b_bounty:"with Bounty Task", so_b_elite:"with Elite Bounty Task", so_b_prey:"with Prey",
   lab_so_spot:"Spot", lab_so_world:"Server", lab_so_sort:"Sort by", so_pick:"(choose a spot)", so_spot_opt:"{name} · players: {n}", so_all_worlds:"All servers",
   so_sort_best:"Raw XP / h record", so_sort_avg:"Average Raw XP / h", so_sort_kills:"Kills / h", so_sort_bal:"Balance / h",
   so_none:"Nobody has shared results yet.", so_none_spot:"No results for these filters.", so_loading:"Loading…", so_err:"Could not fetch the data. Try again in a moment.",
@@ -2552,21 +2557,32 @@ async function soLoadSpot(slug){
 }
 function soRender(){
   const w = $("soWorld").value, key = $("soSort").value;
-  const rows = soRows.filter(x => !w || x.world === w).sort((a,b) => (b[key]||0) - (a[key]||0));
+  const bf = $("soBonus").value, hasB = x => bf === "bounty" ? x.bounty > 0 : bf === "elite" ? x.elite > 0 : bf === "prey" ? Object.keys(x.prey || {}).length > 0 : true;
+  const rows = soRows.filter(x => (!w || x.world === w) && hasB(x)).sort((a,b) => (b[key]||0) - (a[key]||0));
   $("soCard").hidden = false;
   if(!rows.length){ $("soTable").innerHTML = `<tbody><tr><td class="l">${esc(t("so_none_spot"))}</td></tr></tbody>`; return; }
   const nickKey = x => soSlug + "|" + x.nick.toLowerCase();
-  $("soTable").innerHTML = `<thead><tr><th class="l">${t("th_so_player")}</th><th class="l">${t("th_so_world")}</th><th class="l">${t("th_so_voc")}</th><th class="r">${t("th_so_level")}</th><th class="r">${t("th_sessions")}</th><th class="r">${t("th_hours")}</th><th class="r">${t("th_so_best")}</th><th class="r">${t("th_so_avg")}</th><th class="r">${t("th_killsH")}</th><th class="r">${t("mc_balanceH")}</th><th class="l">${t("th_so_last")}</th></tr></thead><tbody>`+
+  $("soTable").innerHTML = `<thead><tr><th class="l">${t("th_so_player")}</th><th class="l">${t("th_so_world")}</th><th class="l">${t("th_so_voc")}</th><th class="r">${t("th_so_level")}</th><th class="r">${t("th_sessions")}</th><th class="r">${t("th_hours")}</th><th class="r">${t("th_so_best")}</th><th class="r">${t("th_so_avg")}</th><th class="r">${t("th_killsH")}</th><th class="r">${t("mc_balanceH")}</th><th class="l">${t("th_bonus")}</th><th class="l">${t("th_so_last")}</th></tr></thead><tbody>`+
     rows.map(x => { const k = nickKey(x), open = soOpen.has(k);
-      const head = `<tr class="mrow"><td class="l"><button class="tog" data-so="${esc(x.nick)}" aria-expanded="${open}">${open?"−":"+"}</button>${esc(x.nick)}</td><td class="l">${esc(x.world||"")}</td><td class="l">${esc(x.vocation||"")}</td><td class="r">${x.level||"–"}</td><td class="r">${x.sessions}</td><td class="r">${fmtDur(Math.round(x.hours*60))}</td><td class="r">${x.best?`<strong>${fmtAbs(x.best)}</strong><div class="ss">${esc((x.bestAt||"").replace("T"," ").slice(0,10))}</div>`:"–"}</td><td class="r">${fmtAbs(x.avg)}</td><td class="r">${fmtAbs(x.killsH)}</td><td class="r ${cls(x.balanceH)}">${fmt(x.balanceH)}</td><td class="l">${esc((x.last||"").replace("T"," ").slice(0,16))}</td></tr>`;
+      const head = `<tr class="mrow"><td class="l"><button class="tog" data-so="${esc(x.nick)}" aria-expanded="${open}">${open?"−":"+"}</button>${esc(x.nick)}</td><td class="l">${esc(x.world||"")}</td><td class="l">${esc(x.vocation||"")}</td><td class="r">${x.level||"–"}</td><td class="r">${x.sessions}</td><td class="r">${fmtDur(Math.round(x.hours*60))}</td><td class="r">${x.best?`<strong>${fmtAbs(x.best)}</strong><div class="ss">${esc((x.bestAt||"").replace("T"," ").slice(0,10))}</div>`:"–"}</td><td class="r">${fmtAbs(x.avg)}</td><td class="r">${fmtAbs(x.killsH)}</td><td class="r ${cls(x.balanceH)}">${fmt(x.balanceH)}</td><td class="l">${soBonusChips(x)}</td><td class="l">${esc((x.last||"").replace("T"," ").slice(0,16))}</td></tr>`;
       return head + (open ? soSessRows(x) : ""); }).join("")+`</tbody>`;
   $("soTable").querySelectorAll("[data-so]").forEach(b => b.onclick = () => soToggle(b.dataset.so));
 }
+// ikony bonusów gracza na spocie: Bounty Task, Elite i rodzaje Prey z liczbą sesji ("n/m" = w ilu z jego m sesji na tym spocie)
+const SO_PREY = {d:"damage", f:"defense", x:"xp", l:"loot"};
+function soBonusChips(x){
+  const m = x.sessions, chips = [];
+  const chip = (cls2, title, inner, n) => `<span class="bni ${cls2}" title="${esc(title + " (" + t("bn_of",{n, m}) + ")")}">${inner}<sub>${n}/${m}</sub></span>`;
+  if(x.bounty) chips.push(chip("bounty", t("bn_f_bounty"), bnFlagImg("bounty","bnt"), x.bounty));
+  if(x.elite) chips.push(chip("elite", t("bn_f_elite"), bnFlagImg("elite","bnt"), x.elite));
+  Object.entries(SO_PREY).forEach(([k, type]) => { const n = (x.prey || {})[k]; if(n) chips.push(chip(type, "Prey: " + t("bn_t_"+type), bnImg("bnt", `images/bonus/${type}.png`, `images/bonus/${type}.gif`, t("bn_t_"+type)), n)); });
+  return chips.join("") || "–";
+}
 function soSessRows(x){
   const list = soSess[soSlug + "|" + x.nick.toLowerCase()];
-  if(!list) return `<tr class="mday"><td class="l" colspan="11">${esc(t("so_loading"))}</td></tr>`;
+  if(!list) return `<tr class="mday"><td class="l" colspan="12">${esc(t("so_loading"))}</td></tr>`;
   return list.map(s => { const h = s.durationSec/3600;
-    return `<tr class="mday"><td class="l">${esc(s.start.replace("T"," ").slice(0,16))}</td><td class="l" colspan="3">${esc(s.spot)}</td><td class="r">${fmtDur(Math.round(s.durationSec/60))}</td><td class="r"></td><td class="r">${fmtAbs(s.rawXp/h)}</td><td class="r"></td><td class="r">${fmtAbs(s.killsTotal/h)}</td><td class="r ${cls(s.balance)}">${fmt(s.balance/h)}</td><td class="l">${bnIconsFor("me", [{bonuses:{me:s.bonuses||{}}, players:[{name:"me"}]}])}</td></tr>`; }).join("");
+    return `<tr class="mday"><td class="l">${esc(s.start.replace("T"," ").slice(0,16))}</td><td class="l" colspan="3">${esc(s.spot)}</td><td class="r">${fmtDur(Math.round(s.durationSec/60))}</td><td class="r"></td><td class="r">${fmtAbs(s.rawXp/h)}</td><td class="r"></td><td class="r">${fmtAbs(s.killsTotal/h)}</td><td class="r ${cls(s.balance)}">${fmt(s.balance/h)}</td><td class="l">${bnIconsFor("me", [{bonuses:{me:s.bonuses||{}}, players:[{name:"me"}]}])}</td><td class="l"></td></tr>`; }).join("");
 }
 async function soToggle(nick){
   const k = soSlug + "|" + nick.toLowerCase();
@@ -2579,7 +2595,7 @@ async function soToggle(nick){
 }
 function initSoloTab(){
   $("soSpot").onchange = () => soLoadSpot($("soSpot").value);
-  $("soWorld").onchange = soRender; $("soSort").onchange = soRender;
+  $("soWorld").onchange = soRender; $("soSort").onchange = soRender; $("soBonus").onchange = soRender;
   const prev = soloRefresh;
   soloRefresh = () => { prev && prev(); if(!$("v-solo").hidden && $("v-solo").classList.contains("act")){ soFillSpots(); if(soSlug) soRender(); } };
 }
